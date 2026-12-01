@@ -6,12 +6,27 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store, max-age=0" };
 
+// 이 서버 인스턴스가 받은 요청 수 — 1이면 막 깨어난 인스턴스(첫 요청은 준비하느라 더 걸림)
+let served = 0;
+
 export async function GET(request) {
+  const started = performance.now();
+  served += 1;
   try {
-    const principal = await readingPrincipal(request);
     const query = request.nextUrl.searchParams;
-    // all=1 — 교사의 '아지트 보기' 목록이 반 전체를 한 번에 받습니다(권한 확인은 서버가 한 번 · 학생은 403)
-    if (query.get("all") === "1") return NextResponse.json(await getClassHideouts(principal, query.get("classId")), { headers });
+    // all=1 — 교사의 '아지트 보기' 목록이 반 전체를 한 번에 받습니다(권한 확인은 서버가 한 번 · 학생은 403).
+    // 어느 구간에서 시간이 드는지 Server-Timing 헤더로 내보냅니다(걸린 시간뿐 — 브라우저 개발자 도구의 Timing 탭에 보임).
+    if (query.get("all") === "1") {
+      const marks = [];
+      let last = started;
+      const mark = (name) => { const now = performance.now(); marks.push(`${name};dur=${(now - last).toFixed(1)}`); last = now; };
+      const principal = await readingPrincipal(request);
+      mark("auth");
+      const result = await getClassHideouts(principal, query.get("classId"), mark);
+      marks.push(`total;dur=${(performance.now() - started).toFixed(1)}`, `inst;desc="${served}"`);
+      return NextResponse.json(result, { headers: { ...headers, "Server-Timing": marks.join(", ") } });
+    }
+    const principal = await readingPrincipal(request);
     return NextResponse.json(await getReadingHideout(principal, query.get("classId"), query.get("uid")), { headers });
   } catch (error) {
     const failure = readingErrorResponse(error);
