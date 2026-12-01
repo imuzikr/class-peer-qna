@@ -249,6 +249,27 @@ test("선생님 기록 — 담당 교사만 · 한 학생이 든 대화의 말 �
   await assert.rejects(act("other", { action: "talkHistory", uid: ids.b }), (e) => e.code === "reading/forbidden");
 });
 
+test("선생님의 대화 목록 — 담당 교사만 · 반 전체의 대화를 한 번에(한 학생의 기록과 같은 모양)", async () => {
+  const all = await act("teacher", { action: "talkHistory", all: true });
+  assert.equal(all.live, true);
+  const one = await act("teacher", { action: "talkHistory", uid: ids.b });
+  // 그 학생이 든 대화는 반 전체 목록에도 같은 내용으로 들어 있습니다
+  for (const talk of one.talks) assert.deepEqual(all.talks.find((t) => t.id === talk.id), talk);
+  assert.ok(all.talks.length >= one.talks.length);
+  // 대화 번호가 겹치지 않고(여러 사람의 기록 찾기를 합쳐도 한 번씩), 40개를 넘지 않습니다
+  assert.equal(new Set(all.talks.map((t) => t.id)).size, all.talks.length);
+  assert.ok(all.talks.length <= 40);
+  // 화면의 셈 — 누구의 것도 아닌 목록(선생님 uid로 '내 말'만 가림)
+  const rows = plazaTalkHistory(all.talks, ids.teacher);
+  assert.equal(rows.length, all.talks.length);
+  assert.ok(rows.every((row) => row.people.length >= 1));
+  // 학생 · 다른 반 선생님은 못 받습니다
+  await assert.rejects(act("a", { action: "talkHistory", all: true }), (e) => e.code === "reading/forbidden");
+  await assert.rejects(act("other", { action: "talkHistory", all: true }), (e) => e.code === "reading/forbidden");
+  // all이 참이 아니면 지금까지처럼 학생을 요구합니다
+  await assert.rejects(act("teacher", { action: "talkHistory", all: "yes" }));
+});
+
 test("선생님 기록 지우기 — 담당 교사만 · 끝난 대화만 · 함께한 사람들의 기록 찾기까지 걷고, 이야기하는 중인 대화는 남김", async () => {
   // 지금 이야기하는 중인 대화(talk — 아래 '정리'가 이어 씀)는 지우지 않습니다
   assert.deepEqual(await act("teacher", { action: "talkDelete", talkIds: [talk] }), { deleted: [], ongoing: [talk], missing: [] });

@@ -105,6 +105,17 @@
   transition: background .15s, border-color .15s, transform .15s;
 }
 .plaza-hud-actions button:hover { background: #fff; border-color: #b9925a; transform: translateY(-1px); }
+/* [선생님] '대화 목록'(배움나눔 · 선생님 요청) — 광장에서는 가판대 · 책꽂이와 같은 크기의 셋째 칸, 교실에서는 오른쪽 알림 줄
+   맨 위에 같은 모양으로 섭니다(.plaza-talklist--room — 그 줄은 누름을 단추만 받음). */
+.plaza-hud-actions--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.plaza-talklist--room {
+  pointer-events: auto; display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 14px;
+  border: 1px solid #d8c7ad; border-radius: 12px; background: #fffdf8f2; color: #3d3226;
+  font: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 16px #3a261226; cursor: pointer;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.plaza-talklist--room:hover { background: #fff; border-color: #b9925a; transform: translateY(-1px); }
+.plaza-talklist:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
 .plaza-hud-actions small { font-size: 11.5px; font-weight: 500; color: #8a7b66; }
 .plaza-hud-actions b { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: #e8f1e6; color: #2f6150; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
 .plaza-hud-error { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 9px 14px; border: 1px solid #f0c4b6; border-radius: 12px; background: #fff4eff5; color: #9a3a1c; font-size: 12.5px; line-height: 1.6; box-shadow: 0 6px 16px #3a261226; }
@@ -156,11 +167,12 @@
   .plaza-title, .plaza-exit { padding: 0 9px; font-size: 14.5px; }
   .plaza-hud-actions button { padding: 0 8px; }
 }
-/* 선생님의 '모두 교실로'가 서면(.has-gather) 왼쪽 팻말 둘이 글자만큼 넓어져, 좁은 칸(폰)에서는 오른쪽의 가판대 · 책꽂이
-   단추와 겹칩니다(실측 420px — '나가기'와 16px · 360px — 40px). 그때는 단추를 한 줄 아래로 내립니다 — 교실의 알림
-   (.plaza-hud-room)이 좁은 화면에서 서는 줄과 같은 자리입니다. 그 줄에 '지금 n명' 알약(왼쪽)이 함께 서고, 글이 긴 알약
-   (쉬는 중 · 잇지 못한 까닭)은 한 줄 더 내려갑니다. 책꽂이 이름표도 그 줄만큼 비켜 내립니다. */
-@container plazawrap (max-width: 520px) {
+/* 선생님의 '모두 교실로 · 모두 광장으로'가 서면(.has-gather) 왼쪽 팻말이 셋(두 단추 + 나가기 — 배움나눔 · 선생님 요청으로 두 단추를
+   늘 함께 둠)이라 463px을 차지합니다. 오른쪽의 가판대 · 책꽂이(· 대화 목록) 단추와 한 줄에 못 서는 폭(실측 — 768px에서 37px ·
+   600px에서 205px 겹침)에서는 단추를 한 줄 아래로 내립니다 — 교실의 알림(.plaza-hud-room)이 좁은 화면에서 서는 줄과 같은 자리입니다.
+   그 줄에 '지금 n명' 알약(왼쪽)이 함께 서고, 글이 긴 알약(쉬는 중 · 잇지 못한 까닭)은 한 줄 더 내려갑니다. 책꽂이 이름표도 그 줄만큼
+   비켜 내립니다. 한때 팻말이 둘(저쪽 방 단추 + 나가기)이라 520px 아래에서만 내렸습니다. */
+@container plazawrap (max-width: 860px) {
   .plaza-stage-wrap.has-gather .plaza-hud-actions { top: 62px; }
   .plaza-stage-wrap.has-gather .plaza-live--resting, .plaza-stage-wrap.has-gather .plaza-live--note { top: 110px; }
   .plaza-stage-wrap.has-gather .plaza-sign--shelf { translate: 0 80px; }
@@ -168,6 +180,10 @@
 @container plazawrap (max-width: 460px) {
   .plaza-stage-wrap.has-gather .plaza-hud-actions { top: 52px; }
   .plaza-stage-wrap.has-gather .plaza-live--resting, .plaza-stage-wrap.has-gather .plaza-live--note { top: 94px; }
+}
+/* 단추가 셋(대화 목록까지)이면 아주 좁은 폰에서 '지금 n명' 알약과 겹칩니다(실측 360px — 31px). 알약을 한 줄 더 내립니다 */
+@container plazawrap (max-width: 440px) {
+  .plaza-stage-wrap.has-gather .plaza-hud-actions--three ~ .plaza-live { top: 94px; }
 }
 
 /* 책꽂이 팻말 · 가판대 위의 책 말풍선 */
@@ -382,7 +398,7 @@
   .plaza-mark { width: 30px; height: 30px; font-size: 17px; }
 }
 @media (max-width: 720px) {
-  .plaza-hud-room { right: 10px; top: 54px; align-items: flex-end; }
+  .plaza-hud-room { right: 10px; top: 62px; align-items: flex-end; }
   .plaza-roll { padding: 5px 10px; font-size: 12px; border-radius: 10px; }
   .plaza-act-buttons button { min-width: 84px; height: 38px; font-size: 13.5px; }
 }

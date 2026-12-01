@@ -52,6 +52,9 @@
 - **Firestore 규칙**: `classes/{c}` 아래 `plazaShelves` · `plazaBooks` · `plazaComments`(반 학생은 책 봄과 책 광장을 켠 반에서만 읽음) · `plazaCommentLog`(담당 교사 · 관리자만) — 읽기만 열고 쓰기는 서버만. 시험 `tests/rules/plaza.test.mjs` · `tests/rules/plazaLive.test.mjs`(규칙 시험이 Realtime Database 에뮬레이터도 띄움).
 - **교실의 출석 · 자리표**: 배움나눔의 것을 그대로 읽습니다 — 자리표는 `seatLayouts/default`, 출석은 공부방의 '출석하기'와 같은 기록(`markStudyAttendance`). 책방 페이지(`app/books/page.js`)가 묶음(`classroomProps`)을 만들어 무대에 넘깁니다. 학생의 오늘 출석은 교실을 켠 반의 책 봄을 연 동안에만 한 건 구독합니다(`subscribeMyAttendanceOn`). 무대의 '자리 배정하기'는 공부방의 수업 관리로 갑니다.
 - **모두 이동**(선생님의 '모두 교실로 · 모두 광장으로'): 알림 띠(`components/reading/ClassMoveBanner.jsx`)는 상단바가 아니라 **책방 페이지가, 교실을 켠 반의 책 봄 · 리더보드를 보는 동안에만** 답니다. 책나눔은 어느 화면에 있든 책 광장으로 데려오지만, 배움나눔은 공부방 · 질문방 · 독서 활동처럼 글을 쓰는 화면이 많아 그 화면의 학생은 데려오지 않습니다. 신호는 반 목록을 받는 그 자리에서 먼저 먹입니다(`moveWatchRef` — 그린 뒤에만 먹이면 10초를 세지 않고 곧바로 옮겨 감).
+- **맵 위의 '모두 교실로 · 모두 광장으로'는 두 단추를 늘 함께 둡니다**(선생님 요청 · 2026-12-01 "항상 … 버튼이 모두 표시 — 다른 공간에 있는 학생들을 부르기 위해서도"). 책나눔은 저쪽 방의 단추 하나만 둡니다. 지금 있는 방의 단추를 누르면 선생님은 그대로 있고 다른 곳의 학생만 이리로 옵니다(끝나면 '다른 곳에 있던 학생들을 … 불렀어요' 한 줄). 왼쪽 팻말이 셋(463px)이라 무대 칸이 860px 아래면 오른쪽 단추 줄 · 책꽂이 이름표를 한 줄 내립니다(`components/reading/plaza.css`의 `.has-gather` — 한때 520px). **되돌리려면 선생님께 먼저 여쭙니다.**
+- **맵 위의 '대화 목록'**(선생님만 · 광장 대화를 켠 반 — 선생님 요청 · 2026-12-01): 광장에서는 가판대 · 책꽂이 옆 같은 크기의 셋째 단추, 교실에서는 오른쪽 알림 줄 맨 위. 누르면 **반 전체의 광장 대화**(최근 40개 · 함께한 사람 이름 · 펴면 말 전체 · 지우기)가 뜹니다 — 교사 책 봄의 학생 화면 '광장 대화' 창(`components/reading/PlazaTalkHistory.jsx`)을 학생 없이 연 모습입니다. 서버는 `talkHistory`에 `all: true`를 받아(`lib/server/readingService.js`) 사람마다의 기록 찾기(`plazaTalkBy/{반}`)를 통째로 읽고 가장 최근 40개를 고릅니다 — 대화 번호가 무작위라 때의 차례로 곧바로 물을 수 없어서이고, **규칙 · 색인은 그대로**입니다. 담당 교사 · 관리자만(학생 · 다른 반 선생님 403). 자료 함수 `fetchClassPlazaTalks`(`lib/data/plazaLive.js`). 시험 `tests/server/plazaTalk.test.mjs`('선생님의 대화 목록').
+  - 실측(데모): 1440 · 1100 · 900px 한 줄(왼쪽 셋 144px씩 · 오른쪽 셋 171/104px씩) · 768 · 600px 오른쪽 단추가 둘째 줄 · 420 · 360px 겹침 0 · 교실 '대화 목록' 87px · 가로 넘침 0 · 대화 하나를 나눈 뒤 목록에 '송다은 · 선생님 · 말 3개'.
 - **공부방의 '출석하기' 단추**: 교실의 출석부로 출석을 확인한 날에는 그리지 않습니다(선생님 결정 · 2026-12-01 — 제자리에 앉아야만 출석. 안 가리면 앉지 않은 학생이 공부방에 와서 단추로 출석함). `app/study/page.js`의 `classroomRollDay`(판정 `lib/reading.js`의 `classroomRollToday`). '출석 관리' 창으로만 출석을 받은 날 · 교실을 켜지 않은 반은 지금까지처럼 단추. 가리는 것은 화면이고 규칙은 그대로입니다.
 - **탈퇴 · 반 삭제**: `functions/index.js`가 광장의 공유 사본과 댓글 · 댓글 이력을 지우고, `functions/plazaLive.js`가 Realtime Database의 입장권 · 자리 · 광장 대화를 지웁니다.
 
@@ -114,6 +117,7 @@
   - `components/reading/ReadingHub.jsx` — '우리 반 랭킹' 탭을 2단계 전에는 감추는 칸(`rankingTab`).
   - `app/api/books/search/route.js` — 로그인 확인을 제 안에서(책나눔의 독서로 검색 파일을 안 가져옴).
   - `lib/data/plazaLiveDemo.js` — `callClassroomRoll`을 `lib/data/classFeatures.js`에서 가져옴.
+  - `components/reading/ReadingPlaza.jsx` · `plaza.css` — '모두 이동' 두 단추를 늘 함께 · 선생님의 '대화 목록' 단추(3단계 절). `components/reading/PlazaTalkHistory.jsx` — 학생 없이 열면 반 전체 목록.
   - `lib/data/readingHideout.js` — 데모에서 학생을 찾는 자리가 체험반 명단(`DEMO_STUDENTS`)도 봄 · `fetchClassHideouts`(4단계).
   - `components/reading/TeacherHideoutGallery.jsx` · `lib/server/readingService.js` · `app/api/reading/hideout/route.js` — 반 전체 아지트를 한 번에 받는 길(4단계 — 책나눔에는 없음).
 - 가져오지 않은 것: 독서로 검색(학교 도서관 소장 검색) · 공지 보내기 창 · 분석 리포트(`/dashboard`) · 학생 사용 중지 · 체험용 샘플 반 · 책방/과일 바구니 스위치.

@@ -58,6 +58,7 @@
 // 어느 방인지 · 어디 앞인지 · 앉았는지 · 무엇을 고르는 중인지 · 갈 곳 표시 · 누가 함께 있는지(이름표)만 상태입니다.
 // =============================================================
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { subscribeMyReadingCharacter, subscribeMyReadingPet } from "@/lib/data/reading";
 import { subscribePlazaShelves } from "@/lib/data/plaza";
 import { joinPlazaLive, plazaLiveConfigured } from "@/lib/data/plazaLive";
@@ -91,6 +92,9 @@ import { PlazaTalkAsk, PlazaTalkFocus, PlazaTalkPanel, PlazaTalkWaiting } from "
 import usePlazaTalk from "./usePlazaTalk";
 import "./plaza.css";
 
+// [선생님] 맵 위의 '대화 목록' — 이 반에서 나눈 광장 대화(누를 때만 내려받음 · 배움나눔 · 선생님 요청)
+const PlazaTalkHistory = dynamic(() => import("./PlazaTalkHistory"), { ssr: false, loading: () => null });
+
 // 걷는 빠르기(그림 원본 px/초) — 내 캐릭터와 친구들의 캐릭터가 같은 값으로 걷습니다(lib/readingPlazaSprites.js).
 const SPEED = PLAZA_WALK_SPEED;
 // 시점이 캐릭터를 따라붙는 빠르기(초) — 작을수록 바짝 붙습니다. 걸음을 떼고 멈출 때 화면이 덜컥거리지 않게 조금 늦춥니다.
@@ -109,11 +113,17 @@ const PLACE_NAME = { stall: "독서 발자국", shelf: "완독 감상" };
 const ROOM_NAME = { plaza: "책 광장", classroom: "교실" };
 // 모두 이동(선생님의 '모두 교실로 · 모두 광장으로') — 선생님 단추의 글자 · 옮겨진 학생에게 뜨는 한 줄
 const GATHER_LABEL = { classroom: "모두 교실로", plaza: "모두 광장으로" };
+const GATHER_ROOMS = ["classroom", "plaza"];
 const GATHER_NOTE = { classroom: "선생님이 모두를 교실로 불렀어요.", plaza: "선생님이 모두를 책 광장으로 불렀어요." };
 // 누른 선생님에게 뜨는 한 줄 — 10초를 다 세고 옮겨 온 뒤(다른 화면에 있던 학생도 책 광장 탭으로 데려옵니다)
 const GATHER_DONE = {
   classroom: "모두 교실로 불렀어요. 학생들이 함께 옮겨 와요.",
   plaza: "모두 책 광장으로 불렀어요. 학생들이 함께 옮겨 와요.",
+};
+// 선생님이 이미 그 방에 있을 때(다른 곳에 있는 학생을 이리로 부름 — 배움나눔 · 선생님 요청으로 두 단추를 늘 함께 둠)
+const GATHER_HERE = {
+  classroom: "다른 곳에 있던 학생들을 교실로 불렀어요.",
+  plaza: "다른 곳에 있던 학생들을 책 광장으로 불렀어요.",
 };
 // 선생님이 '모두 이동'을 누른 뒤 다시 누를 수 있을 때까지(ms) — 두 번 눌려 신호가 두 번 나가지 않게(누른 값이 이 화면에
 // 닿아 '세는 중'이 되기 전의 짧은 틈. 세는 동안에는 단추가 쉽니다 — 거두는 길은 화면 위 알림 띠의 '취소')
@@ -233,6 +243,9 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
   const [friends, setFriends] = useState([]);
   // 펫 정보 창(펫을 누르면 — PetInfoModal) — { own: true } 내 펫 · { uid, name, pet } 친구의 펫(누른 순간의 입장권 — 종 · 단계)
   const [petInfo, setPetInfo] = useState(null);
+  // [선생님] '대화 목록' 창
+  const [talkListOpen, setTalkListOpen] = useState(false);
+  const openTalkList = useCallback(() => setTalkListOpen(true), []);
   const [live, setLive] = useState({ status: "off", why: "" });
   // 방 — 교실을 켠 반은 마지막에 있던 방에서 시작합니다. 책꽂이에서 '광장에서 보기'로 넘어왔으면 광장에서.
   const [roomId, setRoomId] = useState(() => {
@@ -1096,6 +1109,8 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
     const seat = classroomMoveSeat({ to: target, teacher: isTeacher, seat: mySeatRef.current });
     if (target === hereRef.current && (isTeacher || target !== "classroom" || (seat !== null && sittingRef.current === seat))) {
       if (talkClosed) say("선생님이 모두를 불러 대화가 닫혔어요.");
+      // [선생님] 지금 있는 방으로 불렀을 때 — 방금 누른 신호에만 한 줄(다른 곳의 학생이 이리로 옴)
+      else if (isTeacher && (prev !== undefined || live)) say(GATHER_HERE[target]);
       return;
     }
     // 알리는 한 줄 — 학생에게는 옮겨 온 까닭을, 선생님에게는(방금 눌렀을 때만) 누가 함께 옮겨 오는지를
@@ -1122,13 +1137,14 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
   //     막습니다 — 연결이 끊긴 동안에는 저장이 끝나지 않아 단추가 죽은 채 남습니다.
   //   · 누르고 나면 초점을 무대로 돌려 곧바로 방향키 · A로 움직일 수 있게 합니다(단추에 초점이 남으면 Enter · Space가
   //     다시 단추를 누릅니다).
-  const moveAll = useCallback(() => {
+  const moveAll = useCallback((room) => {
     const send = classroomRef.current?.onMoveAll;
     const now = performance.now();
     if (!send || classroomRef.current?.moveWaiting || now < movingAll.current) return;
     movingAll.current = now + GATHER_GAP_MS;
     stageRef.current?.focus({ preventScroll: true });
-    Promise.resolve(send(hereRef.current === "classroom" ? "plaza" : "classroom")).catch(() => {});
+    // room — 누른 단추의 방. 지금 있는 방을 눌러도 됩니다(다른 곳에 있는 학생을 이리로 부름)
+    Promise.resolve(send(room === "plaza" ? "plaza" : "classroom")).catch(() => {});
   }, []);
   // [학생] 선생님의 출석 확인 — 반 문서의 '확인한 때'가 바뀌는 것을 본 순간 제자리에 앉아 있으면 출석을 남깁니다.
   // 화면을 열고 처음 본 값은 기준일 뿐입니다(그 뒤에 들어온 학생은 그때 접속하지 않은 학생 — lib/readingClassroom.js).
@@ -1539,7 +1555,8 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
   const incomingFrom = incoming ? friendMap.get(incoming.from) ?? null : null;
   // [선생님] 모두 이동 단추가 서는가 · 옮길 저쪽 방 · 지금 세는 중인가(그동안 단추가 쉼)
   const canGather = isTeacher && classroomOn && !!classroom?.onMoveAll;
-  const other = inClass ? "plaza" : "classroom";
+  // [선생님] 맵 위의 '대화 목록' — 광장 대화를 켠 반에서(꺼 둔 반의 지난 대화는 교사 책 봄의 학생 화면 '광장 대화'에서)
+  const canTalkList = isTeacher && talkOn === true && !!classId;
   const gathering = canGather && !!classroom?.moveWaiting;
   const roster = isTeacher ? classroom?.roster ?? null : null;
   const names = useMemo(() => new Map((roster ?? []).map((s) => [s.uid, s])), [roster]);
@@ -1648,20 +1665,34 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
                 알림과 10초 카운트다운이 뜨고, 다 세면 학생 모두(다른 화면에 있던 학생도)와 선생님 자신을 저쪽 방으로
                 옮깁니다. 세는 동안에는 단추가 쉽니다(aria-disabled — 초점은 그대로 둠 · 거두는 길은 알림 띠의 '취소').
                 학생과 교실을 끈 반은 지금처럼 방 이름입니다. */}
+            {/* **두 단추를 늘 함께 둡니다**(배움나눔 · 선생님 요청 · 2026-12-01 "항상 모두 교실로와 모두 광장으로는 버튼이 모두 표시 —
+                다른 공간에 있는 학생들을 부르기 위해서도"). 지금 있는 방의 단추는 선생님은 그대로 두고 다른 곳의 학생만 이리로 부릅니다.
+                한때 저쪽 방의 단추 하나만 섰습니다 — 되돌리려면 선생님께 먼저 여쭙니다. */}
             {canGather
-              ? <button type="button" className={`plaza-title plaza-gather${gathering ? " is-waiting" : ""}`} onClick={moveAll} aria-disabled={gathering || undefined}
-                  title={gathering ? "곧 모두 옮겨요 — 거두려면 화면 위 알림의 ‘취소’를 눌러 주세요" : `10초 뒤 학생 모두와 선생님을 ${ROOM_NAME[other]}${other === "classroom" ? "로" : "으로"} 옮깁니다 — 학생 화면에 알림이 떠요`}
-                  aria-label={`${GATHER_LABEL[other]} — 지금은 ${ROOM_NAME[here]}. ${gathering ? "곧 모두 옮깁니다" : "10초 뒤 학생 모두와 선생님을 옮깁니다"}`}>{GATHER_LABEL[other]}</button>
+              ? GATHER_ROOMS.map((room) => {
+                  const mine = room === here;
+                  const to = `${ROOM_NAME[room]}${room === "classroom" ? "로" : "으로"}`;
+                  return (
+                    <button key={room} type="button" className={`plaza-title plaza-gather${gathering ? " is-waiting" : ""}`} onClick={() => moveAll(room)} aria-disabled={gathering || undefined}
+                      title={gathering ? "곧 모두 옮겨요 — 거두려면 화면 위 알림의 ‘취소’를 눌러 주세요"
+                        : mine ? `10초 뒤 다른 곳에 있는 학생을 모두 ${to} 불러요 — 학생 화면에 알림이 떠요`
+                          : `10초 뒤 학생 모두와 선생님을 ${to} 옮깁니다 — 학생 화면에 알림이 떠요`}
+                      aria-label={`${GATHER_LABEL[room]} — 지금은 ${ROOM_NAME[here]}. ${gathering ? "곧 모두 옮깁니다" : mine ? "10초 뒤 다른 곳에 있는 학생을 이리로 부릅니다" : "10초 뒤 학생 모두와 선생님을 옮깁니다"}`}>{GATHER_LABEL[room]}</button>
+                  );
+                })
               : <h3 className="plaza-title">{ROOM_NAME[here]}</h3>}
             {onExit && <button type="button" className="plaza-exit" onClick={onExit} aria-label={`${ROOM_NAME[here]}에서 나가기`}>나가기</button>}
           </div>
           {!inClass ? (
-            <div className="plaza-hud-actions">
+            <div className={`plaza-hud-actions${canTalkList ? " plaza-hud-actions--three" : ""}`}>
               <button type="button" onClick={() => setPanel({ place: "stall" })}>가판대 <small>{PLACE_NAME.stall}</small> <b>{counts.stall}</b></button>
               <button type="button" onClick={() => setPanel({ place: "shelf" })}>책꽂이 <small>{PLACE_NAME.shelf}</small> <b>{counts.shelf}</b></button>
+              {/* [선생님] 대화 목록 — 이 반에서 나눈 광장 대화(배움나눔 · 선생님 요청). 교실에서는 오른쪽 알림 줄 맨 위에 같은 단추 */}
+              {canTalkList && <button type="button" className="plaza-talklist" onClick={openTalkList} title="이 반 학생들이 책 광장 · 교실에서 나눈 대화를 봐요(선생님만)">대화 목록</button>}
             </div>
           ) : (
             <div className="plaza-hud-room">
+              {canTalkList && <button type="button" className="plaza-talklist plaza-talklist--room" onClick={openTalkList} title="이 반 학생들이 책 광장 · 교실에서 나눈 대화를 봐요(선생님만)">대화 목록</button>}
               {/* 선생님 — 오늘 출석(받는 중이면 그 사실) · 자리표에 없는 학생 */}
               {isTeacher && roll && (openToday || roll.present > 0) && (
                 <p className={`plaza-roll${openToday ? " is-open" : ""}`} role="status">
@@ -1716,6 +1747,10 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
         <PlazaTalkAsk title={talkAskTitle(incomingFrom?.name, !!incomingFrom?.teacher, !!incoming.k)} left={incoming.left}
           more={talker.incomingMore} group={!!incoming.k} stageRef={stageRef}
           onAccept={() => talker.accept(incoming)} onDecline={() => talker.decline(incoming)} />
+      )}
+      {/* [선생님] 대화 목록 — 반 전체의 광장 대화(읽기 · 지우기는 서버가 담당 교사인지 확인). 닫으면 초점을 무대로 */}
+      {talkListOpen && canTalkList && (
+        <PlazaTalkHistory classId={classId} viewerUid={myUid} onClose={() => { setTalkListOpen(false); stageRef.current?.focus({ preventScroll: true }); }} />
       )}
       {/* 펫 정보 창 — 펫을 누르면(내 펫 · 친구의 펫). 책 봄 '나의 펫'의 자세히 보기와 같은 창 */}
       {petInfo && petInfoProgress && (
