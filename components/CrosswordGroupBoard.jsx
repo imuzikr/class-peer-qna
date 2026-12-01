@@ -32,6 +32,7 @@ import {
   subscribeXwHints,
   subscribeXwBoard,
   fetchActivityWords,
+  fetchSourceActivityWords,
   createGroupCrossword,
   clearGroupCrossword,
   updateBookActivity,
@@ -216,7 +217,11 @@ export default function CrosswordGroupBoard({ activity, onBack, onToast, classPi
     try {
       // 낱말은 고른 닿소리 채우기에서 — 판(모둠) id가 그 활동과 같습니다.
       // (예전에 닿소리 안에서 만든 퀴즈는 sourceActivityId가 없어 제 낱말을 씁니다)
-      const words = await fetchActivityWords(activity.sourceActivityId || activity.id, groupIds);
+      // 원래 닿소리의 방식이 그 뒤에 바뀌었을 수 있어(모둠 ↔ 개별 — 판 id가 달라짐) 그 활동에
+      // 지금 서 있는 판에서 읽습니다(fetchSourceActivityWords).
+      const words = activity.sourceActivityId
+        ? await fetchSourceActivityWords(activity.sourceActivityId)
+        : await fetchActivityWords(activity.id, groupIds);
       const pool = crosswordWordPool(words);
       await new Promise((r) => setTimeout(r, 30)); // '만드는 중'을 먼저 그리게
       const salt = `${activity.id}:${Date.now().toString(36)}`;

@@ -18,7 +18,7 @@
 - **DB**: Firebase Firestore(실서비스) / 브라우저 인메모리 Mock(데모 모드 —
   `lib/firebase.js`의 `isFirebaseConfigured`가 거짓이면 저절로, 새로고침하면 초기화)
 - **파일**: Cloud Storage — 게이트웨이 함수를 거치는 보호된 첨부([docs/attachments.md](docs/attachments.md))
-- **서버**: Cloud Functions(`functions/`, 서울 리전, `maxInstances: 10`) · 책 봄만 Vercel API(`app/api/reading/` — `firebase-admin` 13.x, [docs/reading.md](docs/reading.md))
+- **서버**: Cloud Functions(`functions/`, 서울 리전, `maxInstances: 10`) · 책 봄과 닿소리의 모둠 ↔ 개별 바꾸기는 Vercel API(`app/api/reading/` · `app/api/books/regroup/` — `firebase-admin` 13.x, [docs/reading.md](docs/reading.md) · [docs/books-activities.md](docs/books-activities.md))
 - **스타일**: `app/globals.css`(입구) → `app/styles/NN-*.css` 63개를 **차례대로** `@import` (CSS 변수는 `01-base.css`)
 - **배포**: 앱은 `main` 푸시 때 Vercel이 자동 배포 · 규칙과 함수는 `npm run deploy`
 

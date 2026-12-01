@@ -1070,3 +1070,51 @@ span.cloud-word { cursor: default; }
   white-space: nowrap;
 }
 
+
+/* ── 닿소리 채우기 — 모둠 활동 ↔ 개별 활동 바꾸기 창 (ConsonantRegroupModal) ──
+   .modal이 width 100% · max-width 640px이라 둘을 함께 내려야 좁아집니다. */
+.regroup-modal { width: 100%; max-width: 480px; }
+.regroup-points {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 7px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.regroup-points strong { color: var(--primary-dark); }
+.regroup-groups {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  display: grid;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.regroup-group {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.regroup-group strong { font-weight: 700; color: var(--text); }
+.regroup-group span { color: var(--text-sub); }
+.regroup-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-sub);
+}
+.regroup-note--warn {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+.regroup-error { margin-top: 12px; line-height: 1.55; }

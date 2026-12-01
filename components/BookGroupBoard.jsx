@@ -34,6 +34,7 @@ import { barTint, memberLegend, rowColor } from "@/lib/bookColors";
 import GroupComposer from "./GroupComposer";
 import ConsonantCanvas from "./ConsonantCanvas";
 import BookBoardHead from "./BookHeadParts";
+import ConsonantRegroupModal from "./ConsonantRegroupModal";
 
 export default function BookGroupBoard({
   activity,
@@ -51,6 +52,8 @@ export default function BookGroupBoard({
 }) {
   const [groups, setGroups] = useState([]);
   const [composing, setComposing] = useState(false);
+  // 모둠 활동 ↔ 개별 활동 바꾸기 창(닿소리 · 교사 — ConsonantRegroupModal)
+  const [regrouping, setRegrouping] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pickedId, setPickedId] = useState(null); // 교사가 고른 모둠
   // 모둠 안에서 한 학생만 골라 볼 때 그 학생 uid. 모둠 판은 모둠원 낱말이
@@ -212,6 +215,22 @@ export default function BookGroupBoard({
       className={className}
       onCompose={isTeacher && !freeMode && !perStudent ? () => setComposing(true) : null}
       lockedText="지금은 잠겨 있어 새 단어를 넣을 수 없어요."
+      actions={
+        // 모둠 활동 ↔ 개별 활동 바꾸기(선생님 요청 · 2026-12) — 닿소리 채우기의 교사만.
+        // 낱말이 넣은 사람을 따라 새 판으로 갑니다(서버가 옮김 — lib/server/consonantRegroup.js).
+        isTeacher && activity.type === "consonant" && (
+          <button
+            type="button"
+            className="group-filter-act"
+            onClick={() => setRegrouping(true)}
+            title={perStudent
+              ? "반의 기본 모둠으로 묶습니다 — 학생들의 낱말이 모둠 판에 모여요"
+              : "학생마다 판을 하나씩 줍니다 — 낱말은 넣은 학생의 판으로 가요"}
+          >
+            {activity.regrouping ? "바꾸기 이어서 마치기" : perStudent ? "모둠 활동으로 바꾸기" : "개별 활동으로 바꾸기"}
+          </button>
+        )
+      }
       right={
         isTeacher && (
           <button type="button" className="btn-primary book-allview-btn" onClick={onOpenAll}>
@@ -241,6 +260,16 @@ export default function BookGroupBoard({
       groupSetName={activity.groupSetName || `${activity.topic || activity.title || "독서 활동"} 활동 모둠`}
       onClose={() => setComposing(false)}
       onSaved={() => onToast?.("모둠을 구성했어요.")}
+    />
+  );
+
+  const regrouper = regrouping && isTeacher && (
+    <ConsonantRegroupModal
+      activity={activity}
+      roster={roster}
+      baseGroups={baseGroupAssignment?.groups ?? []}
+      onClose={() => setRegrouping(false)}
+      onDone={(text) => { setPickedId(null); setFocusUid(null); onToast?.(text); }}
     />
   );
 
@@ -441,6 +470,7 @@ export default function BookGroupBoard({
       )}
 
       {composer}
+      {regrouper}
     </main>
   );
 }
