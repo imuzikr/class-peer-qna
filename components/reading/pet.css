@@ -1,0 +1,323 @@
+/* =============================================================
+   독서 펫 — 그림(PetFigure) · 책 봄 '나의 펫' 카드(PetCard) · 자세히 보기 · 깨어남/자람 축하 ·
+   리더보드(랭킹 줄 · 내 여정 · 학생 창 · 독서 맵)와 '내 프로필'의 펫 자리
+   셈은 lib/readingPet.js. 클래스 이름은 모두 pet- 또는 reading-pet으로 시작합니다(겹치지 않게).
+   ============================================================= */
+.pet-figure { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; line-height:0; }
+.pet-figure img { width:100%; height:100%; object-fit:contain; }
+.pet-egg { display:block; overflow:visible; }
+/* 곧 깨어날 알 — 가끔 흔들립니다(그림 파일이 와도 같음) */
+.pet-egg.is-ready, .pet-figure.is-ready img { animation:pet-wobble 2.4s ease-in-out infinite; transform-origin:50% 88%; }
+@keyframes pet-wobble { 0%,60%,100% { transform:rotate(0); } 66% { transform:rotate(-8deg); } 72% { transform:rotate(7deg); } 78% { transform:rotate(-4deg); } 84% { transform:rotate(2deg); } }
+/* 그림 파일이 오기 전의 자리표시 — 옅은 동그라미 + 동물 그림 문자(단계가 오를수록 커짐) */
+.pet-ph { border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff 0, var(--pet-tint) 72%); box-shadow:inset 0 0 0 1px rgba(0,0,0,.05); }
+.pet-ph-glyph { font-size:var(--pet-glyph); line-height:1; }
+
+.pet-bar { display:block; height:6px; border-radius:999px; background:#e9e2d2; overflow:hidden; }
+.pet-bar i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#f2bd84,#e3905c); transition:width .6s ease; }
+
+/* ── 책 봄 머리말 — 대표 뱃지와 나란히 ── */
+.reading-intro-side { display:flex; align-items:center; justify-content:flex-end; gap:12px; flex-wrap:wrap; flex-shrink:0; }
+.reading-pet { display:flex; align-items:center; gap:10px; padding:6px 12px 6px 6px; background:#ffffff91; border:1px solid #d8e5db; border-radius:14px; }
+.reading-pet.is-ready { border-color:#f0b47a; background:#fff8ee; }
+.reading-pet-open { display:flex; align-items:center; gap:10px; padding:0; border:0; background:none; cursor:pointer; text-align:left; font:inherit; color:inherit; border-radius:10px; }
+.reading-pet-text { display:flex; flex-direction:column; gap:4px; min-width:132px; }
+.reading-pet-text small { color:#688076; font-size:11px; }
+.reading-pet-text strong { color:#294c42; font-size:13px; }
+.reading-pet-text em { font-style:normal; color:#567066; font-size:11.5px; }
+.reading-pet-hatch { padding:8px 12px; font-size:13px; white-space:nowrap; }
+.reading-pet--waiting { opacity:.9; }
+.reading-pet-error { margin:8px 0 0; color:#b4442f; font-size:12.5px; text-align:right; }
+/* 좁은 화면에서는 대표 뱃지가 숨으므로(reading.css 900px) 펫 카드가 머리말 아래 줄로 내려갑니다 */
+@media (max-width:900px) { .reading-intro { flex-wrap:wrap; } .reading-intro-side { width:100%; justify-content:flex-start; } }
+
+/* 펫 자세히 보기 창은 책 봄의 창(.reading-modal-backdrop — 1200)보다 한 층 위입니다(알림 줄 1300 아래).
+   한때 '자랐어요!' 축하도 이 층의 창이었는데, 지금은 창이 아니라 폭죽입니다(아래 '깨어남 · 자람 축하'). */
+.modal-backdrop.pet-layer { z-index:1250; }
+
+/* ── 자세히 보기 ── */
+/* position: relative — 닫기(×, .modal-close-float)가 창 모서리에 붙게(.modal에는 기준이 없어 화면 모서리로 갔음) */
+.modal.pet-modal { position:relative; width:min(560px, 100%); max-width:560px; display:flex; flex-direction:column; gap:16px; }
+.pet-modal-hero { display:flex; align-items:center; gap:18px; padding-right:28px; }
+.pet-modal-hero h3 { margin:2px 0 6px; font-size:22px; color:var(--dark); display:flex; align-items:baseline; gap:8px; }
+.pet-modal-hero h3 small { font-size:13px; font-weight:600; color:var(--text-sub); }
+.pet-modal-hero p { margin:0; color:var(--text-sub); font-size:13.5px; line-height:1.6; word-break:keep-all; }
+.pet-modal-eyebrow { margin:0; color:var(--text-faint); font-size:11.5px; font-weight:700; letter-spacing:.06em; }
+.pet-modal-progress { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:12px; background:#fbf6ec; }
+.pet-modal-progress-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.pet-modal-progress-head strong { font-size:14px; color:var(--dark); }
+.pet-modal-progress-head span { font-size:12px; color:var(--text-sub); font-variant-numeric:tabular-nums; }
+.pet-modal-progress p { margin:0; font-size:12.5px; color:var(--text-sub); }
+.pet-stages { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
+.pet-stages li { display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 4px; border-radius:10px; border:1px solid var(--border); background:#fff; text-align:center; min-width:0; }
+.pet-stages b { width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:11.5px; background:#eee9df; color:var(--text-sub); }
+.pet-stages span { font-size:11.5px; color:var(--text-sub); line-height:1.3; word-break:keep-all; }
+.pet-stages small { font-size:10.5px; color:var(--text-faint); font-variant-numeric:tabular-nums; }
+.pet-stages li.is-done b { background:#f6dcc3; color:#9a5a33; }
+.pet-stages li.is-now { border-color:#e3905c; background:#fff7ee; }
+.pet-stages li.is-now b { background:#e3905c; color:#fff; }
+.pet-stages li.is-now span { color:var(--dark); font-weight:700; }
+.pet-modal-note { margin:0; font-size:12px; color:var(--text-faint); line-height:1.55; }
+.pet-modal-actions { display:flex; justify-content:flex-end; }
+@media (max-width:560px) { .pet-stages { grid-template-columns:repeat(2, minmax(0,1fr)); } .pet-modal-hero { flex-direction:column; text-align:center; padding-right:0; } .pet-modal-hero h3 { justify-content:center; } }
+
+/* ── 깨어남 · 자람 축하 — 창이 아니라 폭죽(PetCard.jsx의 PetCelebration) ──
+   과일 축포(.reward-cheer — z 3200 · 밤하늘 · 클릭을 가로채지 않음) 한가운데에 새 모습을 띄웠다가 저절로
+   사라집니다(선생님 요청). 자람은 4.2초(축포의 LIFE_MS), 깨어남은 펫이 튀어나올 때(1초 뒤) 폭죽을 한 번
+   더 쏘아 5.2초 — .pet-burst의 animation 길이가 그 둘과 **같아야** 글자와 폭죽이 함께 걷힙니다.
+   글자는 흰 칸에 담습니다 — 움직임을 줄인 설정에서는 밤하늘이 없어 크림색 화면 위에 그대로 서기 때문입니다. */
+.pet-burst { position:relative; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; animation:pet-burst-fade 4.2s ease-out forwards; }
+.pet-burst.is-hatch { animation-duration:5.2s; }
+.pet-burst-stage { position:relative; width:220px; height:220px; display:flex; align-items:center; justify-content:center; }
+.pet-burst-stage > span { position:absolute; display:flex; align-items:center; justify-content:center; }
+/* 그림 뒤의 따뜻한 빛 — 어두운 밤하늘 위에서도 펫이 또렷하게. 자람은 곧바로, 깨어남은 알이 터질 때 */
+.pet-burst-glow { inset:0; border-radius:50%; background:radial-gradient(circle, rgba(255,234,190,.95) 0, rgba(255,214,150,.5) 42%, rgba(255,214,150,0) 70%); animation:pet-glow .9s ease-out both; }
+.pet-burst.is-hatch .pet-burst-glow { animation-delay:1s; }
+.pet-burst-reveal { animation:pet-pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+/* 깨어남 — 알이 흔들리다(0~0.9초) 부풀며 사라지고, 그 자리에서 펫이 튀어나옵니다(1.05초) */
+.pet-burst.is-hatch .pet-burst-egg { animation:pet-shake .9s ease-in-out, pet-egg-out .35s ease-in .9s forwards; }
+.pet-burst.is-hatch .pet-burst-reveal { opacity:0; animation:pet-pop .7s cubic-bezier(.2,1.6,.4,1) 1.05s forwards; }
+.pet-burst-note { display:flex; flex-direction:column; align-items:center; gap:4px; max-width:min(440px, calc(100vw - 32px)); padding:14px 26px; border-radius:20px; background:rgba(255,255,255,.95); border:2px solid var(--primary); box-shadow:0 10px 30px rgba(46,36,26,.14); }
+/* 이름은 펫이 튀어나온 뒤에 — 먼저 적으면 알 속이 누구인지 미리 알려 줍니다 */
+.pet-burst.is-hatch .pet-burst-note { opacity:0; animation:pet-note-in .4s ease-out 1.05s forwards; }
+.pet-burst-note strong { font-size:21px; font-weight:800; color:var(--dark); }
+.pet-burst-sub { font-size:14px; color:var(--text-sub); line-height:1.55; word-break:keep-all; }
+.pet-burst-level { margin-bottom:2px; padding:3px 12px; border-radius:999px; background:#fff1dc; color:#9a5a33; font-size:12.5px; font-weight:800; }
+@keyframes pet-burst-fade { 0%, 80% { opacity:1; } 100% { opacity:0; } }
+@keyframes pet-shake { 0%,100% { transform:rotate(0); } 15% { transform:rotate(-10deg); } 30% { transform:rotate(9deg); } 45% { transform:rotate(-12deg); } 60% { transform:rotate(11deg); } 75% { transform:rotate(-6deg); } 90% { transform:rotate(4deg); } }
+@keyframes pet-egg-out { to { transform:scale(1.25); opacity:0; } }
+@keyframes pet-pop { 0% { transform:scale(.3); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+@keyframes pet-glow { 0% { transform:scale(.4); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+@keyframes pet-note-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+/* ── 리더보드 — 캐릭터 옆의 펫 ── */
+.rlb-face-pair { position:relative; display:inline-flex; align-items:flex-end; flex-shrink:0; }
+.rlb-face-pet { position:absolute; right:-10px; bottom:-4px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.18)); }
+.rlb-pet-line { display:inline-flex; align-items:center; gap:6px; color:#7a6a55; font-size:12px; }
+.rlb-mine-pet, .rlb-modal-pet { display:flex; align-items:center; gap:10px; margin-top:4px; padding:8px 10px; border-radius:12px; background:#fbf6ec; }
+.rlb-mine-pet span, .rlb-modal-pet span { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.rlb-mine-pet strong, .rlb-modal-pet strong { font-size:13px; color:var(--dark); }
+.rlb-mine-pet small, .rlb-modal-pet small { font-size:11.5px; color:var(--text-sub); }
+
+/* 좁은 화면의 순위 줄은 캐릭터 칸을 감춥니다(reading.css 600px) — 펫도 함께 */
+@media (max-width:600px) { .rlb-row .rlb-face-pair { display:none; } }
+
+/* ── 독서 맵 — 길 위의 캐릭터 발치 · 오른쪽 성장 정보 · 친구 목록 ── */
+.rwm-token-pet { position:absolute; left:calc(50% + 16px); top:46px; pointer-events:none; z-index:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.rwm-portrait-pet { position:absolute; right:-8px; bottom:-2px; z-index:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.rwm-person-pet { position:absolute; right:-7px; bottom:-3px; z-index:1; }
+/* 캐릭터 그림에 걸린 크기 · 그림자 · 움직임 규칙(.rwm-token img 등)이 펫 그림까지 덮지 않게 */
+.rwm-token .rwm-token-pet .pet-figure img,
+.rwm-portrait .rwm-portrait-pet .pet-figure img,
+.rwm-person .rwm-person-pet .pet-figure img { width:100%; height:100%; filter:none; transform:none; transition:none; }
+
+/* ── 내 프로필 ── */
+.profile-pet { display:flex; align-items:center; gap:12px; min-width:0; }
+.profile-pet-text { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
+.profile-pet-text strong { font-size:14px; color:var(--dark); }
+.profile-pet-text small { font-size:12px; color:var(--text-sub); }
+
+@media (prefers-reduced-motion:reduce) {
+  .pet-egg.is-ready, .pet-figure.is-ready img { animation:none; }
+  /* 깨어남 · 자람 — 흔들고 튀어나오는 것 없이 새 모습만 떠 있다 사라집니다(폭죽 · 밤하늘도 안 그림 — .reward-cheer) */
+  .pet-burst .pet-burst-egg { display:none; }
+  .pet-burst .pet-burst-reveal, .pet-burst .pet-burst-glow, .pet-burst .pet-burst-note { animation:none !important; opacity:1; }
+  .pet-bar i { transition:none; }
+}
+
+/* ── 펫 먹이(lib/petCare.js) — 배부름 눈금 · 말풍선 · 떠난 펫 · 먹이 주기 ───────────────── */
+/* 배부름 눈금 — 열 칸(한 칸 = 과일 1개 = 하루치). 30 이하는 살구, 10 이하는 붉게 */
+.pet-full { display:inline-grid; grid-template-columns:repeat(10, minmax(0, 1fr)); gap:2px; width:100%; }
+.pet-full i { display:block; height:7px; border-radius:2px; background:#e9e2d2; }
+.pet-full i.on { background:#8fc79a; }
+.pet-full.is-hungry i.on { background:#f0a45f; }
+.pet-full.is-low i.on { background:#e2685a; }
+.pet-steps { display:inline-flex; gap:4px; }
+.pet-steps i { font-style:normal; font-size:13px; line-height:1; filter:grayscale(1); opacity:.28; }
+.pet-steps i.on { filter:none; opacity:1; }
+/* 떠난 펫 — 흐린 자취 */
+.pet-figure.is-away { filter:grayscale(1); opacity:.32; }
+.pet-figure.is-away img, .pet-figure.is-away .pet-egg { animation:none; }
+/* 카드 */
+.reading-pet { position:relative; }
+.reading-pet.is-hungry { border-color:#f0b47a; background:#fff8ee; }
+.reading-pet.is-away { border-color:#d9d4c8; background:#f7f5f0; }
+.reading-pet-care { display:flex; align-items:center; gap:8px; }
+.reading-pet-care .pet-full { width:84px; flex-shrink:0; }
+.reading-pet-care b { font-size:11px; font-weight:600; color:#567066; white-space:nowrap; }
+.reading-pet.is-hungry .reading-pet-care b { color:#a85a22; }
+.reading-pet-text .reading-pet-gone { color:#7a6f63; }
+/* 말풍선 — 카드 위에 얹힘(펫 그림 쪽으로 꼬리) */
+.pet-say { position:absolute; left:8px; bottom:calc(100% + 7px); z-index:2; max-width:min(280px, 78vw); padding:7px 12px; border-radius:14px; background:#fff; border:1px solid #f0b47a; box-shadow:0 6px 16px rgba(120,80,30,.14); color:#7a4a1c; font-size:12.5px; font-weight:600; line-height:1.45; word-break:keep-all; animation:pet-say-in .35s ease-out both; }
+.pet-say::after { content:""; position:absolute; left:26px; top:100%; width:10px; height:10px; margin-top:-5px; background:#fff; border-right:1px solid #f0b47a; border-bottom:1px solid #f0b47a; transform:rotate(45deg); }
+@keyframes pet-say-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+/* 자세히 보기의 펫 먹이 칸 */
+.pet-modal-figure { display:inline-flex; flex-shrink:0; }
+.pet-care { display:flex; flex-direction:column; gap:9px; padding:13px 14px; border-radius:12px; border:1px solid #d8e5db; background:#f4faf5; }
+.pet-care.is-hungry { border-color:#f0b47a; background:#fff8ee; }
+.pet-care.is-away { border-color:#d9d4c8; background:#f7f5f0; }
+.pet-care-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.pet-care-head strong { font-size:15px; color:var(--dark); }
+.pet-care-head strong small { font-size:12px; font-weight:500; color:var(--text-faint); }
+.pet-care-fruit { font-size:12.5px; color:var(--text-sub); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pet-care .pet-full i { height:12px; border-radius:3px; }
+.pet-care-say { margin:0; color:#a85a22; font-size:13px; font-weight:600; }
+.pet-care-note, .pet-care-why { margin:0; font-size:12.5px; line-height:1.55; color:var(--text-sub); word-break:keep-all; }
+.pet-care-why { color:var(--text-faint); }
+.pet-care-steps { display:flex; align-items:center; gap:10px; }
+.pet-care-steps .pet-steps i { font-size:20px; }
+.pet-care-steps b { font-size:13.5px; color:var(--dark); }
+.pet-care-how { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:3px; font-size:12.5px; line-height:1.55; color:var(--text-sub); word-break:keep-all; }
+/* 먹이 단추 — 이어 놓인 두 단추는 같은 크기 */
+.pet-care-actions { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.pet-care-actions--one { grid-template-columns:minmax(0, 1fr); }
+.pet-care-actions button { height:40px; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; font-size:13.5px; white-space:nowrap; }
+@media (max-width:420px) { .pet-care-actions { grid-template-columns:minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .pet-say { animation:none; } }
+/* 발자국 창의 '오늘의 읽기' — 5쪽 · 250자 이상이면 오늘은 펫의 배부름이 줄지 않음 */
+.pet-read-note { margin:0; padding:9px 12px; border-radius:10px; background:#fff8ee; border:1px solid #f3d9b8; color:#7a4a1c; font-size:12.5px; line-height:1.5; word-break:keep-all; }
+.pet-read-note b { font-variant-numeric:tabular-nums; }
+.pet-read-note.is-ok { background:#eef7ef; border-color:#bfe0c6; color:#2f6b3f; }
+/* ── 펫 미리보기(PetPreview.jsx — 관리자 설정의 '펫 미리보기') ──
+   위 열 종(같은 단계로 나란히) · 가운데 고른 종의 큰 그림 · 아래 그 종의 열 단계. 자세히 보기 창보다 넓습니다.
+   이어 놓인 칸은 같은 크기(격자 repeat(n, minmax(0, 1fr))) — 종 다섯 칸 두 줄, 단계 열 칸 한 줄(좁으면 다섯 칸 두 줄). */
+.modal.pet-modal.petpv { width:min(840px, 100%); max-width:840px; gap:14px; }
+.petpv-head { padding-right:28px; }
+.petpv-head h3 { margin:2px 0 4px; font-size:20px; color:var(--dark); }
+.petpv-head p { margin:0; font-size:13px; color:var(--text-sub); line-height:1.55; word-break:keep-all; }
+.petpv-species { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; }
+.petpv-kind { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; padding:8px 4px 7px; border:1px solid var(--border); border-radius:12px; background:#fff; color:inherit; font:inherit; cursor:pointer; }
+.petpv-kind:hover { border-color:#e3b48f; background:#fffaf4; }
+.petpv-kind strong { font-size:13px; color:var(--dark); line-height:1.25; }
+.petpv-kind small { font-size:11px; color:var(--text-sub); line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.petpv-kind.is-on { border-color:#e3905c; background:#fff3e8; box-shadow:0 0 0 2px #f6d2b6 inset; }
+.petpv-kind.is-mine { border-style:dashed; }
+.petpv-kind.is-mine.is-on { border-style:solid; }
+.petpv-mine { position:absolute; top:4px; right:4px; padding:1px 6px; border-radius:999px; background:#e3905c; color:#fff; font-size:10px; font-style:normal; font-weight:700; line-height:1.5; }
+.petpv-hero { display:flex; align-items:center; gap:18px; padding:12px 14px; border-radius:14px; background:#fbf6ec; }
+.petpv-figure { display:inline-flex; flex-shrink:0; }
+.petpv-hero h4 { margin:2px 0 6px; font-size:21px; color:var(--dark); display:flex; align-items:baseline; gap:8px; }
+.petpv-hero h4 small { font-size:13px; font-weight:600; color:var(--text-sub); }
+.petpv-hero p { margin:0; color:var(--text-sub); font-size:13.5px; line-height:1.6; word-break:keep-all; }
+.petpv-hero .petpv-xp { margin-top:6px; font-size:12.5px; color:var(--text-faint); font-variant-numeric:tabular-nums; }
+.petpv-line { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(10, minmax(0, 1fr)); gap:5px; }
+.petpv-line li { min-width:0; }
+.petpv-line button { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border:1px solid var(--border); border-radius:10px; background:#fff; color:inherit; font:inherit; cursor:pointer; text-align:center; }
+.petpv-line button:hover { border-color:#e3b48f; background:#fffaf4; }
+.petpv-line b { width:19px; height:19px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:10.5px; background:#eee9df; color:var(--text-sub); }
+.petpv-line span { font-size:10.5px; color:var(--text-sub); line-height:1.25; word-break:keep-all; }
+.petpv-line small { font-size:10px; color:var(--text-faint); font-variant-numeric:tabular-nums; }
+.petpv-line button.is-on { border-color:#e3905c; background:#fff3e8; }
+.petpv-line button.is-on b { background:#e3905c; color:#fff; }
+.petpv-line button.is-on span { color:var(--dark); font-weight:700; }
+.petpv-line button.is-now { box-shadow:0 0 0 2px #bfe0c6 inset; }
+/* 아래 줄(안내 · 고르기)은 창 아래에 붙어 있습니다(sticky) — 창이 화면보다 길어 안에서 구르는 낮은 화면(1280×720 · 폰)에서도
+   '○○ 키우기'가 늘 보이게. 창의 안쪽 여백(.modal — 28px, 768px 아래 16px · 아래 36px, 480px 아래 14px · 아래 32px)만큼 양옆 · 아래로
+   넓혀 바탕을 덮고, 붙는 자리도 그 아래 여백만큼 내립니다(bottom 음수) — bottom 0이면 여백만큼 위에 붙어 그 틈으로 뒤의 단계 줄이
+   비쳤습니다(실측 1280×720). */
+.petpv-foot { position:sticky; bottom:-28px; z-index:1; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+  margin:0 -28px -28px; padding:12px 28px 20px; background:#fff; border-top:1px solid var(--border); }
+.petpv-note { flex:1 1 260px; margin:0; font-size:12.5px; color:var(--text-sub); line-height:1.55; word-break:keep-all; }
+.petpv-foot .form-error { flex-basis:100%; margin:0; }
+.petpv-choose { min-width:180px; height:42px; padding:0 18px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; white-space:nowrap; }
+@media (max-width:768px) { .petpv-foot { bottom:-36px; margin:0 -16px -36px; padding:12px 16px 24px; } }
+@media (max-width:720px) {
+  .petpv-line { grid-template-columns:repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width:480px) { .petpv-foot { bottom:-32px; margin:0 -14px -32px; padding:12px 14px 22px; } }
+/* 첫 만남(welcome)의 두 단추 — '신비한 알 받기' · '○○의 알 받기'. 이어 놓인 두 단추는 같은 크기(격자 두 칸),
+   768px 아래 .btn-primary의 min-height(44px)에 한쪽만 커지지 않게 높이를 함께 정합니다. */
+.petpv-actions { flex:0 1 400px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.petpv-actions > button { min-width:0; width:100%; height:42px; min-height:0; padding:0 12px; display:inline-flex; align-items:center;
+  justify-content:center; box-sizing:border-box; font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.petpv-actions > .petpv-skip { color:var(--text); background:var(--neutral); border-color:transparent; }
+.petpv-actions > .petpv-skip:hover:not(:disabled) { background:var(--border); }
+@media (max-width:560px) {
+  .petpv-hero { flex-direction:column; text-align:center; }
+  .petpv-hero h4 { justify-content:center; }
+  .petpv-kind { padding:6px 2px 5px; }
+  .petpv-kind small { display:none; }
+  .petpv-choose { flex:1 1 100%; }
+  .petpv-actions { flex:1 1 100%; }
+}
+/* ── 첫 만남의 큰 알(StudentWelcome.jsx — 참여 코드로 반에 막 들어온 학생 · 선생님 요청) ──
+   가운데 커다란 알(카드 쪽의 예전 알 egg.webp)이 처음에 톡 튀어나와 천천히 흔들리고, 뒤에 따뜻한 빛 · 반짝이.
+   알의 흔들림은 '애니메이션 줄이기' 기기에서도 그대로입니다(알의 몸짓 — 책 광장의 알 통통 뛰기와 같은 약속).
+   빛 · 반짝이(꾸밈)만 그 설정을 따릅니다. 받는 중에는 알이 옅게 숨 쉬고, 받으면 반짝이가 켜집니다. */
+.modal.pet-modal.pet-welcome { width:min(460px, 100%); max-width:460px; align-items:center; text-align:center; gap:10px; }
+.pet-welcome-stage { position:relative; width:min(270px, 100%); height:244px; display:flex; align-items:flex-end; justify-content:center; margin:4px 0 2px; }
+.pet-welcome-glow { position:absolute; left:50%; bottom:6px; width:240px; height:240px; margin-left:-120px; border-radius:50%;
+  background:radial-gradient(closest-side, #fff4dc 0%, #fde6c6 48%, rgba(253, 230, 198, 0) 100%); animation:pet-welcome-glow 3.4s ease-in-out infinite; }
+.pet-welcome-egg { position:relative; display:inline-flex; transform-origin:50% 92%;
+  animation:pet-welcome-pop .62s cubic-bezier(.2, 1.45, .4, 1) both, pet-welcome-wobble 3s ease-in-out 1s infinite; }
+.pet-welcome-stage:not(.is-ready) .pet-welcome-egg { animation:pet-welcome-pop .62s cubic-bezier(.2, 1.45, .4, 1) both, pet-welcome-breathe 1.6s ease-in-out .7s infinite; }
+.pet-welcome-stage.is-failed .pet-welcome-egg { animation:none; opacity:.55; filter:grayscale(.5); }
+.pet-welcome-spark { position:absolute; color:#efae5f; line-height:1; opacity:0; pointer-events:none; }
+.pet-welcome-spark.s1 { top:22px; left:20px; font-size:20px; }
+.pet-welcome-spark.s2 { top:52px; right:18px; font-size:14px; }
+.pet-welcome-spark.s3 { bottom:70px; left:8px; font-size:13px; }
+.pet-welcome-spark.s4 { bottom:104px; right:4px; font-size:22px; }
+.pet-welcome-stage.is-ready .pet-welcome-spark { animation:pet-welcome-twinkle 2.6s ease-in-out infinite; }
+.pet-welcome-stage.is-ready .pet-welcome-spark.s2 { animation-delay:.7s; }
+.pet-welcome-stage.is-ready .pet-welcome-spark.s3 { animation-delay:1.3s; }
+.pet-welcome-stage.is-ready .pet-welcome-spark.s4 { animation-delay:1.9s; }
+.pet-welcome h3 { margin:0; font-size:23px; color:var(--dark); text-wrap:balance; }
+.pet-welcome-lead { margin:0; font-size:15px; font-weight:600; color:var(--dark); line-height:1.6; word-break:keep-all; text-wrap:balance; }
+.pet-welcome-friend { margin:2px 0 0; padding:9px 13px; border-radius:12px; background:#fff3e8; color:#8a4f2a; font-size:12.5px; line-height:1.55; word-break:keep-all; }
+.pet-welcome-friend b { color:#7a3f1c; }
+.pet-welcome-how { margin:0; font-size:13px; color:var(--text-sub); line-height:1.6; word-break:keep-all; }
+.pet-welcome-note { margin:0; font-size:12px; color:var(--text-faint); line-height:1.55; word-break:keep-all; }
+.pet-welcome .modal-actions { width:100%; margin-top:10px; }
+.pet-welcome .modal-actions > button:disabled { opacity:.55; cursor:default; }
+@keyframes pet-welcome-pop { from { opacity:0; transform:translateY(18px) scale(.6); } to { opacity:1; transform:none; } }
+@keyframes pet-welcome-wobble {
+  0%, 62%, 100% { transform:rotate(0); }
+  68% { transform:rotate(-7deg); } 74% { transform:rotate(6deg); } 80% { transform:rotate(-4deg); } 86% { transform:rotate(2.5deg); } 92% { transform:rotate(-1deg); }
+}
+@keyframes pet-welcome-breathe { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.035); } }
+@keyframes pet-welcome-glow { 0%, 100% { opacity:.75; transform:scale(.96); } 50% { opacity:1; transform:scale(1.04); } }
+@keyframes pet-welcome-twinkle { 0%, 100% { opacity:0; transform:scale(.6) rotate(0); } 45% { opacity:1; transform:scale(1.1) rotate(20deg); } 70% { opacity:.6; } }
+@media (prefers-reduced-motion: reduce) {
+  .pet-welcome-glow { animation:none; }
+  .pet-welcome-stage.is-ready .pet-welcome-spark { animation:none; opacity:.85; }
+}
+@media (max-width:480px) {
+  .pet-welcome-stage { height:204px; }
+  .pet-welcome-glow { width:200px; height:200px; margin-left:-100px; }
+  /* PetFigure는 크기를 인라인으로 적어, 좁은 화면에서는 그 상자만 줄입니다(그림은 상자를 따라감) */
+  .pet-welcome-egg .pet-figure { width:172px !important; height:172px !important; }
+  .pet-welcome h3 { font-size:21px; }
+}
+/* 책 봄 '나의 펫' 카드 옆의 '펫 고르기'(펫 미리보기를 켠 반) · 자세히 보기의 미리보기 칸 */
+.reading-pet-pick { padding:7px 11px; font-size:12.5px; white-space:nowrap; }
+.pet-modal-preview { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:11px 14px; border-radius:12px; border:1px dashed #e3b48f; background:#fffaf4; }
+.pet-modal-preview p { margin:0; flex:1 1 220px; font-size:12.5px; color:var(--text-sub); line-height:1.5; word-break:keep-all; }
+.pet-modal-preview button { height:36px; padding:0 14px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; white-space:nowrap; }
+.reading-pet-text .reading-pet-chosen { color:#9a5a33; }
+.reading-pet-wrap { display:flex; flex-direction:column; min-width:0; }
+.reading-pet-notice { margin:8px 0 0; color:#2f6b3f; font-size:12.5px; font-weight:600; text-align:right; word-break:keep-all; }
+/* 펫 정보 창(PetInfoModal)은 열 때 창 자체로 초점을 옮깁니다 — 그 초점에는 테를 그리지 않습니다(창 안의 단추는 제 초점 테) */
+.pet-modal:focus { outline: none; }
+
+/* ── 레벨 옷이 바뀌는 순간(OutfitCelebration.jsx) — 펫 깨어남과 같은 폭죽 위에 '예전 옷 → 빛 → 새 옷' ──
+   5.2초(처음 폭죽 + 새 옷이 튀어나올 때 한 번 더 — 축포의 LIFE_MS 4.2초 + 1초). .outfit-burst의 animation 길이가 같아야
+   글자와 폭죽이 함께 걷힙니다. 빛(.outfit-burst-flash)은 금빛 — 예전 옷이 사라지는 순간을 가립니다. */
+.outfit-burst { position:relative; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; animation:pet-burst-fade 5.2s ease-out forwards; }
+.outfit-burst-stage { position:relative; width:240px; height:240px; display:flex; align-items:center; justify-content:center; }
+.outfit-burst-stage > span { position:absolute; display:flex; align-items:center; justify-content:center; }
+.outfit-burst-stage img { display:block; width:100%; height:100%; object-fit:contain; }
+.outfit-burst-glow { inset:0; border-radius:50%; background:radial-gradient(circle, rgba(255,236,186,.95) 0, rgba(255,210,120,.5) 42%, rgba(255,210,120,0) 70%); animation:pet-glow .9s ease-out both; }
+.outfit-burst-old { inset:15px; animation:outfit-old-out .35s ease-in .85s forwards; }
+.outfit-burst-flash { inset:-30px; border-radius:50%; opacity:0; background:radial-gradient(circle, #fffef6 0, rgba(255,240,170,.95) 30%, rgba(255,214,90,.55) 52%, rgba(255,214,90,0) 72%); animation:outfit-flash .8s ease-out .8s forwards; }
+.outfit-burst-new { inset:5px; opacity:0; animation:pet-pop .7s cubic-bezier(.2,1.6,.4,1) 1.05s forwards; }
+.outfit-burst-note { display:flex; flex-direction:column; align-items:center; gap:4px; max-width:min(440px, calc(100vw - 32px)); padding:14px 26px; border-radius:20px; background:rgba(255,255,255,.95); border:2px solid #e2b04a; box-shadow:0 10px 30px rgba(46,36,26,.14); opacity:0; animation:pet-note-in .4s ease-out 1.05s forwards; }
+.outfit-burst-note strong { font-size:21px; font-weight:800; color:var(--dark); }
+.outfit-burst-sub { font-size:14px; color:var(--text-sub); line-height:1.55; word-break:keep-all; text-align:center; text-wrap:balance; }
+.outfit-burst-level { margin-bottom:2px; padding:3px 12px; border-radius:999px; background:#fff1dc; color:#9a5a33; font-size:12.5px; font-weight:800; }
+@keyframes outfit-old-out { to { transform:scale(1.08); opacity:0; filter:brightness(1.8); } }
+@keyframes outfit-flash { 0% { opacity:0; transform:scale(.5); } 35% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(1.25); } }
+@media (prefers-reduced-motion:reduce) {
+  /* 움직임 없이 — 새 옷과 글자만 떠 있다 사라집니다(폭죽 · 밤하늘도 안 그림 — .reward-cheer) */
+  .outfit-burst .outfit-burst-old, .outfit-burst .outfit-burst-flash { display:none; }
+  .outfit-burst .outfit-burst-new, .outfit-burst .outfit-burst-glow, .outfit-burst .outfit-burst-note { animation:none !important; opacity:1; }
+}

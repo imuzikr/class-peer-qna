@@ -1,0 +1,34 @@
+/* 머리의 배치는 화면 폭이 아니라 이 칸의 폭으로 접습니다(@container thb) — 선생님 책 봄은 오른쪽 '멋진 순간' 패널이 서고
+   접히는 데 따라 같은 창에서도 칸 폭이 400px 가까이 달라집니다. */
+.teacher-hideout-browser { min-width:0; color:#35513e; container:thb / inline-size; }
+.teacher-hideout-browser [hidden] { display:none !important; }
+/* 머리 한 줄(선생님 요청 · 2026년 11월) — 제목 바로 오른쪽에 이전 · 다음, 같은 줄 오른쪽 끝에 광장으로 · 학생 서재로('전체 아지트'는
+   걷음). 캐릭터 카드는 이 줄이 아니라 책 봄 머리말 오른쪽 끝 빈자리(reading.css의 .books-head-aside)에 서서, 이 줄은 단추 높이만큼만
+   높고 아래 아지트 그림과의 사이도 10px입니다 — 한때 카드가 이 줄 끝에 서서 줄이 78px로 높아지고, 그 아래 빈 알림 줄까지 더해 제목과
+   그림 사이가 50px 비었습니다(선생님 지적). 칸이 좁으면 단추 둘이 다음 줄 오른쪽으로, 560px보다 좁으면 그 줄을 반씩 씁니다. */
+.teacher-hideout-heading { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-bottom:10px; }
+.teacher-hideout-title { min-width:0; }
+.teacher-hideout-title h2 { margin:0; font-size:25px; line-height:1.35; overflow-wrap:anywhere; outline:none; }
+/* 머리말 빈자리가 없는 곳에서 쓸 때만 카드가 이 줄 오른쪽 끝(단추 다음)에 섭니다 */
+.teacher-hideout-heading > .hideout-character, .teacher-hideout-heading > .hideout-level { flex:0 1 auto; }
+/* 이어 놓인 단추는 같은 크기 — 둘(광장으로 · 학생 서재로)은 열마다 1fr, 이전 · 다음은 가운데 숫자를 두고 양쪽 1fr. */
+.teacher-hideout-navigation { margin-left:auto; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; min-width:0; }
+.teacher-hideout-sequence { display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); align-items:center; gap:6px; min-width:0; }
+.teacher-hideout-navigation button,
+.teacher-hideout-sequence button { min-height:44px; padding:7px 10px; border:1px solid #cfd8c7; border-radius:10px; background:#fffdf7; color:#35513e; font:inherit; font-size:12px; font-weight:650; white-space:nowrap; cursor:pointer; }
+.teacher-hideout-navigation button:hover:not(:disabled),
+.teacher-hideout-sequence button:hover:not(:disabled) { background:#eaf0e3; }
+.teacher-hideout-navigation button:disabled,
+.teacher-hideout-sequence button:disabled { opacity:.5; cursor:default; }
+.teacher-hideout-navigation button:focus-visible,
+.teacher-hideout-sequence button:focus-visible { outline:3px solid #478fbd; outline-offset:3px; }
+.teacher-hideout-sequence span { min-width:44px; font-size:12px; color:#78836f; text-align:center; white-space:nowrap; }
+.teacher-hideout-view .hideout { padding-top:0; padding-inline:0; }
+@container thb (max-width:559px) {
+  .teacher-hideout-navigation { flex:1 1 100%; grid-auto-columns:minmax(0, 1fr); }
+  .teacher-hideout-heading > .hideout-character { flex:1 1 100%; }
+  .teacher-hideout-heading > .hideout-character > .reading-character-summary { width:100%; }
+}
+@media (max-width:700px) {
+  .teacher-hideout-title h2 { font-size:22px; }
+}

@@ -17,6 +17,7 @@
 | 독서 활동 하나하나(닿소리 · RAFT · 마인드맵 · 내 생각은요 · 물음표 · 해시태그 · 가로세로 · 브레인 라이팅 · 낱말 빙고) | [books-activities.md](books-activities.md) |
 | 출석 · 자리표 · 반 관리 · 모둠 · 과일 · 과일 바구니 | [classroom.md](classroom.md) |
 | 손들기 · 돌발 퀴즈 · 떠 있는 동그라미 · 메신저 · 투표 | [realtime.md](realtime.md) |
+| 책 봄(책꽂이 · 경험치 · 뱃지 · 리더보드 · 캐릭터 · 펫 · 책 광장 · 교실 · 아지트) · 단계별 열기 · Vercel 서버 API | [reading.md](reading.md) |
 | CSS 파일 구조(`app/styles/`) · 상단바 · 서식 에디터 · 모달 · 팝오버 · 아이콘 · 단추 크기 · CSS 함정 · 시각화 · 엑셀 | [ui.md](ui.md) |
 
 ## 데이터(컬렉션)가 있는 문서
@@ -33,6 +34,7 @@
 | `classes/{cId}.pyTarget` | [python.md](python.md) |
 | `meta/marquee` | [ui.md](ui.md) |
 | `users` · `users/{uid}/notifications` | [overview.md](overview.md) |
+| `users/{uid}/reading` · `readingRequests` · `classes/{cId}/readingMembers` · `readingRank` · `readingTop` (서버 전용) · 반 문서의 책 봄 스위치 | [reading.md](reading.md) |
 | `_attachments` (서버 전용) | [attachments.md](attachments.md) |
 
 ## 문서를 고칠 때

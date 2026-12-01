@@ -30,6 +30,9 @@ const CLASS_SUBCOLLECTIONS = [
   "chatMessages",      // 간편 메신저의 말 — 선생님 ↔ 학생 · 모둠 대화(실명 이름표)
   "chatReads",         // 간편 메신저의 읽음 표시
   "chatRoomReads",     // 간편 메신저 — 방마다 누가 어디까지 읽었나(말풍선의 읽음)
+  "readingMembers",    // 책 봄 — 학생마다의 반 집계(경험치 · 뱃지 수) · 서버만 읽고 씀(docs/reading.md)
+  "readingRank",       // 책 봄 — 저장해 둔 반 순위 장
+  "readingTop",        // 책 봄 — 저장해 둔 독서 TOP 3 장
 ];
 
 // classId 필드로 묶여 있는 최상위 컬렉션들.

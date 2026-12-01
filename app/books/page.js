@@ -16,6 +16,7 @@
 // =============================================================
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import {
   subscribeBookActivities,
   subscribeBookGroups,
@@ -39,6 +40,7 @@ import {
   subscribeStudyBoards,
   subscribeClassStudyAttendance,
   subscribeClassRewards,
+  subscribeMyClassRewardCount,
 } from "@/lib/store";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { isAdmin, isTeacher, getCurrentUser } from "@/lib/user";
@@ -58,6 +60,12 @@ import { isGroupedActivity } from "@/lib/bookGroups";
 import KwlPanel from "@/components/KwlPanel";
 import TeacherKwlPanel from "@/components/TeacherKwlPanel";
 import StudyRewardPanel from "@/components/StudyRewardPanel";
+// 책 봄(독서 기록 · 성장 — 책나눔에서 옮겨 옴 · docs/reading.md). 주소 ?area=reading | leaderboard | settings
+import { readingEnabled, rankingEnabled, bookSearchEnabled, plazaOn, hideoutOn, plazaTalkOn } from "@/lib/reading";
+import { characterChoiceEnabled } from "@/lib/readingCharacter";
+import { petCareRules, petEnabled, petPreviewOn } from "@/lib/readingPet";
+import { readingMapThemeOf } from "@/lib/readingMapCatalog";
+import { stageOpen } from "@/lib/readingRollout";
 import BookGroupBoard from "@/components/BookGroupBoard";
 import ConsonantCanvas from "@/components/ConsonantCanvas";
 import ConsonantDashboard from "@/components/ConsonantDashboard";
@@ -81,8 +89,16 @@ import QmarkBoard from "@/components/QmarkBoard";
 import QmarkForm from "@/components/QmarkForm";
 import BrainWriteBoard from "@/components/BrainWriteBoard";
 import BrainWriteForm from "@/components/BrainWriteForm";
-import { IconBook, IconTrash, IconLockState } from "@/components/StatusIcons";
+import { IconBook, IconTrash, IconLockState, IconTrophy } from "@/components/StatusIcons";
 import PageTagline from "@/components/PageTagline";
+
+// 화면은 그 영역을 열 때만 내려받습니다 — 책 봄을 켜지 않은 반의 책방 첫 화면이 무거워지지 않게.
+const readingLoading = () => <div className="empty-note" role="status">책 봄을 여는 중이에요…</div>;
+const ReadingHub = dynamic(() => import("@/components/reading/ReadingHub"), { ssr: false, loading: readingLoading });
+const TeacherReadingView = dynamic(() => import("@/components/reading/TeacherReadingView"), { ssr: false, loading: readingLoading });
+const ReadingLeaderboard = dynamic(() => import("@/components/reading/ReadingLeaderboard"), { ssr: false, loading: readingLoading });
+const ReadingBadgeButton = dynamic(() => import("@/components/reading/ReadingBadgeButton"), { ssr: false, loading: () => null });
+const AdminSettingsPanel = dynamic(() => import("@/components/AdminSettingsPanel"), { ssr: false, loading: readingLoading });
 
 // 활동 종류의 이름 — 목록 카드에 '무엇을 하는 활동인가'를 적는 데 씁니다.
 // 설명과 '추가하기' 문구는 종류 그리드를 없애면서 함께 뺐습니다. 종류를
@@ -302,6 +318,42 @@ function BooksPageInner() {
   const currentClass = (admin ? myClasses : classes).find((c) => c.id === classId) ?? null;
 
   useEffect(() => subscribeBookActivities(classId, setActivities), [classId]);
+
+  // ── 책 봄(독서 기록 · 성장) — 선생님이 이 반에서 켰을 때만(기본 꺼짐 · 책 봄 설정) ──
+  // 주소의 ?area= 가 정합니다: reading(책 봄) · leaderboard(리더보드) · settings(책 봄 설정 — 교사만).
+  // 활동을 연 주소(?activity=)에서는 서지 않습니다. 아직 열지 않은 단계의 기능(리더보드 · 캐릭터 · 펫 · 책 광장 …)은
+  // 판정 함수가 반 설정과 상관없이 꺼진 것으로 돌려줍니다(lib/readingRollout.js).
+  const areaParam = searchParams.get("area");
+  const growthEnabled = readingEnabled(currentClass);
+  const rankingOn = rankingEnabled(currentClass);
+  const leaderboardOpen = rankingOn && !openActivityId && areaParam === "leaderboard";
+  const settingsOpen = admin && !openActivityId && areaParam === "settings";
+  const readingOpen = growthEnabled && !openActivityId && areaParam === "reading";
+  const readingArea = readingOpen || leaderboardOpen || settingsOpen;
+  const characterOn = characterChoiceEnabled(currentClass);
+  const petOn = petEnabled(currentClass);
+  const petPreview = petPreviewOn(currentClass);
+  // 펫 먹이의 규칙(켠 날 · 쉬는 기간) — 내용이 같으면 같은 객체로 넘깁니다(반 문서의 다른 칸이 바뀔 때마다
+  // 펫 카드가 배부름을 다시 세지 않게). 학생은 이 반에 들어온 날부터 셉니다(내 소속 문서의 joinedAt).
+  const myJoinedAt = admin ? null : memberships.find((m) => m.classId === classId)?.joinedAt ?? null;
+  const petFeedKey = JSON.stringify(petCareRules(currentClass, myJoinedAt));
+  const petFeed = useMemo(() => JSON.parse(petFeedKey), [petFeedKey]);
+  // 학생: 내 과일 수 — 펫 먹이를 켠 반의 책 봄을 연 동안만(펫에게 줄 과일 — 문서 1건)
+  const [myFruit, setMyFruit] = useState(0);
+  const needMyFruit = readingOpen && petFeed.on;
+  useEffect(() => {
+    if (admin || !needMyFruit || !classId || !myUid) return undefined;
+    return subscribeMyClassRewardCount(classId, myUid, (n) => setMyFruit(n ?? 0));
+  }, [admin, needMyFruit, classId, myUid]);
+  // 교실(책 광장의 둘째 방)은 아직 열지 않은 단계입니다 — 무대에 넘길 묶음은 그 단계에서 채웁니다.
+  const classroomProps = useMemo(() => ({ on: false }), []);
+  // 책 봄 설정이 적용되는 반 — **내가 만든 반만**입니다. 최고 관리자는 다른 선생님의 반도 목록에 보이지만,
+  // 스위치 하나가 '선생님의 모든 반'에 한꺼번에 적히므로 남의 반까지 켜고 끄지 않게 제 반으로 좁힙니다.
+  // (데모 모드는 접속마다 uid가 새로 나와 '내가 만든 반'이 없으므로 보이는 반 전부.)
+  const settingsClasses = useMemo(
+    () => (isFirebaseConfigured ? myClasses.filter((c) => c.createdBy === myUid) : myClasses),
+    [myClasses, myUid]
+  );
 
   useEffect(() => {
     if (!admin || !classId) {
@@ -563,6 +615,40 @@ function BooksPageInner() {
       <span className="book-group-class">{activeClassName}</span>
     ) : null;
 
+  // 책 봄 · 리더보드 · 책 봄 설정의 반 고르개(교사는 내 반, 학생은 든 반이 여럿일 때 · 하나면 이름만)
+  const readingClassControls = admin ? (
+    myClasses.length > 0 && (
+      <select
+        className="study-class-select"
+        aria-label="반 고르기"
+        value={classId ?? ""}
+        onChange={(e) => {
+          setTeacherClassId(e.target.value);
+          setSelectedClassId(e.target.value);
+        }}
+      >
+        {myClasses.map((c) => (
+          <option key={c.id} value={c.id}>{c.name}</option>
+        ))}
+      </select>
+    )
+  ) : membershipIds.length > 1 ? (
+    <select
+      className="study-class-select"
+      aria-label="반 고르기"
+      value={classId ?? ""}
+      onChange={(e) => setSelectedClassId(e.target.value)}
+    >
+      {membershipIds.map((cid) => (
+        <option key={cid} value={cid}>
+          {classes.find((c) => c.id === cid)?.name ?? "우리 반"}
+        </option>
+      ))}
+    </select>
+  ) : currentClass ? (
+    <span className="books-class-name">{currentClass.name}</span>
+  ) : null;
+
   // ── 학생 소속을 아직 확인하는 중 — 입장 화면도 본문도 아직 그리지 않습니다.
   //    (AuthGate의 로그인 대기 화면과 같은 모습이라, 학생 눈에는 스피너
   //     하나가 이어지다 제 화면이 뜨는 것으로 보입니다) ──
@@ -591,7 +677,7 @@ function BooksPageInner() {
 
   return (
     <div className="board-shell">
-      <TopNav active="books" />
+      <TopNav active="books" readingOpen={readingOpen} leaderboardOpen={leaderboardOpen} settingsOpen={settingsOpen} />
 
       {/* 왼쪽 '오늘' 패널 + 본문. 공부방과 같은 배치라 패널도 같은 컴포넌트를
           그대로 씁니다(프로젝트를 넘기지 않으면 '오늘' 모습이 됩니다). */}
@@ -603,7 +689,7 @@ function BooksPageInner() {
             **목록 화면에서만** 답니다. 활동을 열면 그 화면이 가로를 다 쓰는
             데다 여는 단추(머리말)가 사라져 닫을 길이 없어집니다. 열어 둔
             것은 기억해 두어 목록으로 돌아오면 그대로 다시 펴집니다. */}
-        {classId && user && !activeActivity && (
+        {classId && user && !activeActivity && !readingArea && (
           <div
             className={`study-kwl-slot${kwlPanelOpen ? " open" : ""}`}
             aria-hidden={!kwlPanelOpen}
@@ -630,7 +716,8 @@ function BooksPageInner() {
           </div>
         )}
 
-        {admin && classId && (
+        {/* 책 봄 · 리더보드 · 책 봄 설정에서는 접습니다 — 그 화면이 가로를 넓게 씁니다(교사 책 봄은 왼쪽에 학생 명단) */}
+        {admin && classId && !readingArea && (
           <StudyActivityPanel
             board={null}
             isTeacher={admin}
@@ -899,6 +986,52 @@ function BooksPageInner() {
           onToast={setToast}
           classTools={classTools}
         />
+      ) : readingArea ? (
+        <main className="books-main">
+          {/* 책 봄 · 리더보드 · 책 봄 설정. 학생 책 봄에는 머리말 줄이 없습니다 — 반 이름과 '성장·뱃지' 단추가
+              소개 카드 안 통계 위 한 줄에 섭니다(ReadingHub의 classControls). */}
+          {readingOpen && !admin ? null : (
+            <div className="books-head">
+              <div className="books-head-main">
+                {!readingOpen && (
+                  <h1>
+                    {leaderboardOpen ? <IconTrophy size={26} /> : <IconBook size={26} />} {settingsOpen ? "책 봄 설정" : "리더보드"}
+                  </h1>
+                )}
+                {readingClassControls}
+                {readingOpen && <ReadingBadgeButton isTeacher />}
+              </div>
+            </div>
+          )}
+          {settingsOpen ? (
+            <AdminSettingsPanel classes={settingsClasses} onToast={setToast} />
+          ) : leaderboardOpen ? (
+            <ReadingLeaderboard key={`${classId}:${myUid}`} classId={classId} user={user} isTeacher={admin} mapTheme={readingMapThemeOf(currentClass)} characterOn={characterOn} petOn={petOn}
+              onOpenLibrary={admin ? (uid) => patchBooksQuery({ area: "reading", student: uid }) : undefined}
+              onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />
+          ) : admin ? (
+            <TeacherReadingView classId={classId} user={user} roster={roster} ownClasses={myClasses}
+              introHeading={(
+                <div className="books-head-main">
+                  <h1><IconBook size={26} /> 책 봄</h1>
+                  {currentClass && <span className="books-class-name">{currentClass.name}</span>}
+                </div>
+              )}
+              studentUid={searchParams.get("student")} onPickStudent={(uid) => patchBooksQuery({ student: uid }, { replace: true })} bookSearchOn={bookSearchEnabled(currentClass)}
+              plazaOn={plazaOn(currentClass)} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} initialTab={searchParams.get("tab") || "library"} classroom={classroomProps}
+              plazaCall={0} petOn={petOn} petFeed={petFeed} onToast={setToast} rankingTab={stageOpen(2)}
+              activities={liveActivities} onOpenActivity={goToActivity}
+              onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />
+          ) : (
+            <ReadingHub key={`${classId}:${myUid}`} classId={classId} user={user} isTeacher={admin} bookSearchOn={bookSearchEnabled(currentClass)} petOn={petOn}
+              petFeed={petFeed} myFruit={myFruit} petPreview={petPreview}
+              plazaOn={plazaOn(currentClass)} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} classroom={classroomProps}
+              plazaCall={0} classControls={<>{readingClassControls}<ReadingBadgeButton /></>} rankingTab={stageOpen(2)}
+              activities={liveActivities} onOpenActivity={goToActivity} activitiesOn
+              initialBookId={searchParams.get("book")} initialTab={searchParams.get("tab") || "library"}
+              onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />
+          )}
+        </main>
       ) : (
         <main className="books-main">
           <div className="books-head">

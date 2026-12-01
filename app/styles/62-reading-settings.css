@@ -1,0 +1,122 @@
+/* 책 봄 설정 — /books?area=settings (components/AdminSettingsPanel.jsx · 책나눔의 '관리자 설정' 화면을 옮겨 옴 — docs/reading.md) */
+.adm-settings { container: admset / inline-size; width: 100%; max-width: 1040px; display: flex; flex-direction: column; gap: 12px; }
+.adm-settings-lead, .adm-settings-foot { margin: 0; color: var(--text-sub); font-size: 13.5px; }
+.adm-settings-foot { color: var(--text-faint); font-size: 12.5px; }
+.adm-settings-empty { margin: 0; padding: 24px; border: 1px dashed var(--border); border-radius: 12px; color: var(--text-sub); text-align: center; }
+.adm-settings-classes { display: block; margin-top: 4px; color: var(--text-faint); font-size: 12.5px; }
+/* 묶음 이름은 왼쪽, 기능 카드는 오른쪽에 둡니다. 넓으면 한 행 최대 세 장,
+   좁으면 두 장 · 한 장으로 접고, 한두 장뿐인 묶음은 남는 폭을 나눠 씁니다. */
+.adm-groups { display: flex; flex-direction: column; gap: 12px; }
+.adm-group { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: stretch; padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: transparent; min-width: 0; }
+.adm-group-head { display: flex; flex-direction: column; gap: 4px; padding: 4px 2px 0; min-width: 0; }
+/* keep-all — 긴 제목('배부름이 줄지 않는 독서량')이 낱말 가운데서 '독서 / 량'처럼 쪼개지지 않게 */
+.adm-group-head h3 { margin: 0; font-size: 15px; color: var(--dark); word-break: keep-all; }
+/* keep-all — '캐릭터와 펫'이 '캐 / 릭터와 펫'처럼 낱말 가운데서 쪼개지지 않게 */
+.adm-group-head span { font-size: 12px; color: var(--text-faint); line-height: 1.45; word-break: keep-all; }
+.adm-features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* 카드가 하나뿐인 묶음(맨 위 '독서 활동' — 책방)은 그 카드가 줄을 다 씁니다(반쪽만 서면 옆이 빈 자리로 보임) */
+.adm-group--1 .adm-features { grid-template-columns: minmax(0, 1fr); }
+.adm-group--2 .adm-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 접는 기준은 창이 아니라 설정 칸의 폭(오른쪽 '멋진 순간' 패널이 서면 창보다 훨씬 좁음) */
+@container admset (min-width: 850px) { .adm-features { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container admset (max-width: 640px) { .adm-group { grid-template-columns: minmax(0, 1fr); gap: 10px; } .adm-group-head { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; } }
+@container admset (max-width: 420px) { .adm-group .adm-features { grid-template-columns: minmax(0, 1fr); } }
+.adm-feature { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
+.adm-feature.is-off { background: var(--bg); }
+.adm-feature-text { display: flex; flex-direction: column; gap: 4px; }
+.adm-feature-text strong { font-size: 14px; color: var(--dark); }
+.adm-feature-text small { font-size: 12px; color: var(--text-faint); line-height: 1.45; word-break: keep-all; }
+.adm-feature-text .adm-feature-mixed { color: var(--primary-dark); }
+/* '펫 미리보기' 카드의 '열 친구 미리 보기' — 스위치가 꺼져 있어도 누릅니다(선생님이 먼저 보고 켤지 정하게). 글자 단추라 카드의
+   모양(설명 → 스위치)을 흔들지 않습니다. */
+.adm-feature-text .adm-feature-peek { align-self: flex-start; margin-top: 2px; padding: 4px 10px; border: 1px solid #e3b48f; border-radius: 999px; background: #fffaf4; color: var(--primary-dark); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.adm-feature-text .adm-feature-peek:hover { background: #fff1e4; }
+.adm-feature .adm-switch { align-self: flex-start; margin-left: -6px; }
+.adm-switch { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px; border: 0; background: none; cursor: pointer; font-size: 13px; color: var(--text-sub); border-radius: 999px; }
+.adm-switch:disabled { cursor: not-allowed; opacity: .5; }
+.adm-switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.adm-switch-track { position: relative; width: 40px; height: 22px; border-radius: 999px; background: #d6d3cc; transition: background .2s; flex-shrink: 0; }
+.adm-switch-knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s; }
+.adm-switch.on .adm-switch-track { background: var(--primary); }
+.adm-switch.on .adm-switch-knob { transform: translateX(18px); }
+.adm-switch.on .adm-switch-text { color: var(--primary-dark); font-weight: 600; }
+/* 반마다 따로인 스위치(책방 — lib/reading.js의 PER_CLASS_FEATURES · 선생님 요청 2026년 11월). 카드 안에 운영 중인 반마다 한 칸 —
+   반 이름과 스위치. 칸은 모두 같은 폭(auto-fill 격자)이라 반이 늘면 줄이 늘고, 좁으면 한 줄에 하나.
+   이름은 두 줄까지 접고 그래도 넘치면 말줄임(전체는 툴팁) — 한 줄로 자르면 1100px에서 '책나눔 체험…'처럼 반을 못 알아봄(실측).
+   스위치는 칸 가운데 높이에(카드의 스위치처럼 왼쪽 위로 당기지 않음 — .adm-feature .adm-switch를 이김). */
+.adm-feature-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.adm-feature-count { font-size: 12px; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
+.adm-class-switches { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.adm-class-switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 6px 6px 6px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.adm-class-switch-name { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; font-size: 13.5px; font-weight: 600; color: var(--dark); }
+.adm-class-switch:not(.is-on) .adm-class-switch-name { color: var(--text-sub); }
+.adm-feature .adm-class-switch .adm-switch { align-self: center; flex-shrink: 0; margin: 0; }
+/* 다른 카드와 한 묶음에 서는 반마다 카드(펫 미리보기 — '리더보드 · 꾸미기' 묶음의 마지막 · 선생님 요청 2026년 11월)는 두 칸을
+   씁니다 — 한 칸에 반 목록을 넣으면 반 이름이 좁아 두 줄로 접히고 카드만 길어짐. 넓은 설정 칸(세 칸)에서는 '학생 펫' 옆을 채우고,
+   두 칸이면 줄을 다 씀. 한 칸으로 접히는 좁은 설정 칸(420px 아래)에서는 그 한 칸(같은 선택자로 되돌림 — 덜 센 선택자는 짐).
+   카드 하나뿐인 묶음(책방 — adm-group--1)은 그대로 줄을 다 씀. */
+.adm-group:not(.adm-group--1) .adm-feature--per-class { grid-column: span 2; }
+@container admset (max-width: 420px) { .adm-group:not(.adm-group--1) .adm-feature--per-class { grid-column: auto; } }
+
+/* ── 펫 먹이의 '읽은 날' 기준(components/PetReadSettings.jsx) — 쪽수 · 글자 수(선생님이 정함 · 처음 5쪽 · 250자).
+   두 칸은 같은 폭(이어 놓인 칸은 같은 크기)이고, 설정 칸이 좁으면 한 줄에 하나. 껍데기 · 안내 · 단추 줄은 '배고파지지 않는 날'과 같은 것. ── */
+.adm-read-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.adm-read-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; cursor: text; }
+.adm-read-field.is-bad { border-color: #e2a39b; }
+.adm-read-label { font-size: 13px; font-weight: 600; color: var(--dark); white-space: nowrap; }
+.adm-read-input { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-sub); white-space: nowrap; }
+.adm-read-input input { width: 88px; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; color: var(--text); }
+.adm-read-group p.adm-rest-problem { margin: 0; }
+@container admset (max-width: 520px) { .adm-read-fields { grid-template-columns: minmax(0, 1fr); } }
+
+/* 독서 맵 — 실제 지도를 보고 고르는 두 개의 라디오 선택지. */
+.adm-map-group { border: 0; border-top: 1px solid var(--border); border-radius: 0; padding-top: 18px; padding-bottom: 18px; }
+.adm-map-picker { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.adm-map-picker-hint, .adm-map-picker-mixed { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+.adm-map-picker-mixed { color: var(--primary-dark); }
+.adm-map-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.adm-map-option { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+.adm-map-option:hover { border-color: var(--primary); }
+.adm-map-option.is-selected { border-color: var(--primary); background: #eff5ee; }
+.adm-map-option:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 3px; }
+.adm-map-option.is-busy { cursor: progress; opacity: .72; }
+.adm-map-option > img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+.adm-map-option-body { display: flex; flex-direction: column; gap: 7px; padding: 12px; }
+.adm-map-option-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; }
+.adm-map-option input { margin: 0; width: 17px; height: 17px; flex-shrink: 0; accent-color: var(--primary); cursor: inherit; }
+.adm-map-option-head strong { color: var(--dark); font-size: 14px; line-height: 1.4; word-break: keep-all; }
+.adm-map-option-state { margin-left: auto; font-size: 11px; line-height: 1.5; white-space: nowrap; color: var(--text-faint); }
+.adm-map-option.is-selected .adm-map-option-state { color: var(--primary-dark); font-weight: 700; }
+.adm-map-option-description { font-size: 12px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+@container admset (max-width: 420px) { .adm-map-options { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .adm-map-option { transition: none; } }
+
+/* ── 펫 먹이의 '배고파지지 않는 날'(components/PetRestSettings.jsx) — 방학 · 시험 기간 · 기타의 기간(주말은 줄어듦 · 선생님 결정) ── */
+.adm-ask-fruit { font-size: 28px; line-height: 1; }
+.adm-rest-group.is-off { opacity: .6; }
+.adm-rest { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.adm-rest-hint, .adm-rest-foot { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+.adm-rest-hint strong { color: var(--primary-dark); font-weight: 600; }
+.adm-rest-foot { color: var(--text-faint); }
+.adm-rest-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.adm-rest-row { display: grid; grid-template-columns: 104px auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.adm-rest-row.is-bad { border-color: #e2a39b; }
+.adm-rest-row select, .adm-rest-row input { height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 13px; color: var(--text); min-width: 0; }
+.adm-rest-dates { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-faint); }
+.adm-rest-dates input { width: 142px; }
+.adm-rest-note { width: 100%; }
+.adm-rest-remove { height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text-sub); font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.adm-rest-remove:hover:not(:disabled) { border-color: #d9534f; color: #b3392f; }
+.adm-rest-problem { grid-column: 1 / -1; color: #b3392f; font-size: 12px; }
+.adm-rest-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.adm-rest-add { height: 38px; padding: 0 14px; font-size: 13px; }
+/* 되돌리기 · 저장 — 이어 놓인 두 단추는 같은 크기 */
+.adm-rest-save { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.adm-rest-save button { height: 38px; padding: 0 18px; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+@container admset (max-width: 700px) {
+  .adm-rest-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .adm-rest-row select { grid-column: 1; }
+  .adm-rest-remove { grid-column: 2; grid-row: 1; }
+  .adm-rest-dates, .adm-rest-note { grid-column: 1 / -1; }
+  .adm-rest-dates input { width: auto; flex: 1 1 0; }
+}

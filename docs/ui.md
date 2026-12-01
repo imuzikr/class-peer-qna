@@ -16,7 +16,8 @@
 ## CSS 파일 구조
 
 - **`app/globals.css`는 입구입니다.** `app/layout.js`가 이 파일 하나를 불러오고, 이 파일은
-  `app/styles/01-base.css` … `61-bingo.css`를 **번호 차례대로** `@import`만 합니다.
+  `app/styles/01-base.css` … `62-reading-settings.css`를 **번호 차례대로** `@import`만 합니다.
+  (책 봄 화면의 CSS는 여기가 아니라 `components/reading/`의 제 파일들에 있고, 화면을 열 때 함께 내려받습니다 — 여기에는 책 봄 설정 화면의 `app/styles/62-reading-settings.css`만 있습니다. [reading.md](reading.md))
 - **2026-11-01, 3만 4천 줄이던 한 파일을 원래 차례 그대로 잘라 나눴습니다**(1단계). 자른 자리는
   원래 파일의 구획 표시(`/* ===== … ===== */`)이고, 파일마다 첫 줄 주석에 원래 줄 범위를 적어
   두었습니다. 나누기 전후의 빌드 결과 CSS가 **주석·줄바꿈을 걷고 글자 하나까지 같음**을 확인했고,

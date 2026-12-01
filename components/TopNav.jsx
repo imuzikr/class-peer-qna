@@ -42,9 +42,12 @@ import FloatingHub from "./FloatingHub";
 import AppMarquee from "./AppMarquee";
 import { useRewardCelebration } from "@/lib/useRewardCelebration";
 import { useClassMembers } from "@/lib/useClassRoster";
-import { IconReport, IconPythonRunner, IconLogo, IconAnswer, IconBlackboard, IconBook } from "./StatusIcons";
+import { IconReport, IconPythonRunner, IconLogo, IconAnswer, IconBlackboard, IconBook, IconTrophy } from "./StatusIcons";
+import { readingEnabled, rankingEnabled } from "@/lib/reading";
 
-export default function TopNav({ active, onPython, pyActive = false, onStudyExport = null }) {
+// readingOpen · leaderboardOpen · settingsOpen — 책방 페이지가 지금 책 봄 · 리더보드 · 책 봄 설정을 보여 주는 중인가
+// (그 단추를 켜진 모양으로 그리고, '책방' 단추는 끕니다). 다른 페이지는 넘기지 않습니다.
+export default function TopNav({ active, onPython, pyActive = false, onStudyExport = null, readingOpen = false, leaderboardOpen = false, settingsOpen = false }) {
   const router = useRouter();
   const user = useCurrentUser();
   const admin = user ? isTeacher(user) : false;      // 교사+관리자 (대시보드 접근)
@@ -165,11 +168,17 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
   // **전광판은 이제 여기서 안 읽습니다.** 반마다 따로였던 것을 배움나눔
   // 전체에 하나로 옮겨(`meta/marquee`), `AppMarquee`가 제 구독을 스스로
   // 겁니다 — 그래서 이 구독은 `task` 하나만을 위해 남습니다.
+  //
+  // 책 봄(독서 기록 · 성장 — docs/reading.md)의 단추도 이 문서를 봅니다 — 선생님이 그 반에서 켰을 때만
+  // '책 봄'(과 리더보드)이 이동 메뉴에 섭니다. 반은 떠 있는 동그라미와 같은 값(quizClassId — 실서비스에서는
+  // broadcastClassId와 같고, 데모 학생만 고른 반으로 메움)입니다.
   const [classDoc, setClassDoc] = useState(null);
   useEffect(() => {
-    if (!broadcastClassId) { setClassDoc(null); return; }
-    return subscribeClass(broadcastClassId, setClassDoc);
-  }, [broadcastClassId]);
+    if (!quizClassId) { setClassDoc(null); return; }
+    return subscribeClass(quizClassId, setClassDoc);
+  }, [quizClassId]);
+  const growthEnabled = readingEnabled(classDoc);
+  const rankingOn = rankingEnabled(classDoc);
 
   const [noticeClassName, setNoticeClassName] = useState("");
   useEffect(() => {
@@ -299,12 +308,32 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
           <IconBlackboard size={20} /> <span className="nav-label">공부방</span>
         </button>
         <button
-          className={`btn-ghost ${active === "books" ? "nav-active" : ""}`}
+          className={`btn-ghost ${active === "books" && !readingOpen && !leaderboardOpen && !settingsOpen ? "nav-active" : ""}`}
           onClick={() => go("/books")}
           title="책방"
         >
           <IconBook size={20} /> <span className="nav-label">책방</span>
         </button>
+        {/* 책 봄 — 선생님이 이 반에서 '책 봄 성장 기능'을 켰을 때만 섭니다(기본 꺼짐 · 책 봄 설정) */}
+        {growthEnabled && (
+          <button
+            className={`btn-ghost ${readingOpen ? "nav-active" : ""}`}
+            onClick={() => go("/books?area=reading")}
+            title="책 봄 — 나의 책꽂이와 독서 기록"
+          >
+            <IconBook size={20} /> <span className="nav-label">책 봄</span>
+          </button>
+        )}
+        {/* 리더보드 — 책 봄이 켜지고 리더보드를 끄지 않은 반에만(아직 열지 않은 단계에서는 늘 꺼짐) */}
+        {rankingOn && (
+          <button
+            className={`btn-ghost ${leaderboardOpen ? "nav-active" : ""}`}
+            onClick={() => go("/books?area=leaderboard")}
+            title="리더보드"
+          >
+            <IconTrophy size={20} /> <span className="nav-label">리더보드</span>
+          </button>
+        )}
 
         <button
           data-py-toggle
@@ -447,6 +476,7 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
           pendingCount={isStrictAdmin ? pendingTeacherCount : 0}
           onOpenRoleMgr={isStrictAdmin ? () => setRoleMgrOpen(true) : null}
           onOpenAdmin={admin ? () => go("/admin") : null}
+          onOpenReadingSettings={admin ? () => go("/books?area=settings") : null}
           onStudyExport={admin ? onStudyExport : null}
           onLogout={handleLogout}
         />

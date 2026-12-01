@@ -19,3 +19,4 @@ ui-debug.log
 *.checkpoint.json
 *.backups/
 storage-debug.log
+database-debug.log

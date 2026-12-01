@@ -1,0 +1,104 @@
+# 책 봄 — 독서 기록 · 성장 (책나눔에서 옮겨 옴)
+
+학생의 책꽂이 · 독서 발자국 · 경험치 · 레벨 · 뱃지, 그리고 뒤 단계에서 여는 리더보드 · 캐릭터 · 펫 ·
+책 광장 · 교실 · 개인 아지트의 배움나눔 쪽 기준 문서입니다.
+
+## 먼저 지킬 것
+
+- 책 봄의 자료(서재 · 경험치 · 뱃지 · 반 집계 · 순위 · 펫)는 **서버만** 읽고 씁니다(Vercel의 `app/api/reading/` — Admin SDK). 화면에서 Firestore로 곧바로 읽거나 쓰는 길을 만들지 않습니다(규칙도 닫혀 있음).
+- 서버의 `firebase-admin`은 **13.x**입니다. 14로 올리지 않습니다(책나눔에서 올렸다가 Vercel에서 책 봄 API가 모두 500이 됨 — 로컬 빌드 · 시험은 통과했음).
+- 서버 쪽(`lib/server/` · `app/api/`)을 고치면 **main에 올리기 전에 Vercel 미리 보기 주소에서** 실제로 눌러 봅니다. 로컬 통과는 Vercel에서 도는 것을 보장하지 않습니다.
+- 기능은 **단계별로** 엽니다(`lib/readingRollout.js`의 `READING_STAGE`). 선생님과 정한 차례이고, 숫자를 올리기 전에 그 단계의 규칙 · 설정 · 확인이 끝나야 합니다(아래 '단계').
+- 책 봄은 **반마다 기본 꺼짐**입니다(`readingEnabled`). 선생님이 '책 봄 설정'에서 켠 반에만 보입니다.
+- 순위 · 광장 이름표 · 댓글 · 광장 대화의 이름은 **실명**입니다(선생님 결정 — 프로필의 `realName` · `studentId`). 익명 닉네임(`displayName`)을 쓰지 않습니다.
+- 책나눔에서 가져온 것은 **틀(코드 · 그림)뿐**입니다. 계정 · 반 · 독서 기록은 옮기지 않습니다(선생님 결정).
+- 프로필의 `readingPet` · `readingLevel`은 서버만 적습니다 — 가입 · 고치기 규칙에 그 칸을 열지 않습니다.
+- 프로필 메뉴의 '관리자 설정'(역할 관리 · 최고 관리자)과 '책 봄 설정'(교사)은 다른 화면입니다. 이름을 합치지 않습니다.
+- 책 봄 설정의 스위치는 **내가 만든 반에만** 적습니다(최고 관리자도 — 다른 선생님 반을 한꺼번에 켜지 않게).
+
+## 단계
+
+| 단계 | 여는 것 | 상태 |
+|---|---|---|
+| 1 | 서버 · 책꽂이 · 독서 발자국 · 한 권의 책 · 경험치 · 레벨 · 뱃지 · 도서 검색(카카오 — 기본 꺼짐) | 코드 완료 · 미리 보기 확인 대기 |
+| 2 | 리더보드 · 독서 맵 · 독서 TOP 3(상단바 가운데 — 전광판 자리) · 학생 캐릭터 · 학생 펫(미리보기 · 먹이) · '우리 반 랭킹' 탭 | 잠김 |
+| 3 | 책 광장 · 교실 · 광장 대화(Realtime Database) | 잠김 |
+| 4 | 개인 아지트 | 잠김 |
+
+- 잠금은 `lib/readingRollout.js` 한 곳입니다. 아직 열지 않은 단계의 기능은 **반 설정과 상관없이 꺼진 것으로** 판정합니다 — 화면도 서버도 같은 함수를 씁니다(`lib/reading.js`의 `rankingEnabled` · `readingTopOn` · `plazaOn` · `hideoutOn`, `lib/readingPet.js`의 `petEnabled`, `lib/readingCharacter.js`의 `characterChoiceEnabled`). 책 봄 설정 화면도 열린 단계의 스위치만 그립니다(`featureOpen`).
+- 단계를 올릴 때는 `READING_STAGE` 숫자 하나를 고칩니다. 미리 보기에서만 다음 단계를 켜 보려면 Vercel의 Preview 환경에 `NEXT_PUBLIC_READING_STAGE=2`처럼 넣습니다(화면은 빌드할 때, 서버는 실행할 때 읽음).
+- 단위 시험 · 서버 시험은 모든 단계를 연 채 돕니다(`tests/unit/register.mjs` · `npm run test:reading-server`).
+
+### 다음 단계에서 할 일 (아직 안 한 것)
+
+- **2단계**: 상단바 가운데의 전광판(`AppMarquee`)을 독서 TOP 3(`components/ClassTopReaders.jsx`)로 바꿈(선생님 결정) — 그 CSS(`.top-readers-*`)를 책나눔에서 옮김 · 교사 명단(`lib/roster.js`)에 학생의 `readingPet`과 들어온 날(`joinedAt`)을 실음(펫 먹이) · '내 프로필'에 캐릭터 고르기 · 상단바의 알 받기와 첫 만남(`components/reading/StudentWelcome.jsx`) · 개인정보처리방침에 '실명이 반 친구에게 보인다'는 안내 · 서버가 순위에 싣는 이름(`profile.realName`)에 옛 계정의 '학번+이름' 한 덩이를 가르는 셈(`splitWorkspaceName`)을 적용.
+- **3단계**: Firebase 콘솔에서 Realtime Database 켜기 · `database.rules.json` 게시(파일은 이미 있음 — 아직 게시하지 않음) · `NEXT_PUBLIC_FIREBASE_DATABASE_URL` · CSP `connect-src`에 `wss://*.firebasedatabase.app` · Firestore 규칙에 `plazaShelves` · `plazaBooks` · `plazaComments` · `plazaCommentLog` 읽기 · 책방 페이지의 교실 묶음(`classroomProps` — 학생의 오늘 출석 · 자리표) · 상단바의 모두 이동 알림(`components/reading/ClassMoveBanner.jsx`) · 탈퇴 · 반 삭제 때 광장 자료와 실시간 자료 지우기 · App Check가 Realtime Database에 걸려 있는지 확인.
+- **4단계**: 아지트 그림 확인 · 교사의 '아지트 보기'.
+
+## 화면 — 어디서 여나
+
+- **상단바**: 지금 반이 책 봄을 켰으면 '책방' 오른쪽에 **'책 봄'**(→ `/books?area=reading`)이 섭니다. 판정은 상단바가 이미 구독하는 반 문서 하나(`components/TopNav.jsx`의 `classDoc`)로 합니다 — 읽기가 늘지 않습니다. 2단계부터 '리더보드'도 같은 자리에 섭니다.
+- **책방 페이지**(`app/books/page.js`)가 주소의 `?area=`로 세 화면을 엽니다(활동 주소 `?activity=`에서는 서지 않음).
+  - `reading` — 학생은 `components/reading/ReadingHub.jsx`(제 책꽂이), 교사는 `components/reading/TeacherReadingView.jsx`(왼쪽 학생 명단 · 고른 학생의 책꽂이 — 읽기 전용, 책 정보 고치기만 예외).
+  - `leaderboard` — `components/reading/ReadingLeaderboard.jsx`(2단계).
+  - `settings` — `components/AdminSettingsPanel.jsx`(교사만).
+  - 세 화면은 열 때만 내려받습니다(`dynamic`) — 책 봄을 안 쓰는 반의 책방 첫 화면이 무거워지지 않게.
+  - 이 영역에서는 왼쪽 '오늘' 패널과 KWLS 칸을 접습니다. 오른쪽 '멋진 순간'은 그대로입니다.
+- **책 봄 설정**으로 가는 길: 교사 프로필 메뉴의 **'책 봄 설정'**(`components/UserProfile.jsx`의 `onOpenReadingSettings`). 책나눔에서는 상단바 단추('관리자 설정')였는데, 배움나눔 상단바에는 자리가 없고 같은 이름의 메뉴(역할 관리)가 이미 있어 이름과 자리를 바꿨습니다.
+- **성장·뱃지**: 책 봄 화면의 **'성장·뱃지' 단추**(`components/reading/ReadingBadgeButton.jsx`)가 화면 오른쪽 아래에 창을 엽니다. 책나눔에서는 떠 있는 동그라미의 행성이었는데, 배움나눔의 동그라미는 행성이 이미 여덟이라(하나 더하면 서로 겹침) 단추로 바꿨습니다. 창은 같은 것(`components/reading/ReadingBadgePanel.jsx` · 틀 `components/HubPanel.jsx`)이고, 자료는 책 봄이 들고 있는 뱃지를 `lib/readingBadgeBridge.js`로 받아 그립니다(읽기 0).
+- **새 반**은 선생님의 다른 반 설정을 따릅니다(`components/ClassManagerModal.jsx` → `addClass(user, name, featuresForNewClass(내 반))`).
+
+## 서버 — Vercel API + Admin SDK
+
+- 경로: `app/api/reading/route.js`(서재 읽기 · 저장) · `app/api/reading/rankings/route.js` · `app/api/reading/top/route.js` · `app/api/reading/character/route.js` · `app/api/reading/pet/route.js` · `app/api/reading/plaza/route.js` · `app/api/reading/hideout/route.js` · `app/api/books/search/route.js`(카카오 도서 검색 — 로그인한 사용자만). 구현은 `lib/server/readingService.js` · `lib/server/readingPolicy.js`.
+- 화면은 로그인 토큰(ID 토큰)을 실어 부르고(`lib/data/reading.js`의 `request`), 서버가 토큰을 검증한 뒤 **반 문서 · 소속을 직접 읽어** 권한을 봅니다 — 책 봄이 켜진 반인가(`readingEnabled`), 보관되지 않았는가, 담당 교사(`classes.createdBy`)인가, 그 반 학생(`memberships/{uid}_{classId}`)인가. 역할은 토큰의 `role` 클레임을 먼저 봅니다(배움나눔의 역할 부여 방식 그대로).
+- Cloud Functions가 아니라 Vercel에 둔 것은 선생님 결정입니다(책나눔과 같은 코드를 그대로 씀). App Check는 이 길에 걸리지 않습니다(Admin SDK).
+- **환경 변수**(Vercel 프로젝트 — Production과 Preview 둘 다):
+  - `FIREBASE_ADMIN_PROJECT_ID` · `FIREBASE_ADMIN_CLIENT_EMAIL` · `FIREBASE_ADMIN_PRIVATE_KEY` — Firebase 서비스 계정 열쇠. 없으면 책 봄 API가 503(`reading/server-not-configured`)으로 답하고 화면은 '불러오지 못했어요'를 보입니다(다른 기능은 그대로).
+  - `KAKAO_REST_API_KEY` — 도서 검색을 쓸 때만(없으면 직접 입력만).
+  - `NEXT_PUBLIC_READING_STAGE` — 미리 보기에서만 다음 단계를 켜 볼 때(위 '단계').
+  - 열쇠는 Vercel 환경 변수에만 넣습니다. 저장소 · 대화 · 문서에 적지 않습니다.
+
+## 데이터
+
+| 자리 | 누가 | 내용 |
+|---|---|---|
+| `users/{uid}/reading/main` | 서버만 | 개인 서재 정본(책 · 독서 발자국 · 한 권의 책 · 경험치 요약) |
+| `users/{uid}/reading/pet` · `hideout` | 서버만 | 알 단계 펫의 비밀 · 아지트 방(2 · 4단계) |
+| `users/{uid}/readingRequests/{요청 id}` | 서버만 | 저장 영수증(같은 요청이 두 번 와도 한 번만) |
+| `users/{uid}.readingPet` · `readingLevel` · `readingCharacter` | 서버만 씀 · 급우도 읽음 | 펫 · 레벨 옷 · 캐릭터(2단계) |
+| `classes/{c}/readingMembers/{uid}` | 서버만 | 학생마다의 반 집계(경험치 · 뱃지 수) |
+| `classes/{c}/readingRank/current` · `readingTop/current` | 서버만 | 저장해 둔 반 순위 · TOP 3 장(2단계) |
+| `classes/{c}`의 스위치 칸 | 담당 교사 | `readingEnabled` · `bookSearchEnabled` · (2단계~) `rankingEnabled` · `petEnabled` … |
+
+- 규칙에 위 서버 전용 자리의 `match`를 두지 않습니다 — 없으면 아무도 못 읽고 못 씁니다. 시험 `tests/rules/readingProfile.test.mjs`.
+- 반 문서의 스위치는 반 문서 고치기 규칙 그대로입니다(담당 교사 · 관리자). 쓰는 함수는 `lib/data/classFeatures.js`(`setTeacherFeature` …) — 화면은 `lib/store.js`에서 가져갑니다.
+- **탈퇴**: `functions/index.js`의 `purgeStudentData`가 그 학생의 서재 · 영수증 · 반 집계를 지우고 순위 장을 지워 다시 세게 합니다. **반 삭제**: `functions/purgeClass.js`가 반 문서 아래를 통째로 지웁니다(책 봄 컬렉션 포함). 반에서 빼기만 한 학생의 서재는 남습니다(다시 들어오면 이어짐).
+
+## 책나눔과 다른 곳
+
+- 옮겨 온 파일(`components/reading/` · `lib/reading*.js` · `lib/pet*.js` · `lib/plaza*.js` · `lib/server/` · `app/api/`)은 되도록 **그대로** 두었습니다 — 책나눔에서 고친 것을 다시 가져오기 쉽게. 배움나눔에서 손댄 곳:
+  - `lib/reading.js` · `lib/readingPet.js` · `lib/readingCharacter.js` — 단계 잠금 한 줄씩.
+  - `components/AdminSettingsPanel.jsx` — 열린 단계의 스위치만 · 책방 · 과일 바구니 스위치는 없음(책나눔에만 있는 기능).
+  - `components/reading/TeacherReadingView.jsx` — '프로필 편집' 단추와 창을 뺌(배움나눔은 기존 학생 관리 화면에서 고침) · 댓글 이력 · 광장 대화 단추는 3단계부터.
+  - `components/reading/ReadingHub.jsx` — '우리 반 랭킹' 탭을 2단계 전에는 감추는 칸(`rankingTab`).
+  - `app/api/books/search/route.js` — 로그인 확인을 제 안에서(책나눔의 독서로 검색 파일을 안 가져옴).
+  - `lib/data/plazaLiveDemo.js` — `callClassroomRoll`을 `lib/data/classFeatures.js`에서 가져옴.
+- 가져오지 않은 것: 독서로 검색(학교 도서관 소장 검색) · 공지 보내기 창 · 분석 리포트(`/dashboard`) · 학생 사용 중지 · 체험용 샘플 반 · 책방/과일 바구니 스위치.
+- 책 봄의 자세한 약속 · 경위 · 실측은 책나눔에서 옮겨 온 기준 문서 두 개(저장소 루트의 `READING_GROWTH.md` · `HIDEOUT.md`)에 있습니다. 그 문서와 이 문서가 어긋나면 이 문서와 코드를 따릅니다.
+- 데모 모드(Firebase 미설정)에는 가상의 '책 봄 체험반'과 학생 15명이 얹힙니다(`lib/demoClassroom.js` · `lib/demoReading.js` · `lib/demoPets.js` — `lib/data/shared.js`의 맨 아래). 실제 데이터베이스에는 만들지 않습니다.
+
+## 배포 차례
+
+1. **규칙**(Firestore) — 가입 규칙에 `readingPet` · `readingLevel` 막는 두 줄. 옛 규칙에서도 앱은 돕니다(막는 쪽이라).
+2. **함수** — `purgeStudentData`의 책 봄 기록 지우기. 안 올려도 앱은 돌지만, 탈퇴한 학생의 서재가 남습니다.
+3. **Vercel 환경 변수**(위 '서버') — Production · Preview.
+4. **앱** — 작업 브랜치의 미리 보기에서 확인한 뒤 main.
+
+미리 보기 주소에서 로그인하려면 그 주소가 Firebase 콘솔의 Authentication → 설정 → **승인된 도메인**에 있어야 하고, App Check(reCAPTCHA Enterprise)를 강제하는 동안에는 reCAPTCHA 키의 **도메인 목록**에도 있어야 Firestore가 읽힙니다.
+
+## 시험
+
+- `npm run test:unit` — 책 봄의 셈(경험치 · 레벨 · 뱃지 · 펫 · 광장 · 교실 · 아지트)을 책나눔에서 그대로 옮긴 시험이 함께 돕니다.
+- `npm run test:rules` — `tests/rules/readingProfile.test.mjs`(서버만 쓰는 자리 · 가입 때 끼워 넣기 · 반 스위치).
+- `npm run test:reading-server` — 에뮬레이터(Auth · Firestore · Realtime Database)로 서버 함수를 직접 부릅니다(토큰 검증 · 기본 꺼짐 · 반 소속 · 중복 요청 · 순위 · 펫 · 광장 · 아지트). CI에는 아직 넣지 않았습니다.

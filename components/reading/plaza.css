@@ -1,0 +1,617 @@
+/* =============================================================
+   책 광장 (components/reading/ReadingPlaza.jsx · PlazaPanel.jsx)
+   -------------------------------------------------------------
+   · 무대(.plaza-stage)는 '보이는 창'입니다 — **상단바 바로 아래부터 화면 바닥 · 좌우 끝까지**(선생님 요청).
+     광장 탭에서는 상단바만 남기고 그 아래의 것(머리말 · 탭 줄 · 옆 패널)을 모두 가립니다 — 아래 '광장 탭' 규칙.
+     높이는 화면이 재서 줍니다(ReadingPlaza.jsx의 measure).
+   · 그림(.plaza-world, 원본 1672×941)은 그 창을 빈틈없이 덮게 키우고, 넘치는 쪽은 시점이 캐릭터를 따라가며
+     보여 줍니다(transform — 셈은 lib/readingPlazaMap.js의 plazaView · plazaCamera). 캐릭터 · 이름표는 그림 위에 %로 놓습니다.
+   · 제목 · '나가기' · 가판대/책꽂이 단추 · 걷는 법은 맵 위에 얹습니다(.plaza-hud) — 줄을 따로 차지하지 않습니다(선생님 요청).
+     탭 줄이 없으므로 광장에서 나가는 길은 제목 옆의 '나가기'입니다(책 봄의 첫 탭 '책꽂이'로).
+   · 캐릭터 · 펫의 자리는 '발'입니다(left/top = 발이 닿는 점, 그림은 그 위로). 그림은 걷는 그림(도트 시트)을
+     캔버스에 그립니다(PlazaSprite.jsx) — 방향 · 걷는 그림을 고르는 셈은 lib/readingPlazaSprites.js.
+   · 창(.plaza-panel)은 책 봄의 다른 창(.reading-modal)과 같은 종이 빛입니다.
+   · 접는 기준은 창 폭(@media)이 아니라 무대 칸(.plaza-stage-wrap) · 창(.plaza-panel)의 폭(@container)입니다.
+   ============================================================= */
+/* ── 광장 탭 — 상단바만 남기고 그 아래를 맵이 가득 채웁니다(선생님 요청) ──────────────
+   이 탭에서만 가리는 것: 체험반 안내 띠 · 책방 머리말(한 줄 문구 · 제목 · 반 고르개 · 단추) · 책 봄의 머리띠와 탭 줄 ·
+   알림 줄 · [교사] 왼쪽 학생 명단과 오른쪽 '멋진 순간'. **떼어 내지 않고 가리기만 합니다** — 맵 위의 '나가기'로 나가면
+   그대로 돌아오고, 펫 카드 · 패널이 다시 마운트되며 알 받기 · 축하 · 구독을 또 돌리지 않습니다.
+   본문 칸의 여백도 걷어 무대가 좌우 끝 · 화면 바닥까지 닿습니다(둥근 모서리 · 그림자 없음).
+   한때 책방 머리말과 탭 줄을 남기고 그 아래에만 맵을 깔았습니다(여백 28px · 둥근 모서리) — 되돌리지 마세요. */
+.board-shell:has(.reading-hub--plaza) > .demo-classroom-notice,
+.books-body:has(.reading-hub--plaza) > .reward-panel { display: none; }
+.books-main:has(.reading-hub--plaza) { padding: 0; }
+.books-main:has(.reading-hub--plaza) > .books-head { display: none; }
+.reading-hub.reading-hub--plaza { padding: 0; }
+.reading-hub--plaza > .reading-intro,
+.reading-hub--plaza > .reading-tabs,
+.reading-hub--plaza > .reading-error,
+.reading-hub--plaza > .reading-notice { display: none; }
+/* 교사의 책 봄 — 광장은 반 전체의 자리라 왼쪽 학생 명단도 접습니다(나가면 돌아옴). */
+.reading-teacher:has(.reading-hub--plaza) { grid-template-columns: minmax(0, 1fr); }
+.reading-teacher:has(.reading-hub--plaza) .reading-teacher-rail { display: none; }
+/* 무대가 화면 끝에 닿으므로 모서리 · 그림자를 걷습니다.
+   **무대에는 초점 테를 두지 않습니다**(선생님 결정). 마당을 누른 뒤 방향키로 걸으면 브라우저가 '자판을 쓰는 중'으로 보아
+   (:focus-visible) 무대에 파란 테를 둘렀는데, 맵이 화면을 가득 채운 뒤로는 그것이 화면 전체를 두른 액자로 보였습니다.
+   무대 칸 위에 얹는 테(::after)도, 무대 바깥에 두르는 테(box-shadow)도 되살리지 마세요.
+   맵 위의 단추('나가기' 등)와 창 안의 칸은 제 초점 표시를 그대로 가집니다. */
+.reading-hub--plaza .plaza-stage { border-radius: 0; box-shadow: none; }
+.plaza { min-width: 0; }
+
+/* 무대 칸 — 맵 위에 얹는 것(.plaza-hud)의 기준이자, 그것들을 접는 기준(폭) */
+.plaza-stage-wrap { position: relative; container: plazawrap / inline-size; }
+.plaza-stage {
+  position: relative;
+  width: 100%;
+  /* 화면이 재서 줄 때까지의 임시 높이(그리기 전에 재므로 보일 일은 거의 없습니다) */
+  height: 62vh;
+  /* 무대 안의 겹침 차례(캐릭터 10~ · 이름표 2000)가 밖으로 새지 않게 — 안 가두면 이름표가 책 보기 창(1200) 위로 올라옵니다 */
+  isolation: isolate;
+  border-radius: 18px;
+  /* clip — 창 밖의 이름표에 초점이 가도 브라우저가 무대를 굴리지 못하게(시점은 transform이 맡음). 모르는 브라우저는 hidden. */
+  overflow: hidden;
+  overflow: clip;
+  background: #e9d6bd;
+  box-shadow: 0 6px 26px #2a3f2f1f, inset 0 0 0 1px #00000014;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  /* 초점 테 없음(선생님 결정 — 위 '광장 탭' 주석). :focus-visible 규칙을 다시 달지 마세요. */
+  outline: none;
+}
+/* 광장을 내려받는 동안의 자리(ReadingHub의 PlazaLoading) — 무대와 같은 흙빛 바탕 · 같은 높이에 안내 한 줄이 가운데 서고,
+   '책 광장 · 나가기' 팻말은 진짜와 같은 자리입니다(.plaza-hud-lead). 누를 것이 없는 자리라 손 모양을 걷습니다. */
+.plaza-stage--loading { display: flex; align-items: center; justify-content: center; gap: 12px; color: #5a3a1b; font-size: 13.5px; font-weight: 600; cursor: progress; }
+.plaza-stage--loading .reading-loader { border-color: #d6bd9c; border-top-color: #8a5a2b; }
+/* 그림 — 크기(px)는 화면이 정해 주고, 자리는 시점이 transform으로 적습니다. 이름표 · 이름 글자는 그림 폭에 맞춰 커집니다(cqw). */
+.plaza-world { position: absolute; left: 0; top: 0; container: plazastage / inline-size; transform: translate3d(0, 0, 0); will-change: transform; }
+.plaza-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+/* ── 맵 위에 얹는 것 ── 무대를 덮되 누름은 통과시키고(뒤의 마당이 눌림), 제목 · 단추만 누름을 받습니다. */
+.plaza-hud { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.plaza-hud > * { pointer-events: auto; }
+/* 제목과 '나가기' — 이름표와 같은 나무 팻말 둘이 나란히, **같은 모양 · 같은 크기**입니다(선생님 요청 —
+   격자의 같은 폭 두 칸이라 글자 수가 달라도 폭이 같음). '나가기'는 광장에서 나가 책 봄의 첫 탭(책꽂이)으로 갑니다. */
+.plaza-hud-lead { position: absolute; left: 14px; top: 14px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.plaza-title, .plaza-exit {
+  display: flex; align-items: center; justify-content: center; height: 40px; margin: 0; padding: 0 16px;
+  border: 2px solid #8a5a2b; border-radius: 14px;
+  background: #fff6e2f5; color: #5a3a1b;
+  font: inherit; font-size: 18px; font-weight: 800; letter-spacing: -.03em; line-height: 1; white-space: nowrap;
+  box-shadow: 0 3px 0 #8a5a2b55, 0 8px 18px #3a26122e;
+}
+/* 누르는 팻말 — '나가기'와, 선생님의 '모두 교실로 · 모두 광장으로'(.plaza-gather — 방 이름 팻말 자리에 서는 단추, 선생님 요청).
+   둘은 같은 모양 · 같은 크기입니다(격자의 같은 폭 두 칸 — 글자가 긴 쪽에 맞춰 둘이 함께 넓어짐). */
+.plaza-exit, .plaza-gather { cursor: pointer; transition: background .15s, transform .15s, box-shadow .15s; }
+.plaza-exit:hover, .plaza-gather:hover { background: #fff; transform: translateY(-1px); }
+.plaza-exit:active, .plaza-gather:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a5a2b55, 0 4px 10px #3a26122e; }
+.plaza-exit:focus-visible, .plaza-gather:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+/* 세는 중(선생님이 누른 뒤 10초 — 화면 위 알림 띠가 세는 동안) — 단추가 쉽니다. 글자 · 크기는 그대로 두고 흐리게만
+   (옆의 '나가기'와 폭이 함께 정해지므로 글자를 바꾸면 둘이 함께 흔들립니다). 거두는 길은 알림 띠의 '취소'. */
+.plaza-gather.is-waiting { opacity: .58; cursor: default; }
+.plaza-gather.is-waiting:hover { background: #fff6e2f5; transform: none; }
+.plaza-gather.is-waiting:active { transform: none; box-shadow: 0 3px 0 #8a5a2b55, 0 8px 18px #3a26122e; }
+/* 가판대 · 책꽂이 — 이어 놓인 두 단추는 같은 크기 */
+.plaza-hud-actions { position: absolute; right: 14px; top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.plaza-hud-actions button {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px;
+  border: 1px solid #d8c7ad; border-radius: 12px;
+  background: #fffdf8f2; color: #3d3226;
+  font: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 6px 16px #3a261226;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.plaza-hud-actions button:hover { background: #fff; border-color: #b9925a; transform: translateY(-1px); }
+.plaza-hud-actions small { font-size: 11.5px; font-weight: 500; color: #8a7b66; }
+.plaza-hud-actions b { min-width: 22px; padding: 1px 6px; border-radius: 999px; background: #e8f1e6; color: #2f6150; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.plaza-hud-error { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 9px 14px; border: 1px solid #f0c4b6; border-radius: 12px; background: #fff4eff5; color: #9a3a1c; font-size: 12.5px; line-height: 1.6; box-shadow: 0 6px 16px #3a261226; }
+/* 함께 있는 사람 — 제목 아래의 작은 알약. 이어졌으면 '지금 n명'(나 포함), 쉬는 화면이면 그 사실을 적습니다.
+   누름은 뒤의 마당으로 통과합니다. */
+.plaza-hud > .plaza-live { pointer-events: none; }
+.plaza-live {
+  position: absolute; left: 14px; top: 62px; max-width: calc(100% - 28px);
+  display: flex; align-items: center; gap: 7px; margin: 0; padding: 4px 12px 4px 10px;
+  border-radius: 999px; background: #20364ad9; color: #fff;
+  font-size: 12.5px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+  box-shadow: 0 4px 14px #0000002e;
+}
+.plaza-live i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #6fdc8c; box-shadow: 0 0 0 3px #6fdc8c3d; }
+.plaza-live b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.plaza-live--connecting i, .plaza-live--resting i { background: #cfc9bc; box-shadow: none; }
+/* 잇는 중은 대개 1초 안에 지나갑니다 — 조금 기다렸다 보여 깜빡이지 않게 */
+.plaza-live--connecting { animation: plaza-live-wait .3s 1.4s both; }
+@keyframes plaza-live-wait { from { opacity: 0; } to { opacity: 1; } }
+/* 잇지 못한 까닭(선생님께만) — 글이 길어 접힙니다 */
+.plaza-live--note { max-width: min(430px, calc(100% - 28px)); padding: 8px 13px; border-radius: 12px; font-weight: 500; line-height: 1.6; white-space: normal; }
+/* 걷는 법 — 맵 아래쪽 가운데에 잠깐. 누름은 뒤의 마당으로 통과합니다. */
+.plaza-hud > .plaza-hint { pointer-events: none; }
+.plaza-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); margin: 0; padding: 7px 14px; border-radius: 999px; background: #20364ad9; color: #fff; font-size: 12.5px; line-height: 1.5; text-align: center; box-shadow: 0 4px 14px #0000002e; animation: plaza-hint-in .4s ease-out both; }
+@keyframes plaza-hint-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* 무대 칸이 좁아지면 — 단추의 딸림글 → 안내의 뒷말 차례로 접습니다. 책꽂이 이름표는 그림의 위 가운데라, 좁은 칸에서는
+   맵 위의 제목 · 단추 띠와 겹칩니다(실측 — 폰에서 '가판대' 단추 밑에 깔림). 그때는 이름표를 띠 아래로 내립니다. */
+@container plazawrap (max-width: 960px) {
+  .plaza-hud-actions small { display: none; }
+}
+@container plazawrap (max-width: 720px) {
+  .plaza-hint span { display: none; }
+}
+@container plazawrap (max-width: 640px) {
+  .plaza-sign--shelf { translate: 0 40px; }
+  /* '지금 n명' 알약이 서면 그 줄도 비켜 내립니다(실측 — 폰에서 알약 밑에 이름표가 깔림) */
+  .plaza-stage-wrap.has-live .plaza-sign--shelf { translate: 0 80px; }
+}
+@container plazawrap (max-width: 460px) {
+  .plaza-hud-lead { left: 10px; top: 10px; gap: 6px; }
+  .plaza-title, .plaza-exit { height: 36px; padding: 0 12px; font-size: 16px; border-radius: 12px; }
+  .plaza-hud-actions { right: 10px; top: 10px; gap: 6px; }
+  .plaza-hud-actions button { height: 36px; padding: 0 10px; font-size: 12.5px; border-radius: 10px; }
+  .plaza-hud-error { top: 54px; }
+  .plaza-live { left: 10px; top: 52px; max-width: calc(100% - 20px); font-size: 12px; white-space: normal; }
+}
+/* 아주 좁은 폰 — 왼쪽 팻말 둘과 오른쪽 단추 둘이 한 줄에 서게 조금씩 줄입니다 */
+@container plazawrap (max-width: 400px) {
+  .plaza-title, .plaza-exit { padding: 0 9px; font-size: 14.5px; }
+  .plaza-hud-actions button { padding: 0 8px; }
+}
+/* 선생님의 '모두 교실로'가 서면(.has-gather) 왼쪽 팻말 둘이 글자만큼 넓어져, 좁은 칸(폰)에서는 오른쪽의 가판대 · 책꽂이
+   단추와 겹칩니다(실측 420px — '나가기'와 16px · 360px — 40px). 그때는 단추를 한 줄 아래로 내립니다 — 교실의 알림
+   (.plaza-hud-room)이 좁은 화면에서 서는 줄과 같은 자리입니다. 그 줄에 '지금 n명' 알약(왼쪽)이 함께 서고, 글이 긴 알약
+   (쉬는 중 · 잇지 못한 까닭)은 한 줄 더 내려갑니다. 책꽂이 이름표도 그 줄만큼 비켜 내립니다. */
+@container plazawrap (max-width: 520px) {
+  .plaza-stage-wrap.has-gather .plaza-hud-actions { top: 62px; }
+  .plaza-stage-wrap.has-gather .plaza-live--resting, .plaza-stage-wrap.has-gather .plaza-live--note { top: 110px; }
+  .plaza-stage-wrap.has-gather .plaza-sign--shelf { translate: 0 80px; }
+}
+@container plazawrap (max-width: 460px) {
+  .plaza-stage-wrap.has-gather .plaza-hud-actions { top: 52px; }
+  .plaza-stage-wrap.has-gather .plaza-live--resting, .plaza-stage-wrap.has-gather .plaza-live--note { top: 94px; }
+}
+
+/* 책꽂이 팻말 · 가판대 위의 책 말풍선 */
+.plaza-sign {
+  position: absolute;
+  z-index: 2000;
+  transform: translate(-50%, -100%);
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 10px 5px 12px;
+  border: 2px solid #8a5a2b;
+  border-radius: 12px;
+  background: #fff6e2f2;
+  color: #5a3a1b;
+  font: inherit; font-size: clamp(10px, 1.4cqw, 14px); font-weight: 750; white-space: nowrap;
+  box-shadow: 0 3px 0 #8a5a2b55, 0 6px 14px #3a26122e;
+  cursor: pointer;
+  transition: transform .15s, background .15s;
+}
+.plaza-sign:hover { background: #fffdf5; transform: translate(-50%, -100%) translateY(-2px); }
+.plaza-sign b { min-width: 20px; padding: 0 6px; border-radius: 999px; background: #8a5a2b; color: #fff; font-size: .92em; text-align: center; font-variant-numeric: tabular-nums; }
+.plaza-sign i { font-style: normal; font-weight: 600; font-size: .86em; color: #2f7a5c; }
+.plaza-sign em { font-style: normal; font-size: .86em; color: #b6532f; }
+.plaza-sign--shelf { transform: translate(-50%, 0); }
+.plaza-sign--shelf:hover { transform: translate(-50%, 0) translateY(-2px); }
+/* 가장자리의 가판대 — 이름표가 무대 밖으로 잘리지 않게 안쪽으로 뻗습니다 */
+.plaza-sign--left { transform: translate(0, -100%); }
+.plaza-sign--left:hover { transform: translate(0, -100%) translateY(-2px); }
+.plaza-sign--right { transform: translate(-100%, -100%); }
+.plaza-sign--right:hover { transform: translate(-100%, -100%) translateY(-2px); }
+@container plazastage (max-width: 860px) { .plaza-sign i { display: none; } .plaza-sign { padding: 4px 8px 4px 10px; border-radius: 10px; } }
+.plaza-sign.is-near { background: #fff; border-color: #c2622f; animation: plaza-sign-pulse 1.1s ease-in-out infinite; }
+@keyframes plaza-sign-pulse { 0%, 100% { box-shadow: 0 3px 0 #8a5a2b55, 0 0 0 0 #e58a4f66; } 50% { box-shadow: 0 3px 0 #8a5a2b55, 0 0 0 7px #e58a4f00; } }
+/* 수와 발자국 안내는 오른쪽 위에만 둡니다. 가판대에는 책이 든 말풍선을 가운데에 띄워 누를 수 있음을 알립니다. */
+.plaza-sign.plaza-sign--stall {
+  width: clamp(44px, 4cqw, 56px); height: clamp(44px, 4cqw, 56px); min-width: 44px; min-height: 44px;
+  justify-content: center; padding: 7px; border-radius: 14px;
+  transform: translate(-50%, -100%) translateY(-10px);
+}
+.plaza-sign.plaza-sign--stall:hover { transform: translate(-50%, -100%) translateY(-12px); }
+.plaza-sign--stall::after {
+  content: ""; position: absolute; left: calc(50% - 5px); bottom: -7px; width: 10px; height: 10px;
+  transform: rotate(45deg); background: inherit; border-right: 2px solid; border-bottom: 2px solid; border-color: inherit;
+}
+.plaza-sign--stall:focus-visible { outline: 3px solid #478fbd; outline-offset: 4px; }
+.plaza-stall-book { display: block; width: 100%; height: 100%; }
+
+/* 눌러서 갈 곳 — 잠깐 퍼지는 동그라미 */
+.plaza-marker { position: absolute; z-index: 5; width: 3.2%; aspect-ratio: 2 / 1; transform: translate(-50%, -50%); border: 2px solid #ffffffd9; border-radius: 50%; box-shadow: 0 0 0 1px #5a3a1b40; pointer-events: none; animation: plaza-marker .9s ease-out infinite; }
+@keyframes plaza-marker { from { opacity: .95; transform: translate(-50%, -50%) scale(.45); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.25); } }
+
+/* 캐릭터 · 펫 — 닻(크기 0)이 **발이 닿는 점**에 서고, 그림 · 그림자 · 이름표가 그 점을 기준으로 놓입니다.
+   걷는 그림이 바뀌어도(정지 · 걷기 A · 걷기 B · 방향) 발의 자리가 튀지 않게. 그림의 크기와 자리(left/top)는
+   컴포넌트가 px로 줍니다(lib/readingPlazaSprites.js의 plazaSpriteSize — 맵을 키운 배율을 따라감). */
+.plaza-avatar, .plaza-pet { position: absolute; width: 0; height: 0; pointer-events: none; }
+/* 걷는 그림(캔버스) — 도트 그림을 또렷하게 키워 그리는 것은 PlazaSprite가 합니다 */
+.plaza-sprite { position: absolute; display: block; filter: drop-shadow(0 2px 2px #0000002b); }
+/* 걷는 그림을 못 받았을 때의 예전 그림 */
+.plaza-avatar-img { position: absolute; display: block; object-fit: contain; filter: drop-shadow(0 2px 2px #0000002b); }
+.plaza-avatar-shadow { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); border-radius: 50%; background: #3a261238; filter: blur(2px); }
+/* 알(과 걷는 그림이 없는 펫) — 단계 그림 그대로. 걷는 동안 통통 뜁니다 */
+.plaza-pet-figure { position: absolute; display: block; }
+.plaza-pet-figure .pet-figure { display: block; }
+.plaza-pet.is-moving .plaza-pet-figure { animation: plaza-bob .36s ease-in-out infinite; }
+@keyframes plaza-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6%; } }
+.plaza-avatar-name {
+  position: absolute; left: 0; transform: translateX(-50%);
+  max-width: 200px; padding: 2px 9px; border-radius: 999px;
+  background: #20364ad9; color: #fff; font-size: clamp(10px, 1.3cqw, 13px); font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.plaza-avatar.is-me .plaza-avatar-name { background: #c2622fe6; }
+/* 함께 있는 선생님의 이름표 — 색만으로 가르지 않게 이름이 '선생님'입니다 */
+.plaza-avatar.is-teacher .plaza-avatar-name { background: #2f6150eb; }
+/* 글을 읽는 중(가판대 · 책꽂이 창을 연 동안) — 이름 앞의 펼친 책 */
+.plaza-avatar-book { display: inline-block; margin-right: 4px; vertical-align: -1.5px; }
+/* 움직임을 줄여 달라고 한 기기 — 꾸밈 효과만 끕니다. 걷는 모습(걷는 그림 · 알이 통통 뛰는 것)은 끄지 않습니다:
+   한때 여기서 함께 껐더니 캐릭터와 알이 발을 안 움직이고 미끄러져 다녔습니다(선생님 신고 — 되돌리지 마세요). */
+@media (prefers-reduced-motion: reduce) {
+  .plaza-sign.is-near, .plaza-marker, .plaza-hint, .plaza-live--connecting { animation: none; }
+  .plaza-exit, .plaza-gather { transition: none; }
+}
+
+/* ── 교실 · 포털(선생님 요청 — 책 광장의 둘째 방) ─────────────────────────────
+   그림 안(.plaza-world)에 얹는 것은 자리만 그림을 따라가고(%), 글자 · 단추의 크기는 화면 px 그대로입니다. */
+/* 포털 — 바닥에 놓는 그림(배경에는 그려져 있지 않음)과 그 위에 얹는 도는 빛. 동그란 빛을 돌리면서 납작하게 눌러
+   (--portal-k = 세로/가로) 비스듬히 본 바닥의 소용돌이가 도는 것처럼 보입니다. 누름은 뒤의 마당으로 통과합니다. */
+.plaza-portal-base { position: absolute; z-index: 2; display: block; max-width: none; pointer-events: none; user-select: none; }
+.plaza-portal { position: absolute; z-index: 3; pointer-events: none; }
+.plaza-portal img {
+  position: absolute; left: 0; top: 50%; width: 100%; height: auto; aspect-ratio: 1; max-width: none; display: block;
+  transform: translateY(-50%) scaleY(var(--portal-k, .34)) rotate(0deg);
+  opacity: .92; animation: plaza-swirl 7s linear infinite;
+}
+@keyframes plaza-swirl { to { transform: translateY(-50%) scaleY(var(--portal-k, .34)) rotate(360deg); } }
+/* 포털의 이름표 — 어디로 가는지(누르면 포털로 걸어감). 다른 이름표보다 작고 민트빛 */
+.plaza-sign--portal { padding: 4px 11px; border-color: #4f9c8d; background: #f1fffaf2; color: #24594f; box-shadow: 0 3px 0 #4f9c8d55, 0 6px 14px #1f4a4226; }
+.plaza-sign--portal:hover { background: #fff; }
+/* 방을 막 건너와 그 포털 위에 서 있는 동안 — 이름표가 내 캐릭터의 얼굴 높이라 걷습니다(벗어나면 다시 보임) */
+.plaza-sign--portal { transition: transform .15s, background .15s, opacity .2s; }
+.plaza-sign--portal.is-under { opacity: 0; pointer-events: none; }
+/* 방을 옮길 때의 반짝임 — 무대를 덮었다가 걷힙니다(누름은 통과) */
+.plaza-warp { position: absolute; inset: 0; z-index: 3000; pointer-events: none; background: radial-gradient(circle at 50% 55%, #f6fff9 0%, #d9f6ecf2 45%, #bfeee0e6 100%); animation: plaza-warp .55s ease-out both; }
+@keyframes plaza-warp { from { opacity: .96; } to { opacity: 0; } }
+
+/* 러그와 책상·의자 — 교실 배경에는 없고 자리 좌표대로 따로 놓습니다(PlazaFurniture). 러그는 맨 아래 한 층(z 1),
+   책상·의자는 **줄마다 캐릭터와 섞인 층**입니다 — z는 인라인으로 10 + 러그 가운데 y(캐릭터는 10 + 발 y · lib/readingPlazaMap.js의
+   plazaLayer). 앞뒤 줄 사이가 가로로 다니는 길이라 책상 뒤에 선 캐릭터는 그 책상에 다리가 가립니다(한때 책상을 모두 z 4 한 층에
+   깔았음 — 책상 줄을 통째로 막던 때). 앉은 캐릭터 위에는 '의자만'의 그림을 한 번 더 그립니다(.plaza-chair). 누름은 통과합니다.
+   벽시계의 시계판(.plaza-clock)도 배경의 빈 시계판 위에 따로 얹습니다 — 칠판 위 벽이라 캐릭터와 겹치지 않습니다. */
+.plaza-rug, .plaza-desk-art, .plaza-clock { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; }
+.plaza-rug, .plaza-clock { z-index: 1; }
+/* 칠판에 붙인 출석부 — 그림 칸만 누르면 앞으로 걷습니다. 문서 앞에서만 별도의 A 물음표가 섭니다. */
+.plaza-attendance-record {
+  position: absolute; z-index: 2; display: block; box-sizing: border-box; max-width: none;
+  padding: 0; border: 0; border-radius: 0; background: transparent; color: #fff5d9; pointer-events: none;
+  user-select: none; font: inherit; overflow: visible;
+}
+.plaza-attendance-record > img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; image-rendering: pixelated; }
+.plaza-attendance-record.is-interactive { pointer-events: auto; cursor: pointer; }
+.plaza-attendance-record.is-interactive:hover > img { filter: brightness(1.06); }
+.plaza-attendance-record:focus-visible { outline: 3px solid #fff0b8; outline-offset: 3px; border-radius: 3px; }
+/* 내 러그 — 러그(보이는 타원)를 두른 살구빛 테. 러그가 곧 내 자리의 범위라(선생님 요청) 어디에 올라서면 되는지 보입니다.
+   책상보다 아래 층이라 책상 · 의자에 가린 가운데는 안 보이고 양옆의 귀가 드러납니다. 올라서면 밝아지고, 앉으면 옅어집니다. */
+.plaza-rug-mine {
+  position: absolute; z-index: 2; box-sizing: border-box; pointer-events: none; border-radius: 50%;
+  border: 2.5px solid #e8784a; background: #ffb48a47; box-shadow: 0 0 0 3px #ffb48a40;
+  transition: background .2s, box-shadow .2s, border-color .2s;
+}
+.plaza-rug-mine.is-on { border-color: #d9562a; background: #ff9e6b75; box-shadow: 0 0 0 5px #ff9e6b59, 0 0 16px 4px #ff9e6b66; animation: plaza-rug-on 1.5s ease-in-out infinite; }
+.plaza-rug-mine.is-seated { border-color: #e8784a80; background: #ffb48a1f; box-shadow: none; }
+@keyframes plaza-rug-on { 0%, 100% { box-shadow: 0 0 0 5px #ff9e6b59, 0 0 16px 4px #ff9e6b66; } 50% { box-shadow: 0 0 0 8px #ff9e6b33, 0 0 20px 7px #ff9e6b4d; } }
+/* 책상의 이름표 — 책상 윗면 가운데(선생님: 학생 이름 · 학생: '내 자리'). 그 책상과 같은 층(인라인 z — 책상 뒤를 지나는
+   캐릭터보다 위 · 의자 앞을 지나는 캐릭터보다 아래)이라 앉으면 몸에 가립니다(앉은 동안은 걷기도 함).
+   폭의 천장은 '✓ + 이름 다섯 글자'까지 — ✓가 붙으면서 5.2em으로는 세 글자 이름이 '김…'으로 잘렸습니다(실측). */
+.plaza-desk-name {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+  max-width: 7.6em; padding: 1px 6px; border-radius: 7px; background: #fffaf0e0; color: #5a3a1b;
+  font-size: clamp(9.5px, 1.15cqw, 12.5px); font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.plaza-desk-name--mine { background: #c2622fe6; color: #fff; }
+/* 오늘 출석 — 이름표 앞의 초록 ✓ 동그라미(책상의 이름표 · 앉거나 선 캐릭터의 이름표가 같은 모습).
+   이름표의 바탕색은 그대로 둡니다 — 내 것 살구 · 친구 남색 · 선생님 초록이라는 뜻을 건드리지 않게. */
+.plaza-desk-name i, .plaza-avatar-check {
+  display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 3px; border-radius: 50%;
+  background: #2f8f5b; color: #fff; font-size: .8em; font-style: normal; font-weight: 800; line-height: 1; vertical-align: -.12em;
+  box-shadow: 0 0 0 1.5px #ffffffd9;
+}
+/* 물음표 — 지금 A를 누르면 물을 것이 있습니다(책상 위 · 출석부 위). 눌러도 같습니다 */
+.plaza-mark {
+  position: absolute; z-index: 2100; transform: translate(-50%, -100%);
+  display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  border: 2.5px solid #8a5a2b; border-radius: 50% 50% 50% 8px; background: #fff6e2; color: #b6532f;
+  font: inherit; font-size: 20px; font-weight: 900; line-height: 1; cursor: pointer;
+  box-shadow: 0 3px 0 #8a5a2b55, 0 6px 14px #3a26122e; animation: plaza-mark 1.1s ease-in-out infinite;
+}
+.plaza-mark i { position: absolute; right: -9px; bottom: -7px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 6px; background: #20364a; color: #fff; font-size: 10.5px; font-style: normal; font-weight: 800; }
+.plaza-mark:hover { background: #fff; }
+.plaza-mark:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+@keyframes plaza-mark { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+/* 고르기 — 물음표 자리에 뜨는 두 단추(같은 크기 · S와 C로도 고름). 놓는 자리는 transform, 떠오르는 움직임은 translate
+   (갈라 두어야 칠판의 상자처럼 놓는 자리가 다른 것도 같은 움직임을 씁니다) */
+.plaza-act {
+  position: absolute; z-index: 2200; transform: translate(-50%, -100%);
+  width: max-content; max-width: min(300px, 86cqw); padding: 9px; border: 2px solid #8a5a2b; border-radius: 16px;
+  background: #fff9ecfa; box-shadow: 0 4px 0 #8a5a2b55, 0 10px 24px #3a261238; animation: plaza-act-in .16s ease-out both;
+}
+@keyframes plaza-act-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+/* 출석부의 고르기(출석시작 · 출석종료) — 선생님 옆, 칠판 위. 상자의 아랫변이 선생님의 발 높이(--act-foot)이고, 선생님의 몸과
+   이름표(반폭 29px쯤)를 비켜 36px 옆에서 시작합니다. 칠판 가운데보다 왼쪽에 섰으면 오른쪽(.is-right), 아니면 왼쪽.
+   머리 위에 띄우던 때는 위쪽 자리가 모자라 상자가 화면 밖으로 잘렸습니다(PlazaClassroom.jsx의 BOARD_MENU_FOOT 주석). */
+.plaza-act--board { top: var(--act-foot); }
+.plaza-act--board.is-right { transform: translate(36px, -100%); }
+.plaza-act--board.is-left { transform: translate(calc(-100% - 36px), -100%); }
+/* 무대가 좁으면(폰) 옆에 놓을 자리가 없습니다 — 선생님의 발 아래 가운데에 */
+@container plazawrap (max-width: 700px) {
+  .plaza-act--board.is-right, .plaza-act--board.is-left { top: var(--act-below); transform: translate(-50%, 0); }
+}
+.plaza-act-note { margin: 0 2px 8px; color: #5a3a1b; font-size: 12.5px; font-weight: 600; line-height: 1.55; word-break: keep-all; }
+.plaza-act-note b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.plaza-act-note small { display: block; margin-top: 2px; color: #8a7b66; font-size: 11.5px; font-weight: 500; }
+.plaza-act-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.plaza-act-buttons button {
+  display: flex; align-items: center; justify-content: center; gap: 7px; height: 40px; min-width: 96px; padding: 0 12px;
+  border: 0; border-radius: 11px; font: inherit; font-size: 14.5px; font-weight: 800; white-space: nowrap; cursor: pointer; transition: background .15s, transform .15s;
+}
+.plaza-act-buttons kbd { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px; background: #ffffff59; color: inherit; font: inherit; font-size: 11.5px; font-weight: 800; }
+.plaza-act-yes { background: var(--primary, #d97757); color: #fff; }
+.plaza-act-yes:hover { background: var(--primary-dark, #b85c3f); transform: translateY(-1px); }
+.plaza-act-no { background: #efe6d6; color: #5a3a1b; }
+.plaza-act-no kbd { background: #5a3a1b1f; }
+.plaza-act-no:hover { background: #e6dac5; transform: translateY(-1px); }
+.plaza-act-buttons button:disabled { background: #eeeae2; color: #a09f96; cursor: not-allowed; transform: none; }
+.plaza-act-buttons button:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+/* 의자 — 책상·의자 그림과 같은 자리에 '의자만'의 그림을 앉은 캐릭터 위에 한 번 더 그립니다(PlazaActor) */
+.plaza-chair { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; }
+/* 맵 위 오른쪽 — 교실의 알림(선생님: 출석 · 자리표에 없는 학생 / 학생: 내 자리 · 오늘 출석). 누름은 단추만 받습니다 */
+.plaza-hud > .plaza-hud-room { pointer-events: none; }
+.plaza-hud-room { position: absolute; right: 14px; top: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; max-width: calc(100% - 28px); }
+.plaza-roll {
+  display: flex; align-items: center; gap: 7px; margin: 0; padding: 7px 13px; border: 2px solid #8a5a2b; border-radius: 13px;
+  background: #fff6e2f5; color: #5a3a1b; font-size: 13.5px; font-weight: 700; line-height: 1.4; box-shadow: 0 3px 0 #8a5a2b55, 0 8px 18px #3a26122e;
+}
+.plaza-roll b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.plaza-roll i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #2f8f5b; }
+.plaza-roll.is-open i { background: #e0633c; box-shadow: 0 0 0 3px #e0633c33; }
+.plaza-roll.is-done { border-color: #2f8f5b; background: #eefaf2f5; color: #1f6a43; }
+.plaza-roll--warn { border-color: #c98a2b; background: #fff7dff5; color: #7a4f0c; font-weight: 600; }
+.plaza-roll button { pointer-events: auto; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: #8a5a2b; color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.plaza-roll button:hover { background: #6f4720; }
+/* 잠깐 뜨는 한 줄(왜 안 되는지 · 어떻게 하는지) — 걷는 법 안내와 같은 자리, 조금 또렷하게 */
+.plaza-hint--note { background: #20364af2; font-weight: 600; max-width: min(520px, calc(100% - 28px)); white-space: normal; }
+@container plazastage (max-width: 860px) {
+  .plaza-mark { width: 30px; height: 30px; font-size: 17px; }
+}
+@media (max-width: 720px) {
+  .plaza-hud-room { right: 10px; top: 54px; align-items: flex-end; }
+  .plaza-roll { padding: 5px 10px; font-size: 12px; border-radius: 10px; }
+  .plaza-act-buttons button { min-width: 84px; height: 38px; font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plaza-portal img, .plaza-mark, .plaza-warp, .plaza-act, .plaza-rug-mine.is-on { animation: none; }
+  .plaza-warp { display: none; }
+}
+
+
+/* ── 창 ── */
+.plaza-panel-backdrop { position: fixed; z-index: 1200; inset: 0; display: flex; align-items: safe center; justify-content: center; padding: 24px 16px; background: #14291f7a; backdrop-filter: blur(3px); overflow-y: auto; }
+.plaza-panel {
+  container: plazapanel / inline-size;
+  width: min(940px, 100%); height: min(820px, calc(100dvh - 48px));
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  border: 1px solid #d8e3d6; border-radius: 18px;
+  padding: 0 26px 26px;
+  background: #fffef9; color: #284135;
+  box-shadow: 0 20px 80px #132c2850;
+  outline: none;
+}
+.plaza-panel * { box-sizing: border-box; }
+.plaza-panel-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; margin: 0 -26px 16px; padding: 18px 26px 14px; background: #fffef9; border-bottom: 1px solid #e6ece2; }
+.plaza-panel-head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin: 0; min-width: 0; font-size: 17px; font-weight: 750; letter-spacing: -.03em; }
+.plaza-panel-head h2 small { font-size: 12px; font-weight: 500; color: #5f7366; }
+.plaza-close { margin-left: auto; }
+.plaza-back { height: 36px; padding: 0 14px; font-size: 13px; font-weight: 700; }
+
+.plaza-list-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.plaza-list-tools p { flex: 1 1 260px; margin: 0; color: #7a8578; font-size: 12px; line-height: 1.6; }
+.plaza-friend { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #5f7366; white-space: nowrap; }
+.plaza-friend select { height: 36px; min-width: 170px; padding: 0 10px; border: 1px solid #d6e0d4; border-radius: 9px; background: #fff; color: inherit; font: inherit; font-size: 13px; }
+.plaza-group { margin-top: 6px; }
+.plaza-group + .plaza-group { margin-top: 22px; }
+.plaza-group h4, .plaza-book h4, .plaza-comments h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 750; color: #2c4c3f; }
+.plaza-group h4 span, .plaza-book h4 > span:not(.plaza-stars), .plaza-comments h4 span { color: #7c8b79; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.plaza-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.plaza-card { display: flex; gap: 14px; width: 100%; height: 100%; padding: 14px; border: 1px solid #dde5df; border-radius: 14px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.plaza-card:hover { border-color: #b7cbbd; box-shadow: 0 5px 18px #29452f12; transform: translateY(-1px); }
+.plaza-card-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.plaza-card-who { display: inline-flex; align-items: center; gap: 6px; color: #547466; font-size: 11.5px; font-weight: 700; }
+.plaza-card-who em { padding: 0 6px; border-radius: 999px; background: #fbe3d6; color: #a8502a; font-style: normal; font-size: 10.5px; }
+.plaza-card-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14.5px; font-weight: 750; line-height: 1.4; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.plaza-card-author { color: #7c8b79; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plaza-card-progress { display: flex; align-items: center; gap: 8px; color: #657d70; font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plaza-card-progress .reading-progress { flex: 1; min-width: 40px; }
+.plaza-card-excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #4c5f55; font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.plaza-card-meta { display: flex; gap: 10px; margin-top: auto; padding-top: 4px; color: #8b9984; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.plaza-card-meta .has { color: #b6532f; font-weight: 700; }
+.plaza-stars { color: #e0a23a; font-size: 13px; letter-spacing: 1px; }
+.plaza-stars i { color: #e3e6dc; font-style: normal; }
+.plaza-empty { margin-top: 8px; }
+
+/* 책 표지 — 그림이 없으면 제목을 적은 책등 */
+.plaza-cover { position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 72px; height: 104px; padding: 8px 6px 8px 10px; border-radius: 2px 6px 6px 2px; color: #eef4ea; background: linear-gradient(130deg, #345e58, #1c4441); box-shadow: 2px 3px 0 #bbc6b867, inset 4px 0 0 #ffffff19; overflow: hidden; }
+.plaza-cover--1 { background: linear-gradient(130deg, #6a5a8c, #463a66); }
+.plaza-cover--2 { background: linear-gradient(130deg, #a36a4a, #7b4a31); }
+.plaza-cover--3 { background: linear-gradient(130deg, #4d6f97, #2f4d73); }
+.plaza-cover.has-image { padding: 0; background: #f1f1ea; }
+.plaza-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.plaza-cover-title { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; font-weight: 650; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.plaza-cover--small { width: 34px; height: 48px; padding: 3px; }
+.plaza-cover--small .plaza-cover-title { font-size: 7px; -webkit-line-clamp: 3; }
+
+/* 책 한 권 */
+.plaza-book { display: flex; flex-direction: column; gap: 20px; }
+.plaza-book-top { display: flex; gap: 18px; align-items: flex-start; }
+.plaza-book-top .plaza-cover { width: 92px; height: 132px; }
+.plaza-book-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.plaza-book-info h3 { margin: 0; font-size: 20px; font-weight: 750; letter-spacing: -.03em; line-height: 1.35; overflow-wrap: anywhere; }
+.plaza-book-info p { margin: 0; color: #7c8b79; font-size: 13px; }
+.plaza-book-info .plaza-card-progress { max-width: 360px; font-size: 12px; }
+.plaza-review, .plaza-logs, .plaza-others, .plaza-comments { border-top: 1px solid #e6ece2; padding-top: 16px; }
+.plaza-review p { margin: 0; padding: 14px 16px; border-radius: 12px; background: #f6f8f1; font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.plaza-logs ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plaza-logs li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 12px 14px; border: 1px solid #e6ece2; border-radius: 12px; background: #fff; }
+.plaza-log-date { display: flex; flex-direction: column; gap: 3px; }
+.plaza-log-date strong { font-size: 13px; color: #2c4c3f; }
+.plaza-log-date span { color: #8b9984; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.plaza-logs li p { margin: 0; font-size: 13.5px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.plaza-others ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.plaza-others button { display: flex; align-items: center; gap: 10px; max-width: 260px; padding: 6px 12px 6px 6px; border: 1px solid #dde5df; border-radius: 10px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.plaza-others button:hover { border-color: #b7cbbd; background: #f8faf3; }
+.plaza-others button span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plaza-others strong { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plaza-others small { color: #8b9984; font-size: 11px; }
+
+/* 댓글 */
+.plaza-comment-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.plaza-comment-list li { padding: 10px 14px; border-radius: 12px; background: #f4f6ef; }
+.plaza-comment-list li.by-me { background: #fdf0e7; }
+.plaza-comment-list li.by-teacher { background: #e8f3ea; }
+.plaza-comment-head { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.plaza-comment-head strong { font-size: 12.5px; color: #2c4c3f; }
+.plaza-comment-head span { color: #8b9984; font-size: 11.5px; }
+.plaza-comment-head button { margin-left: auto; }
+.plaza-comment-list p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.plaza-comment-form textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid #d6e0d4; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 13.5px; line-height: 1.6; resize: vertical; }
+.plaza-comment-form textarea:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+.plaza-comment-send { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.plaza-comment-send .btn-primary { padding: 9px 18px; font-size: 13px; }
+.plaza-panel .reading-field-count { color: #8b9984; font-size: 11px; }
+.plaza-panel .reading-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.plaza-comment-form { position: relative; }
+/* 댓글 고치기 — 쓴 사람의 '수정' · 고친 댓글의 '수정됨' · 고치는 칸(저장 · 취소). 고치기 전 글은 반 친구에게 가지 않고
+   담당 선생님의 '댓글 이력'에만 남습니다(lib/readingPlaza.js의 plazaCommentHistory). */
+.plaza-comment-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; }
+.plaza-comment-head .plaza-comment-tools button { margin-left: 0; }
+.plaza-comment-edit-btn { background: transparent; border: 0; padding: 6px 8px; color: #3f6e57; cursor: pointer; font: inherit; font-size: 11px; font-weight: 650; }
+.plaza-comment-edit-btn:hover { text-decoration: underline; }
+.plaza-comment-head .plaza-comment-edited { padding: 1px 7px; border-radius: 999px; background: #eceee6; color: #6f7c6c; font-size: 10.5px; font-weight: 650; }
+.plaza-comment-edit { margin-top: 6px; }
+.plaza-comment-edit textarea { width: 100%; min-height: 64px; padding: 9px 11px; border: 1px solid #c9d8c8; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 13.5px; line-height: 1.6; resize: vertical; }
+.plaza-comment-edit textarea:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+.plaza-comment-edit-actions { display: inline-flex; gap: 8px; }
+.plaza-comment-edit-actions .btn-ghost, .plaza-comment-edit-actions .btn-primary { padding: 7px 16px; font-size: 12.5px; }
+/* 학생 화면 — 입력칸 바로 아래 한 줄(선생님이 정한 말: '모든 댓글은 선생님이 확인할 수 있습니다.') */
+.plaza-comment-notice { margin: 6px 2px 0; color: #5f7365; font-size: 11.5px; line-height: 1.5; }
+
+/* 서재 쪽 — 발자국 · 한 권의 책 창의 안내(반 친구들이 함께 읽는 글 — 빼지 마세요).
+   학생이 고르는 스위치('광장 책꽂이에 꽂기' · '발자국 보이기')와 그 CSS는 걷었습니다(선생님 결정 — 광장을 켠 반에서는 모두 공개).
+   책 상세 창의 '책 광장' 안내 상자(.plaza-own — 설명 · 댓글 수)도 걷었습니다(선생님 요청 · 2026년 11월 — 가판대 · 책꽂이 단추는
+   상세 창 위 단추 줄로, reading.css의 .reading-detail-tools). */
+.plaza-note { margin: 0; padding: 9px 12px; border-radius: 9px; background: #eef5ec; color: #3d6654; font-size: 12px; line-height: 1.6; }
+@container plazapanel (max-width: 560px) {
+  .plaza-logs li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .plaza-log-date { flex-direction: row; align-items: baseline; gap: 8px; }
+  .plaza-book-top .plaza-cover { width: 72px; height: 104px; }
+  .plaza-comment-send { flex-direction: column; align-items: stretch; }
+  /* 고치는 칸의 '취소 · 저장'도 좁은 창에서는 같은 크기 두 칸(이어 놓인 단추는 같은 크기) */
+  .plaza-comment-edit-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .plaza-panel-backdrop { padding: 0; align-items: stretch; }
+  .plaza-panel { width: 100%; height: 100dvh; border-radius: 0; padding: 0 16px 20px; }
+  .plaza-panel-head { margin: 0 -16px 14px; padding: 14px 16px 12px; }
+  .plaza-stage { border-radius: 12px; }
+}
+
+/* =============================================================
+   [교사] 댓글 이력 창 — 학생 한 명이 쓴 댓글 · 받은 댓글(고친 글 · 지운 글까지 · PlazaCommentHistory.jsx)
+   창 크기는 못 박습니다(탭을 오가도 창이 늘었다 줄었다 하지 않게) — 넘치면 목록만 구릅니다.
+   ============================================================= */
+.modal.plaza-history { width: min(780px, 100%); max-width: 780px; height: min(820px, 92vh); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; padding: 20px 22px 14px; }
+.plaza-history-head { display: flex; align-items: flex-start; gap: 12px; }
+.plaza-history-head h3 { margin: 0; font-size: 18px; color: #2c4c3f; }
+.plaza-history-head p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: #6f8276; }
+.plaza-history-head .btn-close { margin-left: auto; flex: 0 0 auto; }
+.plaza-history-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.plaza-history-tabs button { height: 40px; border: 1px solid #d6e0d4; border-radius: 10px; background: #f6f8f2; color: #4c6457; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.plaza-history-tabs button.on { background: #2f5e4a; border-color: #2f5e4a; color: #fff; }
+.plaza-history-tabs button:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+.plaza-history-tabs button span { margin-left: 4px; font-variant-numeric: tabular-nums; opacity: .85; }
+.plaza-history-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 8px; color: #6f8276; font-size: 12.5px; }
+.plaza-history-tools b { color: #2c4c3f; font-variant-numeric: tabular-nums; }
+.plaza-history-tools .btn-ghost { padding: 6px 12px; font-size: 12px; }
+.plaza-history-alert { margin: 0 0 8px; padding: 8px 12px; border-radius: 9px; background: #fbefe6; color: #8a4f35; font-size: 12px; line-height: 1.55; }
+.plaza-history-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 2px; }
+.plaza-history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plaza-history-item { padding: 12px 14px; border: 1px solid #e3eae0; border-radius: 12px; background: #fbfcf8; }
+.plaza-history-item.is-deleted { border-color: #efd9cf; background: #fdf6f3; }
+.plaza-history-item-head { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.plaza-history-where { flex: 1 1 260px; min-width: 0; color: #5f7365; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.plaza-history-where strong { color: #2c4c3f; font-weight: 750; }
+.plaza-history-tags { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.plaza-history-tag { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.plaza-history-tag.is-edited { background: #fff1d6; color: #8a5a12; }
+.plaza-history-tag.is-deleted { background: #fbe1da; color: #9c3d26; }
+.plaza-history-versions { list-style: none; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 2px solid #dfe7dc; display: grid; gap: 8px; }
+.plaza-history-when { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: #7c8b79; font-size: 11.5px; }
+.plaza-history-when em { padding: 1px 7px; border-radius: 999px; background: #e3f1e5; color: #2f6a47; font-size: 10.5px; font-style: normal; font-weight: 700; }
+.plaza-history-versions p { margin: 2px 0 0; color: #2f3a33; font-size: 13.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.plaza-history-versions li:not(.is-current):not(.is-gone) p { color: #5d6a61; }
+.plaza-history-versions li.is-gone p { color: #9c3d26; font-size: 12px; }
+.plaza-history-gap { margin: 6px 0 0; color: #8a5a12; font-size: 11.5px; }
+.plaza-history-foot { margin: 10px 0 0; color: #8f9a8d; font-size: 11px; line-height: 1.5; }
+@media (max-width: 600px) {
+  .plaza-history-backdrop { padding: 0; align-items: stretch; }
+  .modal.plaza-history { width: 100%; height: 100dvh; max-height: none; border-radius: 0; padding: 16px; }
+}
+/* [교사] 광장 대화 기록(PlazaTalkHistory.jsx) — 댓글 이력과 같은 창. 대화마다 접고 펴는 머리줄(처음에는 가장 최근 것만 펼침) */
+.talk-history-item { padding: 0; overflow: hidden; }
+.talk-history-head {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 10px 14px; border: 0; background: none;
+  color: #2c4c3f; font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.talk-history-head:hover { background: #f4f8f1; }
+.talk-history-head:focus-visible { outline: 3px solid #478fbd; outline-offset: -3px; }
+.talk-history-caret { flex: none; color: #6f8276; transition: transform .15s; }
+.talk-history-item.is-open .talk-history-caret { transform: rotate(90deg); }
+.talk-history-when { flex: none; color: #5f7365; font-variant-numeric: tabular-nums; }
+.talk-history-who { flex: 1; min-width: 0; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.talk-history-count { flex: none; padding: 2px 9px; border-radius: 999px; background: #e3f1e5; color: #2f6a47; font-size: 11.5px; font-weight: 700; }
+/* 대화 지우기(선생님 요청 · 2026년 11월) — 줄 오른쪽 '지우기'(연한 살구 — 발자국의 '삭제'와 같은 색 · 이야기하는 중이면 쉼),
+   누르면 그 줄 아래 확인 띠(지우기 · 취소 같은 크기), 머리의 '모두 지우기'는 '새로 불러오기'와 같은 크기 두 칸 */
+.talk-history-row { display: flex; align-items: stretch; }
+.talk-history-row > .talk-history-head { flex: 1; min-width: 0; }
+.talk-history-del { flex: none; align-self: center; margin-right: 10px; height: 30px; padding: 0 12px; border: 1px solid #efd3c5; border-radius: 9px; background: var(--primary-light); color: var(--primary-dark); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.talk-history-del:hover:not(:disabled) { background: #f4dfd3; }
+.talk-history-del:disabled { opacity: .45; cursor: not-allowed; }
+.talk-history-del:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+.talk-history-live { flex: none; padding: 2px 9px; border-radius: 999px; background: #fff1d6; color: #8a5a12; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.talk-history-confirm { margin: 0 14px 12px; padding: 10px 12px; border: 1px solid #efd3c5; border-radius: 10px; background: #fdf3ee; display: grid; gap: 8px; }
+.plaza-history > .talk-history-confirm { margin: 0 0 8px; }
+.talk-history-confirm p { margin: 0; color: #8a4f35; font-size: 12.5px; line-height: 1.55; }
+.talk-history-confirm-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.talk-history-confirm-btns button { height: 34px; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+/* 지우기 확인 — 진한 빨강 바탕은 무섭다는 선생님 말씀(2026년 11월)으로 옅은 살구 바탕 + 붉은 글자로. 진한 빨강으로 되돌리지 마세요. */
+.talk-history-confirm-btns .is-danger { border: 1px solid #e6b9a8; background: #fbe6de; color: #a8453a; }
+.talk-history-confirm-btns .is-danger:hover:not(:disabled) { background: #f7d8cc; }
+.talk-history-confirm-btns button:not(.is-danger) { border: 1px solid #d6e0d4; background: #fff; color: #4c6457; }
+.talk-history-confirm-btns button:disabled { opacity: .6; cursor: wait; }
+.talk-history-confirm-btns button:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+.talk-history-tools-btns { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.talk-history-tools-btns .btn-ghost { justify-content: center; }
+.plaza-history-note { margin: 0 0 8px; padding: 8px 12px; border-radius: 9px; background: #eef5ec; color: #3d6654; font-size: 12px; line-height: 1.55; }
+.talk-history-lines { list-style: none; margin: 0; padding: 4px 14px 14px; display: grid; gap: 6px; border-top: 1px solid #e3eae0; }
+.talk-history-lines li { display: grid; grid-template-columns: minmax(64px, max-content) minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; padding: 6px 10px; border-radius: 10px; background: #fff; }
+.talk-history-lines li.is-mine { background: #fff3ea; }
+.talk-history-lines li b { color: #2c4c3f; font-size: 12.5px; font-weight: 750; overflow-wrap: anywhere; }
+.talk-history-lines li.is-mine b { color: #a24d26; }
+.talk-history-text { color: #2f3a33; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.talk-history-lines time { color: #8f9a8d; font-size: 11px; font-variant-numeric: tabular-nums; }
+.talk-history-lines li.is-system { display: block; padding: 2px 10px; background: none; color: #7c8b79; font-size: 11.5px; text-align: center; }
+@media (max-width: 600px) {
+  .talk-history-head { flex-wrap: wrap; row-gap: 4px; }
+  .talk-history-who { flex-basis: 100%; order: 3; white-space: normal; }
+  .talk-history-lines li { grid-template-columns: minmax(0, 1fr) auto; }
+  .talk-history-lines li b { grid-column: 1 / -1; }
+}
+

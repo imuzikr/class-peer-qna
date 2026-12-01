@@ -20,7 +20,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCurrentUser } from "@/lib/useCurrentUser";
 import { isTeacher } from "@/lib/user";
-import { IconTeacher, IconLogout } from "@/components/StatusIcons";
+import { IconTeacher, IconLogout, IconBook } from "@/components/StatusIcons";
 import ProfileModal from "./ProfileModal";
 
 export default function UserProfile({
@@ -33,6 +33,9 @@ export default function UserProfile({
   // 자리는 메뉴 맨 위 — 여기서 유일하게 **화면을 옮기는** 항목이라, 아래
   // 둘(창을 여는 것)과 섞이지 않게 앞에 세웁니다.
   onOpenAdmin = null,
+  // 책 봄 설정(책 봄 성장 기능을 켜고 끄는 화면 — /books?area=settings) — 교사만. 대시보드처럼 화면을 옮기는
+  // 항목이라 그 바로 아래에 둡니다. 아래 '관리자 설정'(역할 관리 — 최고 관리자)과 이름이 겹치지 않게 '책 봄 설정'.
+  onOpenReadingSettings = null,
   onStudyExport = null,
   onLogout = null,
 }) {
@@ -96,6 +99,19 @@ export default function UserProfile({
               }}
             >
               <IconTeacher size={17} /> 선생님 대시보드
+            </button>
+          )}
+          {onOpenReadingSettings && (
+            <button
+              type="button"
+              className="profile-menu-item profile-menu-item--go"
+              role="menuitem"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenReadingSettings();
+              }}
+            >
+              <IconBook size={17} /> 책 봄 설정
             </button>
           )}
           <button

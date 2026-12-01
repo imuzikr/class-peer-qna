@@ -1,0 +1,884 @@
+{
+  "version": 2,
+  "catalogDesigns": 120,
+  "helperVariants": 4,
+  "baselineFurnishings": 7,
+  "restPetSpecies": [
+    "owl",
+    "hedgehog",
+    "chick",
+    "otter",
+    "fennec",
+    "redpanda",
+    "rabbit",
+    "bear",
+    "cat",
+    "puppy"
+  ],
+  "files": [
+    {
+      "path": "items/rug/forest.webp",
+      "bytes": 20030,
+      "sha256": "b55e957d30c97cf48024b9b8bf5405ebff88d12940ecd16c94b5ffc7b171f9ae"
+    },
+    {
+      "path": "items/rug/starlight.webp",
+      "bytes": 20096,
+      "sha256": "1ded5c98b8d96376140c18d5f37fc20286a343e5202379c7ef026f1684dde7c5"
+    },
+    {
+      "path": "items/rug/explorer.webp",
+      "bytes": 20752,
+      "sha256": "fb13da11e730277fbd0209cedbb309400e9b025cc3b1bf8b4c1940e7cc2e5a6e"
+    },
+    {
+      "path": "items/rug/coastal.webp",
+      "bytes": 21112,
+      "sha256": "490cbded5d5a455a1ea0ffd80e12ca84cbad764b3caa4de15adbb7dccb95f351"
+    },
+    {
+      "path": "items/cushion/forest.webp",
+      "bytes": 20630,
+      "sha256": "2d1fe37463ff657fffcd8632d9817f5d7a90092651fe440fc7a39d4955e25057"
+    },
+    {
+      "path": "items/cushion/starlight.webp",
+      "bytes": 20716,
+      "sha256": "44b06bd0287fe6029453b213f636a40705642463ec440db536b4e672a4b38333"
+    },
+    {
+      "path": "items/cushion/explorer.webp",
+      "bytes": 25756,
+      "sha256": "94d79859cb9558b2d2e34cc02341a241a313913c95648f0fdec0539e7ac01fa3"
+    },
+    {
+      "path": "items/cushion/coastal.webp",
+      "bytes": 25050,
+      "sha256": "cc8d5e9f251c7b4bbec4150a04b8039238f94aa23ea2ae433037bb7f4c002b8a"
+    },
+    {
+      "path": "items/bookmark-rack/forest.webp",
+      "bytes": 25298,
+      "sha256": "650f4441eb227eb63b4074999e87fe483b3f6f1de90a4e2affda908050273530"
+    },
+    {
+      "path": "items/bookmark-rack/starlight.webp",
+      "bytes": 26368,
+      "sha256": "8ae1b99bca43271be2e21424e6bdd897f58e27c28bc5e4e8a9fd8b2e032cb33a"
+    },
+    {
+      "path": "items/bookmark-rack/explorer.webp",
+      "bytes": 26522,
+      "sha256": "d476374fac15f294d044cc3ecd2828ea3f38dae18e289ea9dd7c416767424350"
+    },
+    {
+      "path": "items/bookmark-rack/coastal.webp",
+      "bytes": 28916,
+      "sha256": "f06c0494ff727a944275dc4311fdb0b24979de8c55393273352098b73ed82b4f"
+    },
+    {
+      "path": "items/desk/forest.webp",
+      "bytes": 24328,
+      "sha256": "7e996a52db05bf66633f4e9614cde01f98f1db55b776aca99f6728cd1c87c809"
+    },
+    {
+      "path": "items/desk/starlight.webp",
+      "bytes": 24624,
+      "sha256": "3bafa97f33479ced8c0f83a6b73cf43664baf52109164b400238a9f556844036"
+    },
+    {
+      "path": "items/desk/explorer.webp",
+      "bytes": 27286,
+      "sha256": "845eb7d38675808ac1c7ee2a86af773a59ecaae11bd3968f8243503ab0e23050"
+    },
+    {
+      "path": "items/desk/coastal.webp",
+      "bytes": 25840,
+      "sha256": "37f2b2ec95f37d8a02c102b22da2f73e597b3ae3fdb54f386c7c026c044dd514"
+    },
+    {
+      "path": "items/bookstand/forest.webp",
+      "bytes": 22482,
+      "sha256": "6df8fcf40c37cf005a1b554263e7268506e5b0791770fdca7f64d4abd02fbf08"
+    },
+    {
+      "path": "items/bookstand/starlight.webp",
+      "bytes": 23854,
+      "sha256": "35eb033aed53d9b49478ed367a5a255b498d8c364b0f140de95fd0ad87c11d92"
+    },
+    {
+      "path": "items/bookstand/explorer.webp",
+      "bytes": 25640,
+      "sha256": "fdb63bd089830d8f435367c3980d7e149c1e8021ecd5cde511634875641932a8"
+    },
+    {
+      "path": "items/bookstand/coastal.webp",
+      "bytes": 25610,
+      "sha256": "aef6aa6e2c2f1f0621ae4029ead463e7812cf3c2581592a299c61f2f9e5a87f3"
+    },
+    {
+      "path": "items/shelf/forest.webp",
+      "bytes": 37372,
+      "sha256": "4d0f321dc119e6402ba135d8b50a4a3cb9c6b0d228d947aa4be5a4c0160a9f1a"
+    },
+    {
+      "path": "items/shelf/starlight.webp",
+      "bytes": 28544,
+      "sha256": "e03217f2e38771d538df8fa029add4cc16ded43e8c86a1eaca87d3c99b73ab25"
+    },
+    {
+      "path": "items/shelf/explorer.webp",
+      "bytes": 32002,
+      "sha256": "84a9789e162d11a939b6d42766473870c531db7025c81228b9798994013573ba"
+    },
+    {
+      "path": "items/shelf/coastal.webp",
+      "bytes": 30628,
+      "sha256": "a917639ffb4ba8605b6d9cc464478ac8240333ed2064cc8cd6fcd3128e5cc9f0"
+    },
+    {
+      "path": "items/bookends/forest.webp",
+      "bytes": 22058,
+      "sha256": "f4252b608a0893628d8e97591c033fd55b8869dba44789b3c8bdbc745ae3a632"
+    },
+    {
+      "path": "items/bookends/starlight.webp",
+      "bytes": 19438,
+      "sha256": "eb7c3babb59928d8c9a63444d42ce0cbdf82aa956f5efff4704c89c0b56cb814"
+    },
+    {
+      "path": "items/bookends/explorer.webp",
+      "bytes": 25358,
+      "sha256": "f68cec8d5a87d9640ea70b60bddb9825fad27455289002a02378589a4f9f1631"
+    },
+    {
+      "path": "items/bookends/coastal.webp",
+      "bytes": 23754,
+      "sha256": "f3c10dd7d26feb902e71b9ea47e1165bab316bbd6793113dad322a672bfdf6b9"
+    },
+    {
+      "path": "items/bed/forest.webp",
+      "bytes": 29926,
+      "sha256": "642f4b9882af039a63e245a80cb4a8d01dac02151237582434828e6c43f66add"
+    },
+    {
+      "path": "items/bed/starlight.webp",
+      "bytes": 28774,
+      "sha256": "f25462066438b17eaf1f265461c2f915c370e26f63c93796f24cf766631e3c38"
+    },
+    {
+      "path": "items/bed/explorer.webp",
+      "bytes": 30190,
+      "sha256": "cb04f778a0951b03c3df863325062baa31640b2939188db10c3b1a7ef2e6b169"
+    },
+    {
+      "path": "items/bed/coastal.webp",
+      "bytes": 29028,
+      "sha256": "efe58dd5db1993316a12c49c737175856e7e6c8b82224c1b7fd908811d6c9447"
+    },
+    {
+      "path": "items/pet-toys/forest.webp",
+      "bytes": 30710,
+      "sha256": "fd788198b2e7c24d1277813a078acbc56cc31d6c4ea9f31b65d27e3aa5a53709"
+    },
+    {
+      "path": "items/pet-toys/starlight.webp",
+      "bytes": 28616,
+      "sha256": "076256f48aba184690a6efcd140ec79b55e0a74b30eaf97de97c5ff20f484e20"
+    },
+    {
+      "path": "items/pet-toys/explorer.webp",
+      "bytes": 31674,
+      "sha256": "617dbb5cc9bdf018e1224b59fbc7da1f2b20eba00fe40f7c5537686c1e025a63"
+    },
+    {
+      "path": "items/pet-toys/coastal.webp",
+      "bytes": 29912,
+      "sha256": "7825070fb4b170e7bbff39817beb71d0e3176acc4426d1246ce7c8c1af160ee2"
+    },
+    {
+      "path": "items/lamp/forest.webp",
+      "bytes": 16316,
+      "sha256": "f0c9b5dc07efc23e105a506b8be4104f12f162f1474437cd2db61264c00d6e6e"
+    },
+    {
+      "path": "items/lamp/starlight.webp",
+      "bytes": 11832,
+      "sha256": "b9a22bc427b77f573eb80532451463a20197ff875ce86aaa258068c75707d1c5"
+    },
+    {
+      "path": "items/lamp/explorer.webp",
+      "bytes": 14196,
+      "sha256": "ec95176015febafeeb1959eaf1cdf9aae4eb7bc6cfa03583d04c40699f123b9d"
+    },
+    {
+      "path": "items/lamp/coastal.webp",
+      "bytes": 15776,
+      "sha256": "7fda2f5c71b99ba13127d203d58cc0d47a3f34188325c5a1c256bbcf9aa17587"
+    },
+    {
+      "path": "items/mood-light/forest.webp",
+      "bytes": 14724,
+      "sha256": "92e86d3a12d34d4637fe4655394bc020d81d0042c7f2c0c150fc443e09a231ea"
+    },
+    {
+      "path": "items/mood-light/starlight.webp",
+      "bytes": 18558,
+      "sha256": "d344dacc3f7143014dfa934c8e46818ea1e6fca6070ff01c1b3cd22e12299b23"
+    },
+    {
+      "path": "items/mood-light/explorer.webp",
+      "bytes": 16142,
+      "sha256": "d933b3757402788020a5744977cc4f27d0429cf3223fdc58827fbc8ed083ba0a"
+    },
+    {
+      "path": "items/mood-light/coastal.webp",
+      "bytes": 18536,
+      "sha256": "1de428623f19004ca6becdf8323e864ee7de58271f1cca0a227aafeefd46adee"
+    },
+    {
+      "path": "items/music-box/forest.webp",
+      "bytes": 29480,
+      "sha256": "c1c26f8b40e16c9cf2bdf37fa1e3d0ec28d819c6ed1dc7bf072bb3d6ecc57462"
+    },
+    {
+      "path": "items/music-box/starlight.webp",
+      "bytes": 31640,
+      "sha256": "b13cafeab6ba71e3dc02b255254c0c7ac9c815450fb17f1612493e42ea292d84"
+    },
+    {
+      "path": "items/music-box/explorer.webp",
+      "bytes": 32356,
+      "sha256": "9cfe402451635877f11e8d019a61f31512ad05d1e9c24000c8fd11972f8ce816"
+    },
+    {
+      "path": "items/music-box/coastal.webp",
+      "bytes": 33280,
+      "sha256": "6bb58a19f7227f5f84f2144b181c3f6cf9095cc5a75dc2c9100be83c83617288"
+    },
+    {
+      "path": "items/plant/forest.webp",
+      "bytes": 25484,
+      "sha256": "7ee9bac636a1f4672e1a37ead850bc851aa2309347fb016dbf53c9777f749002"
+    },
+    {
+      "path": "items/plant/starlight.webp",
+      "bytes": 31888,
+      "sha256": "882f13b494c0d4c002d01e9c4adf4b12bcb90d5b83bb157adea0407f701b12f2"
+    },
+    {
+      "path": "items/plant/explorer.webp",
+      "bytes": 29954,
+      "sha256": "d9663da57ad09a25a623cde45df8fee8153b52ef5d2d7ac2ebacd3760d0b74b2"
+    },
+    {
+      "path": "items/plant/coastal.webp",
+      "bytes": 30142,
+      "sha256": "0b59db96a33ee153e15d8107a5ae79efc8e7d76132a7d8525f35dac5002c1705"
+    },
+    {
+      "path": "items/terrarium/forest.webp",
+      "bytes": 32054,
+      "sha256": "a863a0a693c09b48d168e508bd0385d03b4fcc4fb56a752d557b3ca79a7de4e4"
+    },
+    {
+      "path": "items/terrarium/starlight.webp",
+      "bytes": 31398,
+      "sha256": "3a59665b54c18260079e634fd4b67384d93b8a336d66d41877dde49d9c1caf52"
+    },
+    {
+      "path": "items/terrarium/explorer.webp",
+      "bytes": 31424,
+      "sha256": "a09c6d801e0764fbfd956d50d07978350ab050e290ee30bc2abdb4f9163d7d91"
+    },
+    {
+      "path": "items/terrarium/coastal.webp",
+      "bytes": 32744,
+      "sha256": "b9793a34593e5a76c2f9cb5d0ade42e32b8c4b448ce0e22f18bfff11b771854f"
+    },
+    {
+      "path": "items/hanging-planter/forest.webp",
+      "bytes": 33042,
+      "sha256": "22c445de283d6d40fa9d395d5c646aded10e2e4d9cc0008d663612cfec795f3e"
+    },
+    {
+      "path": "items/hanging-planter/starlight.webp",
+      "bytes": 32448,
+      "sha256": "03a3bcb00d561d5b82925eb977e532641a4e24d6beedd67a7a380eb5c145db59"
+    },
+    {
+      "path": "items/hanging-planter/explorer.webp",
+      "bytes": 32318,
+      "sha256": "ea79d3910be6b5ab29702dd1576a67f16e160f11045a4a283d2d00051284e84e"
+    },
+    {
+      "path": "items/hanging-planter/coastal.webp",
+      "bytes": 31992,
+      "sha256": "37c40c76355e5db846b1b58b16d9530a7fd0df33e9114d12ad03c09c03ffcc4b"
+    },
+    {
+      "path": "items/wall/forest.webp",
+      "bytes": 21660,
+      "sha256": "83210a9350d04854d4e0db72c9a2553f02b45f0d7013cded093f829e8f194c5f"
+    },
+    {
+      "path": "items/wall/starlight.webp",
+      "bytes": 14084,
+      "sha256": "150a5794d00b7acd607eb8287ef0bf63a63cb439c07cd7164f2be56bd8912923"
+    },
+    {
+      "path": "items/wall/explorer.webp",
+      "bytes": 20628,
+      "sha256": "de89b1d3d3821b0b3a69e4a240fd1ff850000ada3b79a7d56f2b84226fb687c0"
+    },
+    {
+      "path": "items/wall/coastal.webp",
+      "bytes": 18650,
+      "sha256": "79b22bf89cfd946ee94d7f1dbcd87e37433fe61d57dfbad06becc698583db826"
+    },
+    {
+      "path": "items/memo-board/forest.webp",
+      "bytes": 24106,
+      "sha256": "27640e25fccc3a5aa154b7cfcd3d3c4bc527ae1f9f49531d29929af02c580090"
+    },
+    {
+      "path": "items/memo-board/starlight.webp",
+      "bytes": 24986,
+      "sha256": "eb406c8337cadbcd72e1cd8ad552e77862abe7ae285628a30ebb1e1dd699ba2b"
+    },
+    {
+      "path": "items/memo-board/explorer.webp",
+      "bytes": 31482,
+      "sha256": "ae33d50bd2b24fe628d479d5ade45f86b9806003e3a223d8f9680f65ad13745f"
+    },
+    {
+      "path": "items/memo-board/coastal.webp",
+      "bytes": 27730,
+      "sha256": "defd6b10684a00af75df6d032aaac0226ffcb8165b7a6b65df8d3d109413d40d"
+    },
+    {
+      "path": "items/wall-shelf/forest.webp",
+      "bytes": 19744,
+      "sha256": "e6d80136a48803359347f7ea3e57edd84bb67f8d76abb2825e457ad82ffd38ff"
+    },
+    {
+      "path": "items/wall-shelf/starlight.webp",
+      "bytes": 20890,
+      "sha256": "3796e8ea2dd253150e5a2ac9a410a4a44f9c7b29aedda6132acd38b1bb5a71fa"
+    },
+    {
+      "path": "items/wall-shelf/explorer.webp",
+      "bytes": 21790,
+      "sha256": "38dd91bcf98a3aed5f225cf4bfa75777dd28c9e2e5e2a259a73c9deddc64d417"
+    },
+    {
+      "path": "items/wall-shelf/coastal.webp",
+      "bytes": 23140,
+      "sha256": "bc4de74f67dbaf70df5ea5a974f068b26397916eb578ca788894a47be8363742"
+    },
+    {
+      "path": "items/clock/forest.webp",
+      "bytes": 24406,
+      "sha256": "3551aa353991e2eb17370c220e9e25042603e8e3f2ef5c52a7518262133df773"
+    },
+    {
+      "path": "items/clock/starlight.webp",
+      "bytes": 27860,
+      "sha256": "fb47a59f4e5346908bcf1d25a153f94f467d684b972535f0d27679aba526655f"
+    },
+    {
+      "path": "items/clock/explorer.webp",
+      "bytes": 29014,
+      "sha256": "99e1e914d34a5fc6cb2212387db701b685d36e9239238b7c7d8f795bd11cc992"
+    },
+    {
+      "path": "items/clock/coastal.webp",
+      "bytes": 32276,
+      "sha256": "c491bed71e36049a5458cfa333b6d3475993a4200626b48b6f5aa6700e5c9cb4"
+    },
+    {
+      "path": "items/chest/forest.webp",
+      "bytes": 26948,
+      "sha256": "ab4a806d1f4c786be7b8334dfb5864e1c1b384ef0fb03f7054dac43939db96e7"
+    },
+    {
+      "path": "items/chest/starlight.webp",
+      "bytes": 26854,
+      "sha256": "a96b99b58f5e261a65bc827c965e6a269269e01e994552f6dc2a6afc2d4ac7cc"
+    },
+    {
+      "path": "items/chest/explorer.webp",
+      "bytes": 30766,
+      "sha256": "dcc2f1ea1def6a5074aae46905cc0028d942b6441f014c8ebd806f3df87bd70a"
+    },
+    {
+      "path": "items/chest/coastal.webp",
+      "bytes": 30794,
+      "sha256": "b9c85ea5b0eb15b376f010d474de78f79468e7a82516a586ddd706aeaa5aea52"
+    },
+    {
+      "path": "items/travel-case/forest.webp",
+      "bytes": 21756,
+      "sha256": "a21e323261ac81c91a567c598991f92e214b063babc7c2a171fedb641af584f8"
+    },
+    {
+      "path": "items/travel-case/starlight.webp",
+      "bytes": 20836,
+      "sha256": "d594bce2ea57edc3dc409673d475c271d0333a5406c290e8e54da3df253f7de9"
+    },
+    {
+      "path": "items/travel-case/explorer.webp",
+      "bytes": 23452,
+      "sha256": "fe7677c2c0cc1c4051064a68b093c2dbaacaf65fc16646a2ebf75e1dc8720458"
+    },
+    {
+      "path": "items/travel-case/coastal.webp",
+      "bytes": 25976,
+      "sha256": "268b2f63392e571bcf3ba5291c79fd6565bf2dee235339beabb7a4cb8e2c00ea"
+    },
+    {
+      "path": "items/garland/forest.webp",
+      "bytes": 24538,
+      "sha256": "45a54e9e82c25c5654fc243ca196d4d6d5791ff2a66aab744d9a8193a1644d3a"
+    },
+    {
+      "path": "items/garland/starlight.webp",
+      "bytes": 29244,
+      "sha256": "c8abce75740c7f65f927b3616d8768e2299224cfaa142b1c2ced702f472322a3"
+    },
+    {
+      "path": "items/garland/explorer.webp",
+      "bytes": 36628,
+      "sha256": "3f87c2431c264e97a70ddbcdc7894981cbf6003120769f9388fc265edf18ee43"
+    },
+    {
+      "path": "items/garland/coastal.webp",
+      "bytes": 31008,
+      "sha256": "836d07ea90451d885c9299ace3c5b1dc5a9a078245097ab5b17e5843ca593b45"
+    },
+    {
+      "path": "items/book-trophy/forest.webp",
+      "bytes": 36998,
+      "sha256": "02f823771abacc58787fc91875d048d829a5aea04c52cd86fbebab90a1f1cd7d"
+    },
+    {
+      "path": "items/book-trophy/starlight.webp",
+      "bytes": 37290,
+      "sha256": "233f2a7c903c371767b04262b206e2fbbbe1717e708a4f7a93264ceae7d78eb5"
+    },
+    {
+      "path": "items/book-trophy/explorer.webp",
+      "bytes": 36092,
+      "sha256": "ff4754b4809182749cd0b8f201f25a435e83d3da6e6c6ec5977e8bbcd4a2d1da"
+    },
+    {
+      "path": "items/book-trophy/coastal.webp",
+      "bytes": 35694,
+      "sha256": "92f473b202aad9306ed5141811d36fb2c6fee6fedb9619985c5fef12d07ddd53"
+    },
+    {
+      "path": "items/door-plaque/forest.webp",
+      "bytes": 15786,
+      "sha256": "8105fa256f26090250776e3b83ce2638dbf0762902e625e5149cf34bedea07d8"
+    },
+    {
+      "path": "items/door-plaque/starlight.webp",
+      "bytes": 15156,
+      "sha256": "a0d4599c6f29fc20927d473d284c0977597035d31ad6a7b5473c1a8d6ac33105"
+    },
+    {
+      "path": "items/door-plaque/explorer.webp",
+      "bytes": 16038,
+      "sha256": "be21bc82a849dc77593b69b80e72e73ea249df36c4a84440c73a57305fdb701c"
+    },
+    {
+      "path": "items/door-plaque/coastal.webp",
+      "bytes": 16916,
+      "sha256": "0a902bf1f137dc3d64ceff7246c4103eab1a184fc167f7165510db28208ae005"
+    },
+    {
+      "path": "helpers/empty-wall-shelf/forest.webp",
+      "bytes": 12012,
+      "sha256": "c096d37e44860a0403f3a48402f6c40da559852c6145e6b8a3f76a844b860232"
+    },
+    {
+      "path": "helpers/empty-wall-shelf/starlight.webp",
+      "bytes": 11890,
+      "sha256": "a8be98ad20175d751517b31503d691c0d1669ed25503450853df9ca4b69a47ec"
+    },
+    {
+      "path": "helpers/empty-wall-shelf/explorer.webp",
+      "bytes": 13164,
+      "sha256": "ab0bfe1ab58ea8cefa03a55c32b9bab81a9c99fbad2e5793aca935540541a07a"
+    },
+    {
+      "path": "helpers/empty-wall-shelf/coastal.webp",
+      "bytes": 14432,
+      "sha256": "8a317d606377db1ede9e79395decfccf13d54c40003a7f02b322194a4aec308b"
+    },
+    {
+      "path": "desk-basic.webp",
+      "bytes": 21892,
+      "sha256": "576ba6d9ae46212e3283a84980814787da912ba51b112f7cb8baccc16de5b7b4"
+    },
+    {
+      "path": "rug-linen.webp",
+      "bytes": 14224,
+      "sha256": "bf998ac0537593460f595b750ccb0652964992272c2b0e2709b7a647b4f9664c"
+    },
+    {
+      "path": "shelf-low.webp",
+      "bytes": 26286,
+      "sha256": "b13e09886320e8521f9dbd26aa620b9ba38b7a6d18b2983daa9101c645d327a8"
+    },
+    {
+      "path": "lamp-linen.webp",
+      "bytes": 14600,
+      "sha256": "778b864c47949b252444dcd17b8bb9db417fb7fb9a665e495842a886cd378853"
+    },
+    {
+      "path": "plant-leafy.webp",
+      "bytes": 29498,
+      "sha256": "0ec94c54024f2c2632d624aa29850ac1085de54e33b10329b260a916e8065ddf"
+    },
+    {
+      "path": "wall-landscape.webp",
+      "bytes": 11668,
+      "sha256": "55b028844d611d55fe8ec7ff6b4bea88c98d0fd04f4e60ddb31b0375ea247997"
+    },
+    {
+      "path": "bed-linen.webp",
+      "bytes": 19098,
+      "sha256": "2df12178238334231f6773b2b1e5d52a59c90213f966b5524113bf031cfc1f75"
+    },
+    {
+      "path": "background.webp",
+      "bytes": 66678,
+      "sha256": "7ccb60636746382ce83db45167eed45f6b850f7994c266ad41f81a421b1e639a"
+    },
+    {
+      "path": "pets/rest-owl.webp",
+      "bytes": 856,
+      "sha256": "caa0d775267940916f7529d35cd00a1d76475d304862ed71279c000dea78752f"
+    },
+    {
+      "path": "pets/rest-hedgehog.webp",
+      "bytes": 822,
+      "sha256": "441a5b4afaac51199820e59a6d9d55ad19dc00b8c2511b57077cc328addf21f4"
+    },
+    {
+      "path": "pets/rest-chick.webp",
+      "bytes": 616,
+      "sha256": "f96e1f903adc574ae4b3ffb9674fcd35010b62646979cd1ad04030757de92743"
+    },
+    {
+      "path": "pets/rest-otter.webp",
+      "bytes": 776,
+      "sha256": "3ef20e521741ef279a5a25400f6d8ff3de2403b3762f6ba8d8a96d52cc4f8c1e"
+    },
+    {
+      "path": "pets/rest-fennec.webp",
+      "bytes": 924,
+      "sha256": "7f77aa8a105f86058325f0a5f875f7402b9980044fc9a1c698dc1b3732712561"
+    },
+    {
+      "path": "pets/rest-redpanda.webp",
+      "bytes": 5050,
+      "sha256": "992cfd9f862711df32348e36a4a1319c3090cb8597167cf7df412078818a2165"
+    },
+    {
+      "path": "pets/rest-rabbit.webp",
+      "bytes": 700,
+      "sha256": "573c155f827a9cf7ad335fa2e4c79a6968f6998a09a0ec25279076a7b8ded1c8"
+    },
+    {
+      "path": "pets/rest-bear.webp",
+      "bytes": 748,
+      "sha256": "2fec07760aa6528694f21a4c0bddb17c7d3785e94b580d1b3657c2b0a729222d"
+    },
+    {
+      "path": "pets/rest-cat.webp",
+      "bytes": 4510,
+      "sha256": "b251f99a0615587f14190d75fa247e18589ac17f522c3543a7d0f59d977fcfc6"
+    },
+    {
+      "path": "pets/rest-puppy.webp",
+      "bytes": 4564,
+      "sha256": "bb2ff2137188617f10814da99082f9a17245a7eeb5c053dbc6347dddb1fe6fae"
+    },
+    {
+      "path": "items/reading-chair/forest.webp",
+      "bytes": 14368,
+      "sha256": "3b32f06e3e0402f2c1d67778ec5ee127084ce834cd2c0acf8932b29d52e4b5d9"
+    },
+    {
+      "path": "items/big-tree/forest.webp",
+      "bytes": 21376,
+      "sha256": "840beaeeb99ac77919a5d03992accc855da462b1ee0f1a3041b68a649d65fa58"
+    },
+    {
+      "path": "items/reading-tent/forest.webp",
+      "bytes": 24794,
+      "sha256": "2a5d714e2b0af48cffb42dc08f40d1db39fbf4fa31f8e53f1f3b8b75cf03a6c7"
+    },
+    {
+      "path": "items/globe-stand/forest.webp",
+      "bytes": 18086,
+      "sha256": "4a8caada6b14ddfcfc29aaa5e770047145b0e52a33872af5e2b581ee36b6f9b6"
+    },
+    {
+      "path": "items/reading-bed/forest.webp",
+      "bytes": 18330,
+      "sha256": "8243c9fd07f353615e9a5a612bb1cb0ed40a7688a5b776a3afafd58910832690"
+    },
+    {
+      "path": "items/aquarium/forest.webp",
+      "bytes": 22820,
+      "sha256": "61ff8f7f61af7de60053e225485c6da64d965da07fa87d7d5a4da0c749dd1a65"
+    },
+    {
+      "path": "items/reading-chair/starlight.webp",
+      "bytes": 16946,
+      "sha256": "7c1aff3e4011b01aff9cb80efc386c44477e5ce500ac0282c689b12b9cf310af"
+    },
+    {
+      "path": "items/big-tree/starlight.webp",
+      "bytes": 24034,
+      "sha256": "13926574381677f536cd100424ce3201ce60f90eaa551b3bba3b3be90da9f47b"
+    },
+    {
+      "path": "items/reading-tent/starlight.webp",
+      "bytes": 25418,
+      "sha256": "92c4642034a8400fd4fe6aca185589b24e293aed613dfb312932fd84b4980974"
+    },
+    {
+      "path": "items/globe-stand/starlight.webp",
+      "bytes": 20010,
+      "sha256": "c875379b9c970834dd5ef49fc434ebf342d6d55fadf2eac78d127fb8a3e021c6"
+    },
+    {
+      "path": "items/reading-bed/starlight.webp",
+      "bytes": 19450,
+      "sha256": "89eebe2ad0f2b8b1a481671307e4202415f9974f96f0c00ac7162c1e32f8fff6"
+    },
+    {
+      "path": "items/aquarium/starlight.webp",
+      "bytes": 24236,
+      "sha256": "16439762130404fe53d59edcaf0e49d6f3076b766d7a4f5a7058b0e49be07fae"
+    },
+    {
+      "path": "items/reading-chair/explorer.webp",
+      "bytes": 18672,
+      "sha256": "f4f40ce5c5e978d6c56fb0fe47c505fc645cbb579dcf2a637d8a0bbaba847a69"
+    },
+    {
+      "path": "items/big-tree/explorer.webp",
+      "bytes": 25952,
+      "sha256": "794cbf6ed31af71a06b47e2f5369b365470b9a6c4f8856fedf7a8a62f7d7e1f2"
+    },
+    {
+      "path": "items/reading-tent/explorer.webp",
+      "bytes": 28520,
+      "sha256": "b4a0c3fb20a09fa5b562e34ca6b7ce6795acdcd00cd9e514313d5e6753505b89"
+    },
+    {
+      "path": "items/globe-stand/explorer.webp",
+      "bytes": 22490,
+      "sha256": "2bd13959fd0bab5f2a02b9bd3a69e374eca63dc9692d6c733fd5c4f5a36da249"
+    },
+    {
+      "path": "items/reading-bed/explorer.webp",
+      "bytes": 22534,
+      "sha256": "c13b45b73b39a9a5fd7bced341c7a5f0112268fa25bfd15b03775000448d0ed0"
+    },
+    {
+      "path": "items/aquarium/explorer.webp",
+      "bytes": 28622,
+      "sha256": "eb10d65ed1a6fee2f0c04fabbee71df8babee243813aba423c0f94da5adb5c9d"
+    },
+    {
+      "path": "items/reading-chair/coastal.webp",
+      "bytes": 16932,
+      "sha256": "96adcb3d972841125150d00c867f3f8caf6337a38bb337133d0125111e1bdcb5"
+    },
+    {
+      "path": "items/big-tree/coastal.webp",
+      "bytes": 23934,
+      "sha256": "07bd1f1221137dafcd6350fd0d3b18faa81327cf2f929d91482629b255be7ae6"
+    },
+    {
+      "path": "items/reading-tent/coastal.webp",
+      "bytes": 25520,
+      "sha256": "61c02770660ab5c03c74865a0d43489ade36d6ac9c5d9a9d96a15207b792b1f0"
+    },
+    {
+      "path": "items/globe-stand/coastal.webp",
+      "bytes": 19266,
+      "sha256": "8965236cf422a07d094cea8693a0cc1a1d3bb1ed1be15971991008f178006e52"
+    },
+    {
+      "path": "items/reading-bed/coastal.webp",
+      "bytes": 20164,
+      "sha256": "449a39d34ab974d47c7d4587ead6dcdc1e27949e19c604d42697eaae94543817"
+    },
+    {
+      "path": "items/aquarium/coastal.webp",
+      "bytes": 24938,
+      "sha256": "8e652808e2118bb6b4b0ba191cd2e33a46f9e87cc0adeee61b364401072d8608"
+    },
+    {
+      "path": "items/desk/forest-turn.webp",
+      "bytes": 12552,
+      "sha256": "12c519960d7280baf6545f0049dfca6490d8d69540e87309f3b53270b0f36ff2"
+    },
+    {
+      "path": "items/desk/starlight-turn.webp",
+      "bytes": 12452,
+      "sha256": "befe169469799171662df67f57715f9cd202edd4559d6b225b293c42a8390878"
+    },
+    {
+      "path": "items/desk/explorer-turn.webp",
+      "bytes": 15274,
+      "sha256": "67a7bbc6d93c907e11cc0e143b8d62bbe78504b9f797eeb3682779f70a036ca6"
+    },
+    {
+      "path": "items/desk/coastal-turn.webp",
+      "bytes": 13440,
+      "sha256": "ef5c54c7588fe8208457cf39638eba76b5fa02fdaba342cabd8971ebb814e501"
+    },
+    {
+      "path": "desk-basic-turn.webp",
+      "bytes": 10544,
+      "sha256": "a34dc7addd6c5b58254242ac2c54f1e86d3df9a1713b777e69a7812956e2271e"
+    },
+    {
+      "path": "items/shelf/forest-turn.webp",
+      "bytes": 11502,
+      "sha256": "5efbc4f8ffc4f5fe7705efd75be267fa67bdbb5eaac3a71822dff8b044d4f336"
+    },
+    {
+      "path": "items/shelf/starlight-turn.webp",
+      "bytes": 8982,
+      "sha256": "39eb3ce978e97d67d8a775f5533a27c1bf5d1bc74746fbfddf5337eda49bfea3"
+    },
+    {
+      "path": "items/shelf/explorer-turn.webp",
+      "bytes": 9436,
+      "sha256": "beb4a4efce38edc4efa85f6a390ebdfd897a9f344468950ed57280d00074d23a"
+    },
+    {
+      "path": "items/shelf/coastal-turn.webp",
+      "bytes": 8782,
+      "sha256": "96a0b335108e4bfdec2cf3f2e60d437f7ad2110d23c7c722669d0115c80554c4"
+    },
+    {
+      "path": "shelf-low-turn.webp",
+      "bytes": 7656,
+      "sha256": "9e0da3b8a66f41c4e4281f91a7eecf63d3892af6e27ecad09dd694712454a1cd"
+    },
+    {
+      "path": "items/reading-chair/forest-turn.webp",
+      "bytes": 10410,
+      "sha256": "e15eda5618b80e41b26dd15eb3e399ba32b5c4d07658291dfb2478974e1cd75c"
+    },
+    {
+      "path": "items/reading-chair/starlight-turn.webp",
+      "bytes": 11946,
+      "sha256": "8d102c97de46080abf7b62bf518ae4c83793a555f4952e210f719f8e2efa56d6"
+    },
+    {
+      "path": "items/reading-chair/explorer-turn.webp",
+      "bytes": 11894,
+      "sha256": "c7a1dfebe07a76d66493703723d33e25b1990d6a6b8e5bbdefab47f3eecbc30a"
+    },
+    {
+      "path": "items/reading-chair/coastal-turn.webp",
+      "bytes": 11798,
+      "sha256": "ff11017999ae32d22e73591ebebc5c6d7686c539860cc41970ad56b79552e1d4"
+    },
+    {
+      "path": "items/reading-bed/forest-turn.webp",
+      "bytes": 13592,
+      "sha256": "6d8294336e85c8434db611c9700ac49ee6391ba68ad74342ff70a58ee9e0fe7b"
+    },
+    {
+      "path": "items/reading-bed/starlight-turn.webp",
+      "bytes": 14446,
+      "sha256": "d235297dbd4cc191bb8cece870d92830fb02cca33dd62eda4a69b285307cd26c"
+    },
+    {
+      "path": "items/reading-bed/explorer-turn.webp",
+      "bytes": 14668,
+      "sha256": "20a64438dc6511d12978fea14845143eb86db55e2bb9fcc4f2ab75a4e1451df8"
+    },
+    {
+      "path": "items/reading-bed/coastal-turn.webp",
+      "bytes": 15318,
+      "sha256": "a105e937b794cf35a0b1a71faf3173b02ba199a4d65de5308cdf58d1feb01045"
+    },
+    {
+      "path": "items/chest/forest-turn.webp",
+      "bytes": 15330,
+      "sha256": "b6ed8c0e14fea6fdcfc319536d3e28b3d842d10edf511657d81cc1a8978bff12"
+    },
+    {
+      "path": "items/chest/starlight-turn.webp",
+      "bytes": 16660,
+      "sha256": "26bc02b14ba67589c4d8c9d3b66096ef4f919cfd33f8da1a90d94e5ac5a8942f"
+    },
+    {
+      "path": "items/chest/explorer-turn.webp",
+      "bytes": 19100,
+      "sha256": "695220472f92905eaef6f8d1ae49b43b06f1671354a92753f69a0b098874a9d4"
+    },
+    {
+      "path": "items/chest/coastal-turn.webp",
+      "bytes": 18450,
+      "sha256": "e8dc5b2a5786f705964ac486160f57bd0ba4c656c4c293000b140e6b65879236"
+    },
+    {
+      "path": "items/aquarium/forest-turn.webp",
+      "bytes": 10074,
+      "sha256": "c6cba6e2c5dd86e2daf910d600d03e502ebdc5e441959055191664e9947fc34a"
+    },
+    {
+      "path": "items/aquarium/starlight-turn.webp",
+      "bytes": 10846,
+      "sha256": "647941b32bef4e2917f55e9cc035a6f2a710302ff2d4bff1bd1381e2b3d2f660"
+    },
+    {
+      "path": "items/aquarium/explorer-turn.webp",
+      "bytes": 10754,
+      "sha256": "47cf1fff837725e5f4e31a99aabbeafdacf01a39ddcd581583ce76163c9118d7"
+    },
+    {
+      "path": "items/aquarium/coastal-turn.webp",
+      "bytes": 11050,
+      "sha256": "1fa02af21050ba6020e8a55053d1d8372b49ddada9afb445e6a6801e04735ef4"
+    }
+  ],
+  "art": "pixel-style-1",
+  "floorFurniture": {
+    "pack": "bookbom-hideout-floor-furniture-20261116",
+    "designs": 24,
+    "sheets": {
+      "forest": "b993bdaf47c070a63ba90dc620086145f06b9987f096b4baae8e0ca1f12d0a95",
+      "starlight": "58358df37e0a9bec20f9ce8a5294b528e35605c134ca5284c16f18fc745e9a76",
+      "explorer": "e8c503860b613d5797e7654604a6bc0b45962fb328c3df725b57642c88aacf5e",
+      "coastal": "55eca6f203e1709a07007f09e130cc4a9445aae5631f5bcb89a577ef6cffc3bc"
+    }
+  },
+  "doorRemoved": true,
+  "turnArt": {
+    "pack": "hideout-turn-received-zip",
+    "designs": 26,
+    "sheets": {
+      "desk-turn.png": "16196256a05158f835e868bc141556e939cd76e0b205c5ddac80f8eaab019f63",
+      "shelf-turn.png": "6d8e8cd333e0757848855ef9f196c27933ee1f7bc31313bdbc608725a9a6fa1d",
+      "reading-chair-turn.png": "483da9e4139aa9b808e4f0c75e0e3ceceb6f5695250bc0bfc354cd96b442545f",
+      "reading-bed-turn.png": "2b334b0f905e500f2d3475ee728de389e7eb42ad9b9adb76b852a29cb48eaad3",
+      "chest-turn.png": "943bdd9750a7735e7b42d00d59a635e9f777e235f472e6964d31a414de5b8951",
+      "aquarium-turn.png": "0e48a15e001fe5b49ea0c362165b98a58f16ce75ee7811ab843547525bc2cd50"
+    }
+  }
+}

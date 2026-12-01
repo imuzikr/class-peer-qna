@@ -11,6 +11,7 @@
 // =============================================================
 import { useEffect, useMemo, useState } from "react";
 import { backdropClose } from "@/lib/modal";
+import { featuresForNewClass } from "@/lib/reading";
 import {
   addClass,
   renameClass,
@@ -91,7 +92,9 @@ export default function ClassManagerModal({
     setCreating(true);
     setError("");
     try {
-      const created = await addClass(user, name);
+      // 책 봄 설정은 선생님의 모든 반에 한 값이라, 새 반도 내 다른 반의 설정을 따릅니다(lib/reading.js)
+      const mine = classes.filter((c) => c.createdBy === user?.uid);
+      const created = await addClass(user, name, featuresForNewClass(mine));
       setNewName("");
       onCreated?.(created.id);
     } catch {

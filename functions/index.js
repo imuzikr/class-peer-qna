@@ -337,6 +337,29 @@ async function purgeStudentData(uid, warnings) {
     warnings.push(`알림함: ${e && e.message}`);
   }
 
+  // 6-b) 책 봄(독서 기록 · 성장 — docs/reading.md)
+  //    개인 서재 · 펫의 비밀 문서(users/{uid}/reading)와 저장 영수증(users/{uid}/readingRequests)은
+  //    서버만 읽고 쓰는 자리라 여기서만 지울 수 있습니다(규칙에 길이 없음).
+  //    든 반마다 그 학생의 반 집계(readingMembers)를 지우고, 저장해 둔 순위 장(readingRank · readingTop)도
+  //    지워 다음에 볼 때 다시 세게 합니다 — 안 지우면 탈퇴한 학생의 이름이 순위 장에 남습니다.
+  //    소속을 지우기 전에(아래 7) 합니다 — 어느 반에 들었는지를 소속으로 압니다.
+  try {
+    const mine = await db.collection("memberships").where("uid", "==", uid).get();
+    for (const m of mine.docs) {
+      const classId = m.data().classId;
+      if (!classId) continue;
+      await Promise.all([
+        db.doc(`classes/${classId}/readingMembers/${uid}`).delete(),
+        db.doc(`classes/${classId}/readingRank/current`).delete(),
+        db.doc(`classes/${classId}/readingTop/current`).delete(),
+      ]);
+    }
+    await db.recursiveDelete(db.collection(`users/${uid}/reading`));
+    await db.recursiveDelete(db.collection(`users/${uid}/readingRequests`));
+  } catch (e) {
+    warnings.push(`책 봄 기록: ${e && e.message}`);
+  }
+
   // 7) 소속 → 프로필 순서로 마지막에. 소속을 먼저 지우면 재시도할 때
   //    담당 교사 판정이 불가능해지므로 이 순서를 지킵니다.
   await deleteByQuery(db.collection("memberships").where("uid", "==", uid), warnings, "반 소속");

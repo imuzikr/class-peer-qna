@@ -1,0 +1,700 @@
+.reading-hub { --reading-ink:#20364a; --reading-teal:#24786f; --reading-line:#dde5df; --reading-paper:#fffefa; color:var(--reading-ink); width:100%; min-width:0; padding:8px 0 28px; }
+.reading-hub *, .reading-modal * { box-sizing:border-box; }
+/* 학생 책 봄에는 머리말 줄이 없어(반 이름 · '출석하기'는 소개 카드 안 — 선생님 요청 · 2026년 11월) 책 봄이 본문 맨 위에 섭니다 —
+   다른 화면의 머리말처럼 본문 여백(24px)에서 곧바로 시작하게 위 여백을 걷습니다. */
+.books-main > .reading-hub:first-child { padding-top:0; }
+.reading-intro { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:24px 28px; border:1px solid #d9e6dc; border-radius:18px; background:linear-gradient(110deg,#eef5ec 0%,#f7f7ed 65%,#edf3ef 100%); }
+.reading-eyebrow { margin:0 0 8px; color:#547466; font-size:10px; font-weight:800; letter-spacing:.2em; }
+.reading-intro h2 { margin:0; color:#203d37; font-size:clamp(19px,2.3vw,28px); font-weight:750; letter-spacing:-.04em; line-height:1.35; }
+.reading-intro p:last-child { margin:10px 0 0; font-size:13px; line-height:1.65; color:#567066; }
+.reading-featured { display:flex; gap:12px; align-items:center; flex-shrink:0; padding:8px 16px 8px 8px; background:#ffffff91; border:1px solid #d8e5db; border-radius:14px; }
+.reading-featured span { display:flex; flex-direction:column; gap:5px; color:#688076; font-size:11px; }
+.reading-featured strong { color:#294c42; font-size:13px; }
+.reading-tabs { display:flex; gap:6px; border-bottom:1px solid var(--reading-line); padding:20px 0 0; margin-bottom:22px; }
+.reading-tabs button { background:transparent; border:0; border-bottom:3px solid transparent; padding:11px 18px 13px; color:#718177; font:inherit; font-size:14px; font-weight:650; cursor:pointer; }
+.reading-tabs button.active { color:#254f44; border-color:#4c846c; }
+.reading-tabs button:hover { color:#254f44; background:#f0f4ed; border-radius:8px 8px 0 0; }
+/* 책꽂이 · 우리 반 랭킹이 가로를 다 씁니다. 한때 왼쪽 240px에 성장·뱃지 칸이 늘 섰는데, 떠 있는 동그라미의 '성장·뱃지' 창으로
+   옮겼습니다(선생님 요청 · 2026년 11월 — 되살리지 마세요). 접는 기준은 반 명단·옆 패널을 뺀 실제 본문 너비(컨테이너)입니다. */
+.reading-workspace { min-width:0; container:readingworkspace / inline-size; }
+.reading-hub--no-tabs > .reading-workspace { margin-top:24px; }
+.reading-workspace-layout { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:20px; }
+.reading-workspace-main { min-width:0; }
+.reading-workspace-main .reading-section-head { margin-top:0; }
+.reading-workspace-main .reading-library-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); }
+.reading-hub button:focus-visible,.reading-hub .reading-book-actions > a:focus-visible,.reading-modal button:focus-visible,.reading-form input:focus-visible,.reading-form textarea:focus-visible,.reading-form select:focus-visible { outline:3px solid #478fbd; outline-offset:3px; }
+.reading-summary { display:grid; grid-template-columns:1.25fr 1fr 1fr 1fr; gap:1px; border:1px solid var(--reading-line); border-radius:14px; overflow:hidden; background:var(--reading-line); margin-bottom:28px; }
+.reading-summary>div { display:flex; flex-direction:column; justify-content:center; gap:8px; background:var(--reading-paper); padding:19px 24px; }
+.reading-summary>div>span:first-child { font-size:11px; font-weight:700; color:#778476; }
+.reading-summary strong { font-size:30px; font-weight:750; letter-spacing:-.03em; line-height:1.1; font-variant-numeric:tabular-nums; }
+.reading-summary strong small { font-size:14px; font-weight:600; margin:0 3px; color:#657f73; letter-spacing:0; }
+.reading-summary>div>span:last-child { font-size:10px; color:#657d70; }
+.reading-summary .reading-level { background:#f0f5ed; }
+.reading-intro .reading-summary--compact { flex:2 1 460px; min-width:0; margin:0; border:0; border-radius:0; gap:0; grid-template-columns:1.25fr 1fr 1fr 1fr; background:transparent; }
+.reading-summary--compact > div { min-width:0; gap:7px; padding:10px; border-left:1px solid #d9e3d8; background:transparent; }
+.reading-summary--compact .reading-level { background:transparent; }
+.reading-summary--compact > div > span { overflow-wrap:anywhere; }
+.reading-summary--compact strong { font-size:27px; }
+.reading-intro-loading { flex:2 1 460px; color:#657d70; }
+/* 소개 카드 — 학생 본인 · 교사가 학생을 볼 때 같은 모양입니다(선생님 요청 · 2026년 11월). 작은 통계는 왼쪽, 대표 뱃지 · 캐릭터 · 펫
+   카드는 같은 줄 오른쪽. 제목 덩이('책 봄 · 반 이름' · '한 페이지씩…' · 안내 한 줄)는 없습니다 — 한때 그 덩이가 카드 높이를 정해
+   캐릭터 · 펫 카드 아래위가 비었습니다(교사 쪽을 먼저, 학생 쪽도 걷음 · 되살리지 마세요). 카드 높이는 가장 긴 카드가 정하고(아래
+   카드들에 바닥 높이를 두지 않음), 통계는 그 높이의 가운데에 섭니다. */
+.reading-intro--profile { display:flex; flex-wrap:wrap; align-items:stretch; gap:18px 22px; }
+.reading-intro.reading-intro--profile { padding:16px 20px; }
+.reading-intro--profile > .reading-intro-main { display:flex; flex:1 1 300px; min-width:0; flex-direction:column; justify-content:center; gap:10px; container:readingstats / inline-size; }
+.reading-intro--profile .reading-intro-main > .reading-summary--compact { flex:none; width:100%; max-width:500px; align-self:flex-start; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.reading-intro--profile .reading-intro-main > .reading-intro-loading { flex:none; margin:0; }
+/* 학생 본인 — 통계 위의 반 이름 줄(반 이름 알약 · 여러 반이면 반 고르개 · '출석하기'). 책 봄에는 머리말 줄이 없어 이 줄이 반을 말합니다
+   (선생님 요청 · 2026년 11월). 넓은 화면에서는 통계 칸의 남는 높이 안에 서서 카드를 높이지 않습니다(카드 높이는 세 카드가 정함). */
+.reading-intro-class { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; }
+.reading-intro-class:empty { display:none; }
+.reading-intro-class .books-class-name { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.reading-intro-class .study-class-select { height:34px; min-width:0; max-width:100%; padding:0 12px; }
+.reading-intro-class .books-attend-btn { height:34px; padding:0 14px; font-size:14px; display:inline-flex; align-items:center; white-space:nowrap; }
+.reading-intro--profile .reading-intro-main .reading-summary--compact > div { min-height:36px; padding:3px 6px; border-left:0; border-top:0; }
+.reading-intro--profile .reading-intro-main .reading-summary--compact > div:nth-child(even) { border-left:1px solid #d9e3d8; }
+.reading-intro--profile .reading-intro-main .reading-summary--compact > div:nth-child(n+3) { border-top:1px solid #d9e3d8; }
+.reading-intro--profile .reading-intro-main .reading-summary--compact > div > span:first-child { font-size:10px; }
+.reading-intro--profile .reading-intro-main .reading-summary--compact strong { font-size:18px; }
+.reading-intro--profile .reading-intro-main .reading-summary--compact strong small { font-size:10px; }
+.reading-intro--profile > .reading-intro-side { display:flex; flex:2 1 740px; width:auto; min-width:0; align-items:stretch; justify-content:flex-start; gap:12px; }
+.reading-intro--profile .reading-featured,
+.reading-intro--profile .reading-character-summary { display:flex; align-items:center; flex:1 1 180px; min-width:0; max-width:none; gap:12px; padding:12px; border:1px solid #d8e5db; border-radius:14px; background:#ffffff91; }
+.reading-intro--profile .reading-character-summary { flex:1.2 1 220px; }
+.reading-intro--profile .reading-featured > svg { flex-shrink:0; color:#99aa9d; }
+.reading-intro--profile .reading-featured > span { min-width:0; overflow-wrap:anywhere; }
+.reading-intro--profile .reading-featured strong { font-size:14px; }
+.reading-intro--profile .reading-featured em { color:#567066; font-size:11px; font-style:normal; }
+.reading-character-summary > img,
+.reading-character-placeholder { flex-shrink:0; width:72px; height:72px; object-fit:contain; }
+.reading-character-summary { font:inherit; text-align:left; color:inherit; cursor:pointer; }
+.reading-intro--profile .reading-character-summary:hover:not(:disabled) { border-color:#99b6a3; background:#f7faf4; }
+.reading-character-summary:disabled { cursor:default; }
+.reading-character-placeholder { border-radius:12px; background:#e9efe6; }
+.reading-character-info { display:flex; flex:1; flex-direction:column; min-width:0; gap:4px; overflow-wrap:anywhere; }
+.reading-character-info small { color:#688076; font-size:11px; }
+.reading-character-info strong { color:#294c42; font-size:14px; }
+.reading-character-info em { color:#567066; font-size:11.5px; font-style:normal; }
+.reading-character-growth { display:flex; flex-direction:column; gap:5px; margin-top:5px; }
+.reading-character-level { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px; color:#688076; font-size:11px; line-height:1.4; }
+.reading-character-level b { color:#315b44; font-size:13px; }
+.reading-character-growth-track { display:block; width:100%; height:6px; overflow:hidden; border-radius:999px; background:#e2eade; }
+.reading-character-growth-track > i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#79ad91,#3d7e68); }
+.reading-character-xp { color:#597365; font-size:11px; line-height:1.4; font-variant-numeric:tabular-nums; }
+.reading-intro--profile .reading-pet-wrap,
+.reading-intro--profile > .reading-intro-side > .reading-pet { flex:1.4 1 280px; min-width:0; max-width:none; }
+.reading-intro--profile .reading-pet-wrap { display:flex; flex-direction:column; }
+.reading-intro--profile .reading-pet { min-width:0; flex-wrap:wrap; gap:10px; padding:12px; border-radius:14px; }
+.reading-intro--profile .pet-say { position:relative; left:auto; bottom:auto; flex:0 0 100%; max-width:100%; box-shadow:none; }
+.reading-intro--profile .reading-pet-wrap > .reading-pet { flex:1; }
+.reading-intro--profile .reading-pet-open { flex:1 1 200px; min-width:0; gap:10px; }
+.reading-intro--profile .reading-pet-open > .pet-figure,
+.reading-intro--profile .reading-pet > .pet-figure { width:72px !important; height:72px !important; }
+.reading-intro--profile .reading-pet-text { flex:1; min-width:0; gap:4px; }
+.reading-intro--profile .reading-pet-text strong { font-size:14px; }
+.reading-intro--profile .reading-pet-care { flex-wrap:wrap; }
+.reading-intro--profile .reading-pet-care b { white-space:normal; }
+@media (max-width:700px) {
+  .reading-intro--profile > .reading-intro-main,
+  .reading-intro--profile > .reading-intro-side { flex-basis:100%; }
+  .reading-intro--profile .reading-featured { flex-basis:130px; padding:10px; }
+  .reading-intro--profile .reading-character-summary { flex-basis:180px; padding:10px; gap:10px; }
+  .reading-character-summary > img,
+  .reading-character-placeholder { width:64px; height:64px; }
+  .reading-intro--profile .reading-pet-open > .pet-figure,
+  .reading-intro--profile .reading-pet > .pet-figure { width:64px !important; height:64px !important; }
+}
+@media (max-width:600px) {
+  .reading-summary--compact > div { padding:12px; border-left:0; border-top:1px solid #d9e3d8; }
+  .reading-summary--compact > div:nth-child(even) { border-left:1px solid #d9e3d8; }
+}
+/* 상단 통계는 제목·숫자와 보조 정보 두 줄로 표시해 높이를 약 절반으로 줄입니다. */
+.reading-intro .reading-summary--compact { align-self:center; }
+.reading-intro .reading-summary--compact > div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; align-content:center; min-height:44px; gap:2px 6px; padding:4px 8px; }
+.reading-intro .reading-summary--compact > div > span:first-child { grid-area:1 / 1; font-size:11px; line-height:1.25; }
+.reading-intro .reading-summary--compact strong { grid-area:1 / 2; justify-self:end; font-size:20px; line-height:1.1; white-space:nowrap; }
+.reading-intro .reading-summary--compact strong small { margin:0 2px; font-size:11px; }
+.reading-intro .reading-summary--compact > div > span:last-child { grid-area:2 / 1 / 3 / -1; font-size:10px; line-height:1.25; }
+.reading-intro .reading-summary--compact .reading-level > .reading-progress { grid-area:2 / 1; height:4px; }
+.reading-intro .reading-summary--compact .reading-level > span:last-child { grid-column:2; text-align:right; }
+/* 폭이 모자라 통계와 세 카드가 한 줄에 서지 못하면(카드 안쪽 폭 1062px 아래 — 통계 300 + 틈 22 + 세 카드 740) 세 카드가 다음 줄로
+   내려가고, 통계 칸이 가로를 다 쓰는 띠가 됩니다. 그 띠가 600px 이상이면 네 칸 한 줄, 그 아래는 두 칸 두 줄(통계 칸의 폭 readingstats
+   으로 접음 — 창 폭으로는 모름: 교사 화면은 명단 · '멋진 순간'이 섬). 그대로 두면 통계가 왼쪽 500px에만 서고 오른쪽이 통째로
+   비었습니다(1440px 창에서 '멋진 순간'을 펼쳤을 때 등). 컨테이너는 통계 칸에만 겁니다 — 카드 전체에 걸면 그 안의 창이 갇힐 수 있음. */
+@container readingstats (min-width:600px) {
+  .reading-intro--profile .reading-intro-main > .reading-summary--compact { max-width:none; grid-template-columns:1.25fr 1fr 1fr 1fr; }
+  .reading-intro--profile .reading-intro-main .reading-summary--compact > div { border-top:0; }
+  .reading-intro--profile .reading-intro-main .reading-summary--compact > div + div { border-left:1px solid #d9e3d8; }
+}
+/* 캐릭터 정보는 이미 받은 프로필과 독서 요약만 크게 보여 줍니다. */
+.reading-character-dialog,
+.reading-character-dialog * { box-sizing:border-box; }
+.reading-character-dialog { width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; margin:auto; padding:22px; border:1px solid #d4e0d4; border-radius:18px; background:#fffefa; color:#29473c; box-shadow:0 18px 70px #203b3140; }
+.reading-character-dialog::backdrop { background:#203b317d; }
+.reading-character-dialog button { min-height:44px; padding:8px 16px; border:1px solid #ccdccc; border-radius:10px; background:#f3f7ee; color:#315b44; font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+.reading-character-dialog button:hover { background:#e7f0e1; }
+.reading-character-dialog button:focus-visible { outline:3px solid #478fbd; outline-offset:2px; }
+.reading-character-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.reading-character-dialog-head h2 { margin:0; font-size:20px; line-height:1.4; }
+.reading-character-dialog-head button { flex-shrink:0; width:44px; padding:0; border-color:transparent; background:transparent; font-size:26px; font-weight:400; }
+.reading-character-dialog-figure { display:flex; flex-direction:column; align-items:center; gap:8px; margin:8px 0 18px; }
+.reading-character-dialog-figure img { display:block; width:min(220px,100%); height:auto; aspect-ratio:1; object-fit:contain; }
+.reading-character-dialog-figure figcaption { font-size:17px; font-weight:750; text-align:center; }
+.reading-character-dialog-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; }
+.reading-character-dialog-facts > div { min-width:0; padding:10px; border-radius:10px; background:#f1f5ed; }
+.reading-character-dialog dt { margin:0 0 5px; font-size:11px; color:#708371; }
+.reading-character-dialog dd { margin:0; font-size:13px; font-weight:650; overflow-wrap:anywhere; }
+.reading-character-dialog .reading-character-dialog-note { margin:14px 0; color:#6b7f70; font-size:12px; line-height:1.75; word-break:keep-all; overflow-wrap:anywhere; }
+.reading-character-dialog-stats { margin-top:16px; padding:14px; border:1px solid #dce6d5; border-radius:12px; }
+.reading-character-dialog-stats h3 { margin:0 0 12px; font-size:13px; }
+.reading-character-dialog-stats dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0; }
+.reading-character-dialog-stats dd { font-size:18px; }
+.reading-character-dialog-progress { margin-top:14px; }
+.reading-character-dialog-progress p { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 7px; font-size:11px; color:#627c69; }
+.reading-character-progress-track { height:6px; overflow:hidden; border-radius:999px; background:#e4ebdf; }
+.reading-character-progress-track i { display:block; height:100%; border-radius:inherit; background:#6d9b7d; }
+.reading-character-dialog-foot { display:flex; justify-content:flex-end; margin-top:18px; }
+/* 옷장 — 레벨 옷 셋(기본 · Lv.7 탐험가 옷 · Lv.10 마스터 옷 · lib/readingCharacter.js의 outfitWardrobe). 아직 못 입는 옷은
+   검은 그림자(그림을 까맣게 — 모양만 보임)로 감추고 남은 경험치를 적습니다(선생님 결정). 지금 입은 옷은 초록 테. */
+.reading-character-wardrobe { margin-top:16px; padding:14px; border:1px solid #dce6d5; border-radius:12px; }
+.reading-character-wardrobe h3 { margin:0 0 10px; font-size:13px; }
+.reading-character-wardrobe ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
+.reading-character-wardrobe li { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; padding:8px 6px 10px; border:2px solid transparent; border-radius:12px; background:#f1f5ed; text-align:center; }
+.reading-character-wardrobe li.is-current { border-color:#6fae7f; background:#eaf5e6; }
+.reading-character-wardrobe-art { display:block; width:min(96px,100%); aspect-ratio:1; }
+.reading-character-wardrobe-art img { display:block; width:100%; height:100%; object-fit:contain; }
+.reading-character-wardrobe li.is-locked .reading-character-wardrobe-art img { filter:brightness(0); opacity:.78; }
+.reading-character-wardrobe strong { font-size:12px; line-height:1.35; word-break:keep-all; }
+.reading-character-wardrobe li > span:last-child { font-size:11px; line-height:1.35; color:#6b7f70; word-break:keep-all; }
+.reading-character-wardrobe li.is-current > span:last-child { color:#2f6d45; font-weight:700; }
+.reading-character-wardrobe li.is-locked > span:last-child { color:#8a5a2b; font-weight:650; }
+@media (max-width:420px) {
+  .reading-character-dialog { padding:16px; }
+  .reading-character-dialog-facts { grid-template-columns:minmax(0,1fr); gap:6px; }
+  .reading-character-dialog-facts > div { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 10px; }
+  .reading-character-dialog-facts dt { margin:0; }
+  .reading-character-dialog-facts dd { text-align:right; }
+}
+.reading-level strong { color:#2d6252; }
+.reading-progress { height:5px; border-radius:999px; background:#e4e9e1; overflow:hidden; }
+.reading-progress i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#71ad91,#357b6e); transition:width .35s ease; }
+.reading-section-head { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:25px 0 18px; }
+.reading-section-head h3 { margin:0; font-size:19px; font-weight:750; letter-spacing:-.03em; }
+.reading-section-head h3 span { margin-left:7px; color:#748273; font-size:13px; font-weight:500; }
+.reading-section-head p { margin:6px 0 0; color:#7a8578; font-size:12px; line-height:1.5; }
+.reading-section-head button { flex-shrink:0; }
+.reading-library-head { flex-wrap:wrap; }
+.reading-library-head > :first-child { min-width:0; }
+.reading-library-actions { display:inline-grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-width:100%; margin-left:auto; }
+.reading-library-actions .btn-primary,
+.reading-library-entry .btn-primary { display:inline-flex; justify-content:center; align-items:center; min-width:0; min-height:44px; padding:0 16px; font-size:13px; white-space:nowrap; cursor:pointer; }
+.reading-library-actions .reading-plaza-entry,
+.reading-library-entry .reading-plaza-entry { background:#4d7056; }
+.reading-library-actions .reading-plaza-entry:hover:not(:disabled),
+.reading-library-entry .reading-plaza-entry:hover:not(:disabled) { background:#3c5d44; }
+.reading-library-entry { display:flex; justify-content:flex-end; margin-top:24px; }
+.reading-filters { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:14px 0 20px; }
+.reading-filters button { font:inherit; font-size:12px; border:1px solid transparent; border-radius:8px; background:transparent; padding:8px 13px; color:#748274; cursor:pointer; }
+.reading-filters button.active { border-color:#cedbce; background:#eef4e9; color:#315b44; font-weight:750; }
+.reading-filters button:hover { background:#eff3e9; }
+/* 책꽂이 카드 하나 — 제목 · 단추 · 상태 필터(.reading-library-toolbar)와 그 아래 책 카드 격자(빈 안내)가 한 카드 안에 섭니다
+   (선생님 요청 · 2026년 11월 — 한때 책 목록이 도구 카드 아래 따로 섰습니다. 다시 떼어 놓지 마세요). 좌우 안쪽 여백(20 · 좁은 화면 14px)은
+   예전 도구 카드의 것 그대로라, 선생님 단추 줄의 컨테이너 질의(readinglib — 아래)가 예전과 같은 폭을 봅니다. */
+.reading-library-panel { min-width:0; padding:18px 20px 24px; border:1px solid var(--reading-line); border-radius:14px; background:var(--reading-paper); }
+.reading-library-toolbar { min-width:0; }
+.reading-library-toolbar .reading-library-head { margin:0; }
+.reading-library-toolbar .reading-filters { margin:14px 0 0; padding-top:12px; border-top:1px solid #e6ece3; }
+/* 완독 메달(.reading-completion-badge)은 책 카드 오른쪽 위 모서리에 크기의 절반만큼 걸쳐 섭니다. 격자의 위 여백(아래 .reading-library-grid)이
+   그 자리를 비워 두고, 오른쪽은 이 카드의 안쪽 여백(20px)으로 모자란 만큼만 더 비워(8px) 맨 오른쪽 책의 메달도 테두리 안에 듭니다 —
+   메달 크기의 절반(25px)을 다 비우면 책 카드 오른쪽 끝이 위 단추 줄보다 25px 안쪽에서 끝납니다. */
+.reading-library-panel > .reading-library-grid { margin-top:6px; padding-right:8px; }
+.reading-library-panel > .reading-empty { margin-top:20px; }
+@media (max-width:600px) {
+  .reading-library-panel { padding:14px 14px 18px; }
+  .reading-library-panel > .reading-library-grid { padding-right:10px; }
+}
+/* [교사] 탭 줄(책꽂이 · 아지트 보기 — 책 광장을 끈 반은 책꽂이 · 우리 반 랭킹)이 책꽂이 카드 맨 위에서 카드 제목을 대신합니다(선생님 요청 ·
+   2026년 11월 — 한때 탭 줄이 카드 위에 따로 섰고 카드 안에 '책꽂이 n · 책의 마지막 페이지까지…' 제목이 또 섰습니다. 되살리지 마세요).
+   줄 아래 선은 카드 폭을 다 쓰고 고른 탭의 밑줄(3px)이 그 선 위에 얹히며, 오른쪽 끝에 선생님 단추 셋(.reading-teacher-tools)이 섭니다.
+   단추 셋이 탭 옆에 다 들지 않는 좁은 칸에서는 탭이 제 줄을 다 쓰고(선도 탭 줄로) 그 아래 줄에 단추 셋이 섭니다(readinglib — 아래).
+   그 줄 아래의 상태 필터는 위 선을 따로 긋지 않습니다(탭 줄의 선이 그 자리). 학생 본인 화면은 그대로입니다. */
+.reading-library-panel--tabs { padding-top:6px; }
+.reading-library-tabsrow { display:flex; align-items:center; gap:8px 16px; min-width:0; border-bottom:1px solid var(--reading-line); }
+.reading-library-tabsrow > .reading-tabs { flex:0 0 auto; align-self:flex-end; min-width:0; padding:0; margin:0 0 -1px; border-bottom:0; }
+.reading-library-tabsrow > .reading-tabs button { white-space:nowrap; }
+.reading-library-tabsrow > .reading-teacher-tools { margin-left:auto; }
+.reading-library-tabsrow ~ .reading-filters { margin-top:12px; padding-top:0; border-top:0; }
+.reading-library-panel--tabs > .reading-rankings { margin-top:18px; }
+.reading-library-panel--tabs > .reading-loading { min-height:160px; }
+.reading-library-grid { --reading-completion-size:50px; display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:32px; padding:calc(var(--reading-completion-size) / 2) calc(var(--reading-completion-size) / 2) 0 0; }
+.reading-book-card { position:relative; display:flex; flex-direction:column; border:1px solid var(--reading-line); border-radius:14px; background:var(--reading-paper); overflow:visible; transition:border-color .2s,box-shadow .2s; }
+.reading-book-card:hover { border-color:#b7cbbd; box-shadow:0 5px 20px #29452f08; }
+.reading-book-open { display:flex; flex:1; align-items:flex-start; gap:18px; width:100%; background:none; border:0; border-radius:13px 13px 0 0; text-align:left; padding:22px; color:inherit; font:inherit; cursor:pointer; }
+.reading-book-cover { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:#dbe8dd; background:linear-gradient(130deg,#345e58,#1c4441); border-radius:2px 7px 7px 2px; width:96px; height:140px; flex-shrink:0; box-shadow:3px 4px 0 #bbc6b867, inset 4px 0 0 #ffffff19; padding:14px 12px 12px 17px; }
+.reading-book-cover-line { position:absolute; left:9px; top:0; bottom:0; width:1px; background:#d2dcb633; }
+.reading-book-cover-title { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; font-weight:650; text-align:center; line-height:1.45; }
+.reading-book-cover small { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; text-align:center; font-size:8px; opacity:.75; }
+.reading-book-color-1 .reading-book-cover { background:linear-gradient(130deg,#596b91,#3b4b72); color:#e7eaf2; }
+.reading-book-color-2 .reading-book-cover { background:linear-gradient(130deg,#9c6f4d,#75533e); color:#f0e6d5; }
+.reading-book-color-3 .reading-book-cover { background:linear-gradient(130deg,#716687,#524866); color:#ebe3ef; }
+.reading-book-info { display:flex; flex:1; min-width:0; flex-direction:column; align-self:stretch; padding:2px 0; }
+.reading-status { align-self:flex-start; padding:3px 7px; font-size:9px; font-weight:750; color:#657c80; border:1px solid #d8e2df; background:#edf3f0; border-radius:4px; margin-bottom:9px; }
+.reading-status--completed { color:#8b7126; border-color:#e5d7b1; background:#fbf4dc; }
+.reading-status--paused { color:#85807b; border-color:#e4dfd9; background:#f3f0ea; }
+.reading-book-info h4 { margin:0 0 5px; font-size:15px; color:#233e34; letter-spacing:-.03em; line-height:1.35; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.reading-book-meta { display:flex; flex:1; align-items:stretch; gap:10px; min-height:50px; }
+.reading-book-byline { display:flex; flex:1; min-width:0; flex-direction:column; gap:10px; }
+.reading-book-info p { margin:0; color:#7b877e; font-size:11px; overflow-wrap:anywhere; }
+.reading-completion-badge { position:absolute; top:-1px; right:-1px; z-index:1; display:block; width:var(--reading-completion-size,50px); height:var(--reading-completion-size,50px); transform:translate(50%,-50%); object-fit:contain; pointer-events:none; }
+.reading-book-pages { margin-top:auto; font-size:10px; color:#879083; }
+.reading-book-pages strong { color:#3d6854; font-size:13px; font-weight:750; }
+.reading-book-info .reading-progress { margin:7px 0 5px; }
+.reading-book-percent { color:#7d8d7c; font-size:9px; }
+@media (max-width:600px) {
+  .reading-library-grid { --reading-completion-size:42px; gap:28px; }
+  .reading-library-grid .reading-book-actions button, .reading-library-grid .reading-book-actions > a { padding:0 3px; font-size:11px; }
+  .reading-book-meta { min-height:42px; gap:8px; }
+}
+/* 카드 아래 단추 — 같은 크기 세 칸(가운데 '한 권의 책'은 완독한 책에만, 없으면 빈 칸) */
+.reading-book-actions { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); align-items:center; gap:8px; padding:10px 14px; border-top:1px solid #e7ece2; border-radius:0 0 13px 13px; background:#fafbf6; }
+.reading-book-actions button, .reading-book-actions > a { height:36px; min-height:0; padding:0 6px; font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-sizing:border-box; width:100%; }
+.reading-book-actions .btn-ghost { font-size:12.5px; padding:0 6px; }
+/* 첫 칸 '도서 정보 보기'는 새 창 링크(lib/reading.js의 bookInfoUrl) — 단추와 같은 모양으로, 밑줄 없이 */
+.reading-book-actions > a { text-decoration:none; }
+.reading-small-review { background:#fff4e8; border:1px solid #efcfae; border-radius:7px; color:#9a5a2c; font:inherit; cursor:pointer; }
+.reading-small-review:hover { background:#fde9d4; }
+.reading-small-review:disabled { opacity:.5; cursor:wait; }
+.reading-detail-section-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.reading-small-primary { background:#e7efe2; border:1px solid #cadbc4; border-radius:7px; padding:7px 12px; color:#3c6544; font:inherit; font-size:11px; font-weight:750; cursor:pointer; }
+.reading-small-primary:hover { background:#dbe8d4; }
+.reading-small-primary:disabled { opacity:.5; cursor:wait; }
+.reading-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:55px 24px; border:1px dashed #d5e1d3; border-radius:15px; background:#f8faf3; text-align:center; color:#75927b; }
+.reading-empty h3 { font-size:16px; color:#385c44; margin:17px 0 8px; }
+.reading-empty p { font-size:12px; line-height:1.7; max-width:400px; margin:0 0 20px; color:#7c8b79; }
+.reading-empty .btn-primary { font-size:12px; margin-top:10px; }
+.reading-loading { display:flex; align-items:center; justify-content:center; gap:12px; min-height:180px; color:#6c8275; font-size:13px; }
+.reading-loader { width:20px; height:20px; border:2px solid #dce7db; border-top-color:#5e947d; border-radius:50%; animation:reading-spin .8s linear infinite; }
+@keyframes reading-spin { to { transform:rotate(360deg); } }
+.reading-error { display:flex; justify-content:space-between; align-items:center; gap:15px; margin:12px 0; padding:12px 16px; background:#fff0ed; border:1px solid #e9b8ae; border-radius:9px; color:#973f34; font-size:12px; line-height:1.6; }
+.reading-error button { background:none; border:0; color:inherit; cursor:pointer; flex-shrink:0; }
+.reading-notice { position:fixed; bottom:110px; left:50%; transform:translateX(-50%); z-index:1300; max-width:min(600px,90vw); padding:13px 22px; border:1px solid #c3d8c5; border-radius:12px; background:#234b3f; color:#fff; font-size:13px; box-shadow:0 8px 25px #1a3e3526; }
+.reading-modal-backdrop { position:fixed; z-index:1200; inset:0; display:flex; align-items:safe center; justify-content:center; padding:24px 16px; background:#14291f7a; backdrop-filter:blur(3px); overflow-y:auto; }
+.reading-modal { width:min(520px,100%); max-height:calc(100dvh - 48px); overflow-y:auto; border:1px solid #d8e3d6; border-radius:18px; padding:25px 28px; background:#fffef9; color:#284135; box-shadow:0 20px 80px #132c2850; }
+.reading-modal--wide { width:min(740px,100%); }
+.reading-modal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; margin-bottom:23px; }
+.reading-modal-head h2 { font-size:20px; margin:4px 0 0; font-weight:750; line-height:1.4; letter-spacing:-.03em; overflow-wrap:anywhere; }
+.reading-close { flex-shrink:0; width:32px; height:32px; background:#f0f3eb; color:#6b7e6b; border:0; border-radius:50%; cursor:pointer; font-size:24px; font-weight:400; line-height:1; }
+.reading-close:disabled { opacity:.5; cursor:wait; }
+.reading-form { display:flex; flex-direction:column; gap:16px; }
+.reading-form label { display:flex; flex-direction:column; gap:7px; color:#54705c; font-size:12px; font-weight:700; }
+.reading-form input,.reading-form textarea,.reading-form select { width:100%; padding:10px 12px; font:inherit; font-weight:400; font-size:14px; color:#294a39; background:#fff; border:1px solid #d3ded0; border-radius:8px; }
+.reading-form textarea { resize:vertical; line-height:1.75; min-height:110px; }
+.reading-form input::placeholder,.reading-form textarea::placeholder { color:#98a593; font-size:12px; }
+.reading-form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.reading-form-row label { min-width:0; }
+/* 아래 단추 줄 — 이어 놓인 단추는 같은 크기(앱 약속, .modal-actions와 같은 균등 칸).
+   취소 · 저장이 반씩, 단추가 하나면 줄을 다 씁니다. 높이도 못 박아 테두리 있는 btn-ghost와
+   여백 큰 btn-primary가 같은 크기로 섭니다. */
+.reading-form-actions { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:10px; padding-top:17px; margin-top:4px; border-top:1px solid #e3e9de; }
+.reading-form-actions button { height:44px; min-height:0; padding-top:0; padding-bottom:0; display:flex; align-items:center; justify-content:center; box-sizing:border-box; white-space:nowrap; }
+.reading-form-book { display:flex; gap:9px; align-items:center; padding:12px; border:1px solid #dce6d5; border-radius:10px; color:#557b55; background:#f2f6eb; }
+.reading-form-book strong { color:#38563d; font-size:13px; flex:1; overflow-wrap:anywhere; }
+.reading-form-book span { flex-shrink:0; font-size:11px; color:#84917b; }
+.reading-field-count { text-align:right; color:#98a48f; font-size:10px; font-weight:400; }
+.reading-help { margin:10px 0; font-size:11px; line-height:1.8; color:#7f8f7d; }
+.reading-confirm-copy { color:#63785f; font-size:14px; line-height:1.9; margin:20px 0 28px; }
+.reading-danger-button { background:#9f493c; border:1px solid #9f493c; border-radius:8px; color:#fff; padding:8px 22px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.reading-text-danger { background:transparent; border:0; padding:6px 8px; color:#a06453; cursor:pointer; font:inherit; font-size:11px; }
+.reading-danger-button:disabled,.reading-text-danger:disabled { opacity:.5; cursor:wait; }
+.reading-muted { color:#8b9984; font-size:12px; line-height:1.7; }
+.reading-detail-meta { display:flex; flex-wrap:wrap; gap:8px 15px; margin:-10px 0 18px; color:#7c8d76; font-size:12px; }
+/* 책 상세 창 위 단추 줄 — 책 정보 고치기 · 보관함으로 · (책 광장을 켠 반) 가판대에서 발자국 보기 · 책꽂이에서 감상 보기.
+   네 칸 같은 크기 격자로 줄을 고르게 나눕니다(선생님 요청 · 2026년 11월 — 광장 단추 둘은 한때 아래 '책 광장' 안내 상자 안).
+   단추가 둘 · 셋인 책도 칸 크기는 같고(빈 칸은 오른쪽), 640px 아래는 두 줄 두 칸. 글자가 칸보다 길면 넘치지 않고 낱말 사이에서
+   두 줄로 접히며, 모든 칸이 가장 높은 단추에 맞춰 같은 높이입니다(grid-auto-rows). 단추 모양은 아래 '책 상세 창의 단추 크기' 뒤. */
+.reading-detail-tools { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-rows:1fr; gap:8px; margin-bottom:24px; }
+.reading-detail-section { padding:19px 0; border-top:1px solid #e0e7d9; }
+.reading-detail-section>header { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:12px; }
+.reading-detail-section h3 { margin:0; font-size:14px; color:#45643e; }
+.reading-detail-section h3 small { color:#869779; font-size:11px; margin-left:5px; }
+.reading-detail-section>header button { font-size:11px; }
+.reading-review { padding:16px 18px; background:#f3f6ed; border:1px solid #dde6d2; border-radius:10px; }
+.reading-review>p:not(.reading-review-rating) { white-space:pre-wrap; overflow-wrap:anywhere; color:#4d6346; font-size:13px; line-height:1.9; }
+.reading-review-rating { margin:0; color:#8d7941; font-size:11px; font-weight:750; }
+/* 한 번에 완독한 독서 발자국의 감상을 함께 남긴 '한 권의 책'(fromLogId — lib/reading.js의 wholeBookReviewPlan) — 글 아래 한 줄.
+   위 '.reading-review>p' 규칙(13px · 짙은 글자)을 이기게 같은 모양의 선택자로 뒤에 둡니다. */
+.reading-review>p.reading-review-from { margin:8px 0 0; font-size:11px; line-height:1.7; color:#7f8f7d; }
+/* '한 권의 책'은 지울 수 없고 고쳐쓰기만(선생님 요청 · 2026년 11월 — 한때 이 자리가 '한 권의 책 삭제'였음). 글 아래 왼쪽에 작은 단추 하나. */
+.reading-review .reading-review-edit { margin-top:12px; padding:9px 18px; border:1px solid #d3ded0; border-radius:12px; background:#fff; color:#45643e; font-size:13px; font-weight:700; }
+.reading-review .reading-review-edit:hover:not(:disabled) { background:#f6faf2; border-color:#b9cdb2; }
+.reading-review .reading-review-edit:disabled { opacity:.5; cursor:not-allowed; }
+/* 발자국 창 — 한 번에 완독(1쪽~마지막 쪽)이면 저장할 때 '한 권의 책'을 어떻게 하는지 알리고, 새로 남길 때는 그 별점을 고릅니다.
+   걷는 경우(is-warn)는 붉은 기운으로. '한 권의 책' 창에서도 함께 남긴 글을 고칠 때 같은 모양을 씁니다. */
+.reading-whole-note { display:flex; flex-direction:column; gap:10px; margin:0; padding:11px 13px; border-radius:10px; background:#f2f7ee; border:1px solid #cfe0c6; color:#3c6046; font-size:12.5px; line-height:1.6; word-break:keep-all; }
+.reading-whole-note p { margin:0; }
+.reading-whole-note strong { color:#2f5a3a; }
+.reading-whole-note label { flex-direction:row; align-items:center; gap:10px; }
+.reading-whole-note select { width:auto; min-width:96px; padding:7px 10px; }
+.reading-whole-note.is-warn { background:#fbf3ee; border-color:#ecd2c4; color:#8a4c35; }
+.reading-log-list { padding:0; margin:0; list-style:none; }
+.reading-log-list li { padding:17px 0; border-bottom:1px solid #e6ebdf; }
+.reading-log-list li:last-child { border-bottom:0; }
+.reading-log-date { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#7b8e70; font-size:11px; }
+.reading-log-date strong { color:#47603f; font-weight:700; }
+.reading-log-list li>p { margin:10px 0; color:#59704f; font-size:13px; line-height:1.85; white-space:pre-wrap; overflow-wrap:anywhere; }
+/* 한 기록 아래 '고쳐쓰기 · 삭제'(선생님 요청 · 2026년 11월 — 한때 '고치기'(테두리만) · '삭제'(흰 바탕에 붉은 테두리)였음).
+   두 단추는 같은 크기(격자 두 칸 · 높이 38px · 테두리 1px)이고 바탕색으로만 가릅니다 — 고쳐쓰기는 연한 초록,
+   삭제는 연한 살구(--primary-light · 글자 진한 살구). 앱 공용 단추(.btn-ghost)의 마우스 올림 색에 안 섞이게 제 이름을 씁니다. */
+.reading-log-tools { display:grid; grid-template-columns:repeat(2, 96px); justify-content:end; gap:8px; margin-top:6px; }
+.reading-log-tools > button { height:38px; min-height:0; padding:0 12px; border:1px solid; border-radius:var(--radius-btn); font:inherit; font-size:13.5px; font-weight:600; line-height:1; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; box-sizing:border-box; cursor:pointer; }
+.reading-log-tools .reading-log-edit { background:#e4f1dc; border-color:#c6dcb9; color:#35603e; }
+.reading-log-tools .reading-log-edit:hover:not(:disabled) { background:#d7eacc; }
+.reading-log-tools .reading-log-delete { background:var(--primary-light); border-color:#efd3c5; color:var(--primary-dark); }
+.reading-log-tools .reading-log-delete:hover:not(:disabled) { background:#f4dfd3; }
+.reading-log-tools > button:disabled { opacity:.5; cursor:not-allowed; }
+.reading-tier-guide { display:flex; flex-wrap:wrap; gap:12px 24px; padding:14px 18px; background:#f1f4ee; border:1px solid #e0e7db; border-radius:10px; margin-bottom:20px; }
+.reading-tier-guide>span { display:flex; align-items:center; gap:8px; color:#889281; font-size:10px; }
+.reading-tier-guide strong { font-size:11px; color:#607357; }
+.reading-tier-dot { width:10px; height:10px; border:1px solid #8e633c; border-radius:50%; background:#b47c49; }
+.reading-tier-dot-2 { background:#b8c4c7; border-color:#7d8d96; box-shadow:0 0 0 2px #e0e6e7; }
+.reading-tier-dot-3 { background:#d8ad51; border:2px solid #9d7730; box-shadow:0 0 0 1px #faedc5; }
+.reading-badge-series { border:1px solid #dce4d7; border-radius:14px; margin-bottom:20px; background:var(--reading-paper); overflow:hidden; }
+.reading-badge-series>header { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:18px 22px; background:#f8faf4; border-bottom:1px solid #e3e9dd; }
+.reading-badge-series h4 { margin:0; color:#37543c; font-size:15px; }
+.reading-badge-series>header p { margin:6px 0 0; color:#84907a; font-size:11px; }
+.reading-next-goal { flex-shrink:0; font-size:10px; font-weight:700; padding:6px 10px; background:#eaf0e2; color:#6b8058; border:1px solid #d5e0c9; border-radius:6px; }
+.reading-badge-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.reading-badge-card { display:flex; flex-direction:column; align-items:center; min-width:0; padding:23px 18px 21px; text-align:center; border-right:1px solid #e7ecdf; background:#fbfcf8; }
+.reading-badge-card:last-child { border-right:0; }
+.reading-badge-card.is-earned { background:#fffefa; }
+.reading-badge-card.is-featured { background:linear-gradient(180deg,#f1f5e7,#fcfcf6); box-shadow:inset 0 -3px 0 #a7bb7b; }
+.reading-badge-visual { position:relative; display:flex; align-items:center; justify-content:center; min-height:120px; }
+.reading-earned-label { position:absolute; bottom:6px; right:-11px; padding:3px 7px; background:#edf4e2; color:#6e874e; border:1px solid #cfdfb7; border-radius:999px; font-size:8px; font-weight:750; }
+.reading-tier-label { color:#9a663a; font-size:10px; font-weight:750; letter-spacing:.12em; margin-top:8px; }
+.reading-tier-label-2 { color:#697c88; }
+.reading-tier-label-3 { color:#987529; }
+.reading-badge-card h5 { margin:7px 0 8px; color:#435d3d; font-size:13px; line-height:1.4; }
+.reading-badge-card>p { margin:0 0 8px; color:#8b957e; font-size:10px; line-height:1.7; min-height:34px; }
+.reading-badge-exp { font-size:10px; font-weight:750; color:#81955f; letter-spacing:.03em; margin:0 0 12px; }
+.reading-badge-card>.reading-progress { width:min(160px,100%); height:4px; margin:4px 0 8px; }
+.reading-unearned,.reading-earned-date { color:#8c9b80; font-size:10px; min-height:17px; }
+.reading-feature-button { margin:10px 0 0; padding:7px 10px; font:inherit; font-size:10px; border:1px solid #d4dfc8; border-radius:7px; background:#f3f6ed; color:#71865a; cursor:pointer; }
+.reading-feature-button:hover:not(:disabled) { border-color:#9cb27d; background:#e9f0dc; }
+.reading-feature-button:disabled { opacity:.8; cursor:default; color:#556c3f; background:#e7eddb; }
+.reading-my-rank { display:flex; align-items:center; gap:14px; padding:15px 20px; margin:20px 0; border:1px solid #cfdfc7; border-radius:11px; background:#f0f5e8; color:#7a8e66; font-size:11px; }
+.reading-my-rank strong { font-size:21px; color:#476237; }
+.reading-my-rank span:first-child { margin-right:auto; }
+.reading-ranking-scroll { overflow-x:auto; border:1px solid #dce4d6; border-radius:13px; background:#fffefa; }
+.reading-ranking-table { width:100%; border-collapse:collapse; min-width:500px; font-size:12px; }
+.reading-ranking-table thead th { padding:14px 18px; background:#f4f7ee; color:#7b8e6c; font-size:10px; text-align:left; font-weight:600; border-bottom:1px solid #dce5d3; white-space:nowrap; }
+.reading-ranking-table tbody td,.reading-ranking-table tbody th { padding:14px 18px; border-bottom:1px solid #edf0e6; text-align:left; font-weight:400; }
+.reading-ranking-table tbody th { color:#536e44; font-weight:650; }
+.reading-ranking-table tbody tr:last-child td,.reading-ranking-table tbody tr:last-child th { border-bottom:0; }
+.reading-ranking-table tbody tr.is-me { background:#f3f7e9; }
+.reading-rank-number { display:inline-flex; align-items:center; justify-content:center; min-width:25px; height:25px; color:#96a086; font-size:12px; }
+.reading-rank-top { background:#eef2e3; border:1px solid #d6dfc1; border-radius:7px; color:#7b8b4f; font-weight:750; }
+.reading-ranking-table .reading-rank-exp { color:#5b7750; font-weight:750; font-variant-numeric:tabular-nums; }
+.reading-rank-badge { display:flex; align-items:center; gap:7px; }
+.reading-rank-badge span { color:#7d8f6d; font-size:10px; }
+.reading-me-label { display:inline-block; padding:2px 5px; margin-left:6px; border:1px solid #bfd0aa; border-radius:4px; background:#e7efd9; color:#6e8555; font-size:9px; }
+.reading-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+@media (max-width:900px) { .reading-summary { grid-template-columns:repeat(2,1fr); } .reading-summary>div { padding:18px 20px; } .reading-intro { padding:22px; } .reading-featured { display:none; } }
+@media (max-width:600px) { .reading-hub { padding-top:0; } .reading-intro { padding:22px 18px; border-radius:12px; } .reading-intro p:last-child { font-size:11px; } .reading-tabs { padding-top:10px; margin-bottom:16px; gap:0; } .reading-tabs button { flex:1; min-width:0; padding:13px 7px; font-size:12px; } .reading-summary { margin-bottom:22px; } .reading-summary>div { padding:16px; gap:7px; } .reading-summary strong { font-size:26px; } .reading-summary>div>span:last-child { font-size:9px; } .reading-section-head h3 { font-size:17px; } .reading-section-head p { font-size:11px; } .reading-section-head .btn-primary { font-size:11px; padding:8px 11px; } .reading-filters { gap:2px; } .reading-filters button { font-size:11px; padding:7px 9px; } .reading-library-grid { grid-template-columns:1fr; } .reading-book-open { padding:19px; gap:20px; } .reading-book-cover { width:92px; height:134px; } .reading-modal { padding:22px 20px; border-radius:14px; } .reading-modal-head h2 { font-size:18px; } .reading-modal-backdrop { padding:16px 10px; } .reading-modal { max-height:calc(100dvh - 32px); } .reading-tier-guide { gap:10px 15px; padding:12px; } .reading-tier-guide>span { font-size:9px; gap:5px; } .reading-tier-guide strong { font-size:10px; } .reading-badge-series>header { padding:15px; gap:10px; } .reading-badge-series h4 { font-size:14px; } .reading-badge-series>header p { font-size:10px; line-height:1.6; } .reading-next-goal { font-size:9px; padding:5px 7px; } .reading-badge-card { padding:17px 8px; } .reading-badge-visual { min-height:94px; } .reading-badge-visual .reading-badge-art { width:77px; height:auto; } .reading-badge-card h5 { font-size:11px; } .reading-badge-card>p { font-size:9px; min-height:31px; } .reading-badge-card .reading-feature-button { font-size:9px; padding:7px 5px; } .reading-earned-label { right:0; font-size:7px; } .reading-badge-exp { font-size:9px; } .reading-tier-label { font-size:9px; } .reading-unearned,.reading-earned-date { font-size:9px; } .reading-my-rank { flex-wrap:wrap; gap:9px 13px; padding:13px 15px; font-size:10px; } .reading-ranking-table thead th,.reading-ranking-table tbody td,.reading-ranking-table tbody th { padding:12px; } }
+@media (prefers-reduced-motion:reduce) { .reading-loader { animation:none; } .reading-progress i { transition:none; } }
+.reading-optional { display:inline; font-size:10px; color:#89957c; font-weight:400; }
+.reading-linked-activity { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:0 0 22px; padding:14px 16px; border:1px solid #d0ddc6; border-radius:10px; background:#eff5e8; }
+.reading-linked-activity>div { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.reading-linked-activity span { color:#839772; font-size:10px; }
+.reading-linked-activity strong { color:#577148; font-size:13px; overflow-wrap:anywhere; }
+.reading-linked-activity button { flex-shrink:0; font-size:11px; }
+@media(max-width:600px) { .reading-filters button,.reading-book-actions button,.reading-book-actions > a,.reading-feature-button,.reading-log-tools button { min-height:38px; } }
+.reading-preview-button { margin:10px 0 0; padding:7px 10px; font:inherit; font-size:10px; border:1px solid #d9dfd0; border-radius:7px; color:#77856b; background:#f9faf5; cursor:pointer; }
+.reading-preview-button:hover { background:#eef2e4; border-color:#b5c4a3; color:#526b3f; }
+.reading-badge-preview { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+.reading-preview-status { color:#8b907d; border:1px solid #e1e5d6; border-radius:999px; background:#f7f8f0; padding:5px 12px; font-size:11px; }
+.reading-badge-preview>.reading-badge-art { margin:8px 0 3px; }
+.reading-badge-preview h3 { margin:0; color:#405b37; font-size:18px; }
+.reading-badge-preview>p:not(.reading-help) { margin:0; color:#7b8b6f; font-size:13px; }
+.reading-preview-reward { font-size:12px; color:#8a7844; font-weight:750; }
+.reading-preview-progress { width:min(260px,100%); margin-top:5px; }
+.reading-preview-progress>span { display:block; color:#8b967c; font-size:11px; margin-top:9px; }
+.reading-badge-preview>.reading-help { margin:4px 0 0; max-width:310px; }
+@media(max-width:600px) { .reading-preview-button { min-height:38px; padding:7px 5px; font-size:9px; } }
+
+/* Search is a separate form so Enter never registers an unfinished book. */
+/* 관리자 설정 '도서 검색'이 켜졌을 때만 서는 여는 단추 — 누르면 아래 검색 칸으로 바뀜 */
+.reading-search-open { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:0 0 18px; padding:11px 14px; border:1px dashed #9fc29f; border-radius:12px; background:#f3f8ef; color:#2f5a3a; font-size:13.5px; font-weight:700; cursor:pointer; }
+.reading-search-open:hover:not(:disabled) { background:#e8f2e1; border-style:solid; }
+.reading-search-open:disabled { opacity:.6; cursor:not-allowed; }
+/* 단추 바로 아래의 안내 — '먼저 검색해 보세요'(선생님 신고 · 2026년 11월: 단추를 지나쳐 모두 직접 적었음). 읽히라고 둔 줄이라
+   다른 안내(.reading-help — 11px 옅은 글자)보다 한 단계 또렷하게, 단추와 한 덩이로 읽히게 바로 붙여 가운데에 둡니다. */
+.reading-search-start { display:grid; gap:8px; margin:0 0 18px; }
+.reading-search-start>.reading-search-open { margin:0; }
+.reading-search-nudge { margin:0; font-size:12px; line-height:1.65; color:#4f6a45; text-align:center; text-wrap:balance; word-break:keep-all; }
+.reading-search-nudge>span { display:block; }   /* 무엇이 채워지나 · 없을 때 — 문장마다 제 줄(넓은 창은 꼭 두 줄) */
+.reading-search-nudge strong { color:#2f5a3a; font-weight:750; }
+.reading-book-search { padding:16px; margin:0 0 20px; border:1px solid #d3e2d2; border-radius:12px; background:#f3f8ef; }
+.reading-search-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+.reading-search-head strong { font-size:13px; color:#386043; }
+.reading-search-manual { padding:4px 0; border:0; background:none; color:#68815b; font:inherit; font-size:11px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.reading-search-manual:disabled { opacity:.5; cursor:default; }
+.reading-search-form { display:flex; gap:8px; }
+.reading-search-form input { min-width:0; flex:1; padding:10px 11px; border:1px solid #c9dbc7; border-radius:8px; font:inherit; font-size:13px; color:#2e5038; background:#fff; }
+.reading-search-form input::placeholder { font-size:11px; color:#92a18c; }
+.reading-search-form button { flex-shrink:0; min-height:40px; padding:8px 13px; }
+.reading-search-form input:focus-visible,.reading-book-search button:focus-visible { outline:3px solid #478fbd; outline-offset:3px; }
+.reading-book-search>.reading-help { margin:9px 0 0; }
+.reading-search-status { color:#75866b; font-size:11px; line-height:1.6; margin:12px 0 0; }
+.reading-search-error { margin:12px 0 0; padding:10px 11px; border:1px solid #e0c5ae; border-radius:8px; background:#fff9ee; color:#85663f; font-size:12px; line-height:1.7; }
+.reading-search-results { list-style:none; padding:0; margin:10px 0 0; max-height:330px; overflow-y:auto; overscroll-behavior:contain; border:1px solid #dbe5d4; border-radius:9px; background:#fffefa; }
+.reading-search-results li { display:flex; align-items:center; gap:11px; padding:12px; border-bottom:1px solid #e7ecdf; }
+.reading-search-results li:last-child { border-bottom:0; }
+.reading-search-cover { width:44px; height:64px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#e9eee1; border-radius:3px; overflow:hidden; }
+.reading-search-cover img { display:block; width:100%; height:100%; object-fit:cover; }
+.reading-search-cover-fallback { font-size:12px; color:#829471; }
+.reading-search-book { min-width:0; flex:1; display:flex; flex-direction:column; gap:4px; }
+.reading-search-book strong { font-size:12px; font-weight:700; line-height:1.45; color:#3a583d; overflow-wrap:anywhere; }
+.reading-search-book>span { font-size:10px; color:#859279; overflow-wrap:anywhere; }
+.reading-search-book small { font-size:9px; color:#93a086; overflow-wrap:anywhere; }
+.reading-search-results button { flex-shrink:0; padding:6px 9px; font-size:11px; }
+.reading-search-pages { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; }
+.reading-search-pages button { min-height:34px; padding:5px 9px; font-size:11px; }
+.reading-search-pages>span { font-size:10px; color:#8a987d; }
+.reading-selected-book { display:flex; gap:14px; padding:13px 15px; margin-bottom:18px; border:1px solid #d9e2d1; border-radius:10px; background:#fafbf5; }
+.reading-selected-book>.reading-book-cover { width:48px; height:70px; padding:6px; gap:4px; }
+.reading-selected-book>.reading-book-cover svg { width:18px; height:18px; }
+.reading-selected-book .reading-book-cover-title { font-size:7px; -webkit-line-clamp:2; }
+.reading-selected-book .reading-book-cover small { display:none; }
+.reading-selected-book>div:last-child { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-width:0; gap:5px; }
+.reading-selected-book strong { font-size:12px; color:#4f6a45; }
+.reading-selected-book span { font-size:10px; color:#88977b; overflow-wrap:anywhere; }
+/* 검색으로 고른 뒤 제목이 다른 책 제목이 되었을 때 — 검색 정보는 지우지 않고 '해제'를 권합니다(BookForm의 titleDrift) */
+.reading-selected-drift { margin:0; font-size:11px; line-height:1.5; color:#9a6a2f; word-break:keep-all; }
+.reading-search-pages-help { margin:0; padding:10px 12px; border:1px solid #e1d6b7; border-radius:8px; color:#897347; background:#fffbf0; font-size:12px; line-height:1.65; }
+.reading-book-cover.reading-book-cover--image { padding:0; overflow:hidden; background:#eef0e9; }
+.reading-book-cover--image>img { display:block; width:100%; height:100%; object-fit:cover; }
+.reading-detail-overview { display:flex; gap:20px; margin:0 0 20px; }
+.reading-detail-overview>.reading-book-cover { width:76px; height:112px; padding:12px; gap:7px; }
+.reading-detail-overview .reading-book-cover-title { font-size:10px; }
+.reading-detail-overview>.reading-detail-meta { flex:1; align-content:flex-start; margin:0; padding-top:3px; }
+.reading-detail-meta a { color:#58814e; font-size:11px; text-underline-offset:3px; overflow-wrap:anywhere; }
+@media(max-width:600px) { .reading-book-search { padding:13px; } .reading-search-head { align-items:flex-start; } .reading-search-results li { gap:8px; padding:10px 9px; } .reading-search-results button { padding:6px 8px; min-height:38px; } .reading-search-cover { width:39px; height:58px; } .reading-search-form input { font-size:12px; padding:9px; } .reading-detail-overview { gap:14px; } }
+
+/* =============================================================
+   리더보드 — 독서 여정 (ReadingLeaderboard.jsx · lib/readingJourney.js)
+   ============================================================= */
+.rlb-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:6px 0 20px; }
+.rlb-head-side { display:flex; align-items:center; gap:14px; flex-shrink:0; margin-left:auto; }
+.reading-tabs.rlb-tabs { flex:1 1 200px; padding-top:0; margin-bottom:0; }
+.rlb-panel { min-width:0; }
+.rlb-panel[hidden] { display:none; }
+.rlb-panel:focus-visible { outline:3px solid #478fbd; outline-offset:4px; border-radius:8px; }
+.rlb-myrank { display:flex; align-items:center; gap:8px; color:#5f6f60; font-size:12px; }
+.rlb-medal { display:inline-flex; align-items:center; justify-content:center; line-height:1; flex-shrink:0; }
+.rlb-medal--num { border-radius:50%; background:#eef0ea; border:2px solid #c9cfc5; color:#4f5b50; font-weight:800; }
+.rlb-card { border:1px solid var(--reading-line); border-radius:16px; background:var(--reading-paper); padding:20px 22px; margin-bottom:20px; min-width:0; }
+.rlb-card-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.rlb-card-head h3 { margin:0; font-size:16px; font-weight:760; letter-spacing:-.02em; }
+.rlb-cols { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:20px; align-items:start; }
+.rlb-cols > .rlb-card { margin-bottom:0; }
+/* 선생님 화면 오른쪽 '우리 반 여정 요약'(ClassSummary)도 순위와 함께 구릅니다(선생님 요청 · 2026년 11월 — 한때 sticky로
+   화면에 붙어 페이지를 내려도 혼자 따라 내려왔습니다. 다시 붙이지 마세요 · 교사 책 봄의 학생 명단 칸과 같은 까닭). */
+.rlb-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.rlb-row { width:100%; display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:12px 14px; border:1.5px solid #e3e8df; border-radius:12px; background:#fff; cursor:pointer; text-align:left; font:inherit; color:inherit; }
+.rlb-row:hover { border-color:#f3c9a6; }
+.rlb-row.is-me { background:#fff7ed; border-color:#fdba74; }
+.rlb-row-face { font-size:26px; line-height:1; }
+.rlb-row-main { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.rlb-row-name { font-weight:720; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rlb-row.is-me .rlb-row-name { color:#c2410c; }
+.rlb-row-sub { color:#6d7a6f; font-size:12px; }
+.rlb-row-side { display:flex; flex-direction:column; align-items:flex-end; gap:3px; font-size:12px; color:#ea580c; font-weight:700; white-space:nowrap; }
+.rlb-row-side span + span { color:#83907f; font-weight:500; font-size:11px; }
+.rlb-bar { display:block; height:7px; border-radius:999px; background:#e6e9e2; overflow:hidden; }
+.rlb-bar > span { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#fb923c,#ea580c); }
+.rlb-mine-top { display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; margin-bottom:12px; }
+.rlb-mine-face { font-size:48px; line-height:1.1; }
+.rlb-mine-top strong { font-size:16px; }
+.rlb-stage { color:#5d7a64; font-size:12px; }
+.rlb-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; margin:0 0 12px; }
+.rlb-facts > div { display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px dashed #e2e7de; font-size:12px; }
+.rlb-facts dt { color:#78857a; }
+.rlb-facts dd { margin:0; font-weight:720; white-space:nowrap; }
+.rlb-story { margin-top:14px; padding:14px 16px; border:1px solid #fde3c8; border-radius:12px; background:linear-gradient(135deg,#fff7ed,#fffbeb); }
+.rlb-story h4 { margin:0 0 8px; font-size:13px; color:#9a3412; }
+.rlb-story p { margin:0 0 6px; font-size:12.5px; line-height:1.75; color:#4b4b44; }
+.rlb-story p:last-child { margin-bottom:0; }
+.rlb-badges-mini { display:flex; flex-wrap:wrap; gap:4px; margin-top:12px; }
+.rlb-modal { width:min(680px,100%); }
+.rlb-modal-head { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.rlb-modal-head > div { flex:1; min-width:0; }
+.rlb-modal-head h3 { margin:0; font-size:18px; }
+.rlb-modal-head .rlb-to-library { flex:0 0 auto; white-space:nowrap; font-size:13px; padding:7px 12px; background:#e8f7ed; border-color:#a6d8b6; color:#2f6b45; }
+.rlb-modal-head .rlb-to-library:hover { background:#d6f0de; border-color:#8ccaa1; color:#2f6b45; }
+.rlb-modal-head p { margin:4px 0 0; color:#6d7a6f; font-size:12px; }
+.rlb-modal-sub { margin:18px 0 10px; font-size:14px; }
+.rlb-badge-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.rlb-badge-grid li { display:flex; align-items:center; gap:8px; padding:8px; border:1px solid #e6eae2; border-radius:10px; background:#fafbf8; opacity:.7; min-width:0; }
+.rlb-badge-grid li.is-earned { opacity:1; background:#fff; border-color:#cfdccd; }
+/* 뱃지 툴팁 — 칸에 마우스를 올리거나(키보드로) 초점을 두면 받는 조건이 뜹니다 */
+.rlb-badge-grid li { position:relative; cursor:help; }
+.rlb-badge-grid li:hover, .rlb-badge-grid li:focus-visible { opacity:1; z-index:5; }
+.rlb-badge-grid li:focus-visible { outline:3px solid #478fbd; outline-offset:2px; }
+.rlb-badge-grid .rlb-tip { position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%); width:250px; display:flex; flex-direction:column; gap:4px; padding:11px 13px; border-radius:10px; background:#2c3a33; color:#f3f6f1; font-size:12px; font-weight:400; line-height:1.55; box-shadow:0 8px 24px #0003; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .12s; }
+.rlb-badge-grid .rlb-tip b { font-size:12.5px; color:#fff; }
+.rlb-badge-grid .rlb-tip em { font-style:normal; font-weight:700; color:#f5c98a; margin-top:2px; }
+.rlb-badge-grid .rlb-tip em.is-got { color:#9fe0b3; }
+.rlb-badge-grid .rlb-tip.is-below { bottom:auto; top:calc(100% + 8px); }
+.rlb-badge-grid .rlb-tip.is-start { left:0; transform:none; }
+.rlb-badge-grid .rlb-tip.is-end { left:auto; right:0; transform:none; }
+.rlb-badge-grid li:hover .rlb-tip, .rlb-badge-grid li:focus-visible .rlb-tip { opacity:1; visibility:visible; }
+.rlb-badge-grid li > span { display:flex; flex-direction:column; min-width:0; font-size:12px; font-weight:700; }
+.rlb-badge-grid small { font-weight:400; color:#7c897d; font-size:10.5px; }
+@media (max-width:900px) { .rlb-cols { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:600px) {
+  .rlb-card { padding:16px 14px; }
+  .rlb-row { grid-template-columns:auto minmax(0,1fr) auto; gap:9px; padding:10px; }
+  .rlb-row-face { display:none; }
+  .rlb-badge-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rlb-facts { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:600px) {
+  .rlb-badge-grid .rlb-tip { width:min(250px, 78vw); }
+  .rlb-badge-grid li:nth-child(odd) .rlb-tip { left:0; right:auto; transform:none; }
+  .rlb-badge-grid li:nth-child(even) .rlb-tip { left:auto; right:0; transform:none; }
+}
+
+/* 책 상세 창의 단추 크기 — 한때 11px 알약이라 너무 작았습니다(선생님 요청).
+   앱의 다른 단추처럼 글자 13.5px · 높이 38px로 맞춥니다. 위 규칙들보다 뒤에 와야 이깁니다. */
+.reading-linked-activity button,
+.reading-detail-section>header button,
+.reading-review .reading-text-danger {
+  height:38px; min-height:0; padding:0 16px; font-size:13.5px; font-weight:600;
+  display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; box-sizing:border-box;
+}
+/* '삭제'는 글자만 있어 누를 자리로 안 보였습니다 — 옅은 붉은 테두리 단추로(독서의 발자취의 두 단추는 위 '.reading-log-tools'가 따로 정함) */
+.reading-review .reading-text-danger { border:1px solid #e8cbc1; border-radius:var(--radius-btn); background:#fff; }
+.reading-review .reading-text-danger:hover:not(:disabled) { background:#fbf1ed; }
+.reading-review .reading-text-danger { margin-top:10px; }
+.reading-detail-tools > button { width:100%; height:auto; min-height:40px; min-width:0; margin:0; padding:5px 8px; font-size:13.5px; font-weight:600; line-height:1.3;
+  display:flex; align-items:center; justify-content:center; text-align:center; white-space:normal; text-wrap:balance; word-break:keep-all; box-sizing:border-box; }
+@media (max-width:640px) { .reading-detail-tools { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+
+/* 교사의 책 봄 — 왼쪽 학생 명단 · 오른쪽 고른 학생의 책 봄(TeacherReadingView) */
+.reading-teacher { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; align-items: start; }
+/* 명단 칸은 화면과 함께 구릅니다(선생님 요청 · 2026년 11월 — 한때 sticky로 화면에 붙어, 페이지를 내려도 혼자 제자리에
+   떠 있었습니다. 다시 붙이지 마세요). 키도 명단만큼이고 칸 안에 따로 구르는 막대를 두지 않습니다 — 칸 안에서만 구르면
+   칸 테두리가 제자리에 선 채 글자만 움직여 다시 '떠 있는' 것처럼 보입니다. 학생이 많으면 페이지가 그만큼 길어집니다. */
+.reading-teacher-rail { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+.reading-teacher-rail h3 { margin: 2px 4px 10px; font-size: 14px; color: var(--text-sub); display: flex; gap: 6px; align-items: baseline; }
+.reading-teacher-rail h3 span { font-size: 12.5px; color: var(--text-faint); }
+.reading-teacher-rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.reading-teacher-rail button { width: 100%; display: flex; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: left; font: inherit; font-size: 14px; color: var(--text); cursor: pointer; }
+.reading-teacher-rail button:hover { background: var(--bg); }
+.reading-teacher-rail button.on { background: var(--primary-light); border-color: var(--primary); font-weight: 700; }
+.reading-teacher-sid { font-family: var(--font-mono); font-size: 12px; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.reading-teacher-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reading-teacher-main { min-width: 0; }
+.reading-teacher--hideouts { grid-template-columns:minmax(0,1fr); }
+.reading-teacher--hideouts > .reading-teacher-rail { display:none; }
+/* 고른 학생의 소개 카드(통계 · 대표 뱃지 · 캐릭터 · 펫 — ReadingHub가 TeacherReadingView의 introSlot에 띄움)는 명단 칸까지
+   가로를 다 쓰는 맨 윗줄입니다(선생님 요청 · 2026년 11월 — 한때 명단 오른쪽 칸 안에만 서서 좁았고, 명단이 카드 옆에서 시작했음).
+   명단과 책꽂이 카드는 그 아래 줄에서 같은 높이로 시작합니다 — 이 화면만 책 봄의 위 여백을 걷어(.reading-hub--intro-apart) 명단 칸의
+   위 테두리와 책꽂이 카드(탭 줄이 그 안 맨 위 — 위 .reading-library-tabsrow)의 위 테두리가 한 줄에 섭니다(소개 카드와의 사이는 격자 틈
+   18px). 학생을 고르기 전 · 아지트 보기에서는 비어 있어 자리도 없습니다. 900px 아래(한 칸)에서는 예전처럼 명단 → 소개 카드 → 책꽂이
+   카드 차례입니다(아래 order). */
+.reading-teacher-intro { grid-column: 1 / -1; min-width: 0; }
+.reading-teacher-intro:empty { display: none; }
+.reading-hub--intro-apart { padding-top: 0; }
+/* 책 봄 머리말 오른쪽 끝 빈자리(.books-head-aside — TeacherReadingView가 늘 그려 둠) — 학생 아지트 보기가 그 학생의 캐릭터 카드를
+   띄웁니다(선생님 요청 · 2026년 11월 — 반 고르개 줄 · '책 봄' 줄 오른쪽이 비어 있었고, 카드가 아지트 제목 줄에 서서 그 줄이 높아졌음).
+   카드가 들어오면 책방 본문(.books-main)이 두 칸 격자가 되어 왼쪽 칸에 머리말, 오른쪽 칸에 카드가 섭니다. 아지트를 보는 동안에는
+   '책 봄' 줄을 걷어(선생님 요청 · 2026년 11월) 왼쪽은 반 고르개 줄 하나 — 카드는 두 줄 몫(span 2)을 그대로 잡아, 반 고르개 줄은 제
+   높이로 위에 붙고 그 아래 빈 줄을 지나 아지트 제목 줄이 카드 바로 아래에서 시작합니다.
+   비어 있으면 자리도 없고 격자도 아닙니다(다른 화면은 그대로). 두 줄이 좁아지면 그 줄 안에서 접히고, 카드를 옆에 둘 폭이 모자라는
+   화면('멋진 순간'을 펼친 1015px 이하 · 627px 이하)에서는 카드가 두 줄 아래 오른쪽으로 내려갑니다. */
+.books-head-aside:empty { display:none; }
+.books-main:has(> .books-head-aside:not(:empty)) { display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:16px; align-content:start; }
+.books-main:has(> .books-head-aside:not(:empty)) > * { grid-column:1 / -1; min-width:0; }
+.books-main:has(> .books-head-aside:not(:empty)) > .books-head { grid-column:1; }
+.books-main:has(> .books-head-aside:not(:empty)) > .books-head > .books-head-main { flex-wrap:wrap; }
+.books-main:has(> .books-head-aside:not(:empty)) > .books-head .study-class-select { min-width:0; max-width:100%; }
+/* 카드 아래 8px — 아지트 제목 줄 오른쪽 끝의 '광장으로 · 학생 서재로'가 카드 바로 아래에 서므로 둘이 붙지 않게(학생 본인 아지트의 카드와
+   단추 사이와 같은 틈). 한때 '책 봄' 줄 · '이야기가 머무는 작은 방' 줄이 그 사이를 벌려 주었습니다. */
+.books-main:has(> .books-head-aside:not(:empty)) > .books-head-aside { grid-column:2; grid-row:1 / span 2; align-self:start; display:flex; justify-content:flex-end; margin-bottom:8px; }
+@media (min-width:769px) and (max-width:1015px) {
+  .books-body:has(> .reward-panel:not(.reward-panel--collapsed)) > .books-main:has(> .books-head-aside:not(:empty)) { grid-template-columns:minmax(0, 1fr); }
+  .books-body:has(> .reward-panel:not(.reward-panel--collapsed)) > .books-main:has(> .books-head-aside:not(:empty)) > .books-head-aside { grid-column:1; grid-row:auto; margin-bottom:12px; }
+}
+@media (max-width:627px) {
+  .books-main:has(> .books-head-aside:not(:empty)) { grid-template-columns:minmax(0, 1fr); }
+  .books-main:has(> .books-head-aside:not(:empty)) > .books-head-aside { grid-column:1; grid-row:auto; margin-bottom:12px; }
+  .books-head-aside > .hideout-character { flex:1 1 auto; }
+  .books-head-aside > .hideout-character > .reading-character-summary { width:100%; }
+}
+/* 펫 먹이(lib/petCare.js) — 명단의 배부름 · 떠난 펫 불러 주기 */
+.reading-teacher-care { margin: -4px 4px 10px; font-size: 12px; color: var(--text-faint); }
+.reading-teacher-care.is-alert { color: #a85a22; }
+.reading-teacher-care b { font-variant-numeric: tabular-nums; }
+.reading-teacher-chip { margin-left: auto; flex-shrink: 0; padding: 2px 7px; border-radius: 999px; background: #eef5ef; color: #4d7a5a; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reading-teacher-chip.is-hungry { background: #fdeed9; color: #a85a22; }
+.reading-teacher-chip.is-low { background: #fde3df; color: #b3392f; }
+.reading-teacher-chip.is-away { background: #ebe8e1; color: #6f675c; }
+/* 책꽂이 제목 옆의 선생님 단추 셋(댓글 이력 · 광장 대화 · 프로필 편집) — 늘 한 줄에 같은 크기 셋입니다(선생님 요청 · 2026년 11월 —
+   한때 책꽂이 칸이 좁으면 같은 폭으로 세로로 쌓아 머리가 단추 세 줄만큼 높았습니다. 다시 쌓지 마세요). 설명 글(small)은 셋을 설명과 함께
+   제목 옆에 둘 만큼 넓을 때만 보이고(그 밖에는 단추의 title — 마우스를 올리면 같은 말이 뜸), 이름만으로도 제목 옆에 다 들지 않으면
+   제목 아래 제 줄을 다 씁니다. 접는 기준은 창 폭이 아니라 책꽂이 칸의 폭(readinglib — 양옆에 명단 · 성장 칸 · '멋진 순간'이 서서
+   창 폭으로는 모름). 기준 값은 이 컨테이너의 넓은 대체 글꼴로 잰 자리라(제목 201 · 설명까지 셋 820 · 이름만 셋 376px) 실제 화면에서는 남습니다. */
+.reading-library-toolbar { container: readinglib / inline-size; }
+.reading-teacher-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; max-width: 100%; }
+.reading-teacher-tools .reading-teacher-history { min-width: 0; margin-top: 0; justify-content: center; }
+@container readinglib (max-width: 1039px) {
+  .reading-teacher-tools .reading-teacher-history small { display: none; }
+}
+@container readinglib (max-width: 599px) {
+  .reading-teacher-tools { flex: 1 1 100%; }
+  .reading-teacher-tools .reading-teacher-history { padding-inline: 8px; }
+  .reading-library-tabsrow { flex-wrap: wrap; row-gap: 12px; border-bottom: 0; }
+  .reading-library-tabsrow > .reading-tabs { flex: 1 1 100%; margin: 0; border-bottom: 1px solid var(--reading-line); }
+}
+/* '멋진 순간'을 편 1024px 화면처럼 칸이 아주 좁으면 그림을 걷어 이름이 한 줄에 들게 합니다. */
+@container readinglib (max-width: 359px) {
+  .reading-teacher-tools { gap: 6px; }
+  .reading-teacher-tools .reading-teacher-history > svg { display: none; }
+}
+.reading-teacher-history { display: inline-flex; align-items: center; flex-wrap:wrap; justify-content:center; gap: 7px; padding: 7px 14px 7px 11px; border: 1px solid #cfdccf; border-radius: 999px; background: #fff; color: #2c4c3f; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.reading-teacher-history:hover { border-color: #9fbfa6; background: #f6faf3; }
+.reading-teacher-history:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+.reading-teacher-history small { color: #6f8276; font-size: 11.5px; font-weight: 600; }
+/* 학생 프로필 창을 내려받는 동안의 한 줄(그 뒤에는 대시보드의 창이 섬) */
+.modal.reading-teacher-profile-loading { width: min(420px, 100%); display: flex; align-items: center; gap: 12px; }
+.reading-teacher-profile-loading p { margin: 0; flex: 1; color: #2c4c3f; font-size: 14px; }
+.reading-teacher-recall { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 14px; border: 1px solid #d9d4c8; border-radius: 14px; background: #f7f5f0; }
+.reading-teacher-recall span { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 280px; }
+.reading-teacher-recall strong { font-size: 14px; color: var(--dark); }
+.reading-teacher-recall small { font-size: 12.5px; line-height: 1.5; color: var(--text-sub); word-break: keep-all; }
+.reading-teacher-recall .reading-teacher-recall-error { color: #b3392f; }
+.reading-teacher-recall button { height: 40px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+/* 선생님의 책 광장 입구 — 명단 위의 나무 팻말(광장 안의 '책 광장' · '나가기' 팻말과 같은 색이라 그 문으로 읽힘).
+   책 광장은 반 전체의 자리라 고른 학생의 화면(탭 줄) 밖에 둡니다 — 학생이 한 명도 없는 반에서도 섭니다.
+   명단의 단추 규칙(.reading-teacher-rail button — 가로 줄 · 투명 바탕 · 좁은 화면의 width:auto)에 지지 않게 선택자를 겹쳐 씁니다. */
+.reading-teacher-rail .reading-teacher-plaza {
+  display: grid; gap: 3px; width: 100%; margin: 0 0 12px; padding: 10px 12px;
+  border: 2px solid #8a5a2b; border-radius: 12px; background: #fff6e2; color: #5a3a1b;
+  text-align: left; white-space: normal; box-shadow: 0 2px 0 #8a5a2b55;
+  transition: background .15s, transform .15s, box-shadow .15s;
+}
+.reading-teacher-rail .reading-teacher-plaza:hover { background: #fff; transform: translateY(-1px); }
+.reading-teacher-rail .reading-teacher-plaza:active { transform: translateY(1px); box-shadow: 0 1px 0 #8a5a2b55; }
+.reading-teacher-rail .reading-teacher-plaza:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+.reading-teacher-plaza strong { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.reading-teacher-plaza small { font-size: 12px; font-weight: 500; color: #7a5a3a; line-height: 1.35; }
+@media (max-width: 900px) {
+  .reading-teacher { grid-template-columns: minmax(0, 1fr); }
+  .reading-teacher-intro { order: 1; }
+  .reading-teacher-main { order: 2; }
+  .reading-teacher-rail ol { display: flex; gap: 6px; overflow-x: auto; }
+  .reading-teacher-rail li { flex: 0 0 auto; }
+  .reading-teacher-rail button { width: auto; white-space: nowrap; }
+}
