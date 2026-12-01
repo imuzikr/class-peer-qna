@@ -447,12 +447,22 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
       {raw && !loading ? <ReadingSummary stats={stats} compact /> : <p className="reading-intro-loading" role="status">{loading ? "독서 기록을 불러오고 있어요." : "독서 정보를 불러오지 못했어요."}</p>}
       </div>
       {(ownStudent || readOnly) && <div className="reading-intro-side">
-        <div className="reading-featured" role="group" aria-label="대표 뱃지">
-          {featuredReady && featured?.earned ? <ReadingBadge badge={featured} size={64} /> : <IconTrophy size={64} />}
-          <span>대표 뱃지<strong>{featuredReady ? (featured?.earned ? featured.name : "아직 선택하지 않았어요") : loading ? "불러오는 중…" : "확인할 수 없어요"}</strong>{featuredReady && featured?.earned && <em>{tierName(featured.tier)}</em>}</span>
-        </div>
+        {/* 대표 뱃지 — 뱃지가 있으면 **카드가 단추**입니다(선생님 요청 · 2026년 12월 — 누르면 뱃지 상세 창. 성장·뱃지 창에서
+            뱃지를 눌렀을 때와 같은 창이라 학생은 '대표 뱃지로 선택'까지, 선생님은 읽기만). 뱃지가 없으면 누르는 자리가 아닙니다. */}
+        {featuredReady && featured?.earned ? (
+          <button type="button" className="reading-featured reading-featured--open" aria-haspopup="dialog" onClick={() => openBadge(featured.id)}
+            aria-label={`대표 뱃지 — ${featured.name}(${tierName(featured.tier)}). 자세히 보기`}>
+            <ReadingBadge badge={featured} size={64} />
+            <span>대표 뱃지<strong>{featured.name}</strong><em>{tierName(featured.tier)}</em></span>
+          </button>
+        ) : (
+          <div className="reading-featured" role="group" aria-label="대표 뱃지">
+            <IconTrophy size={64} />
+            <span>대표 뱃지<strong>{featuredReady ? "아직 선택하지 않았어요" : loading ? "불러오는 중…" : "확인할 수 없어요"}</strong></span>
+          </div>
+        )}
         {showCharacter && <ReadingCharacterSummary uid={viewUid} summary={raw && !loading ? stats : null} readOnly={readOnly} active={tab === "library" || tab === "ranking"} />}
-        {showStudentPet && <StudentPetSummary mirror={student.pet} growthXp={raw ? petGrowthOfSummary(stats) : null} feed={petFeed} today={day} />}
+        {showStudentPet && <StudentPetSummary mirror={student.pet} growthXp={raw ? petGrowthOfSummary(stats) : null} feed={petFeed} today={day} owner={student.name} />}
         {/* 나의 펫 — 단계는 이미 받은 서재로 셉니다(lib/readingPet.js). 서재를 받기 전에는 카드도 기다립니다. */}
         {showPet && <PetCard classId={classId} uid={user.uid} growthXp={raw ? petGrowthOfSummary(stats) : null} level={raw ? stats.level : null} onLevelCheer={markPetLevel}
           holdCheer={!!outfitDue || outfitShowing} skipLevel={outfitCheer?.level ?? (outfitDue ? stats.level : null)}

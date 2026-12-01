@@ -10,6 +10,10 @@
 .reading-featured { display:flex; gap:12px; align-items:center; flex-shrink:0; padding:8px 16px 8px 8px; background:#ffffff91; border:1px solid #d8e5db; border-radius:14px; }
 .reading-featured span { display:flex; flex-direction:column; gap:5px; color:#688076; font-size:11px; }
 .reading-featured strong { color:#294c42; font-size:13px; }
+/* 대표 뱃지 카드가 단추일 때(뱃지가 있을 때 — 누르면 뱃지 상세 창 · 선생님 요청 2026-12). 카드 모양은 그대로 두고 단추의 기본 모양만 걷습니다 */
+.reading-featured--open { font:inherit; text-align:left; cursor:pointer; transition:border-color .15s, background .15s; }
+.reading-featured--open:hover { border-color:#b9cfc0; background:#fff; }
+.reading-featured--open:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
 .reading-tabs { display:flex; gap:6px; border-bottom:1px solid var(--reading-line); padding:20px 0 0; margin-bottom:22px; }
 .reading-tabs button { background:transparent; border:0; border-bottom:3px solid transparent; padding:11px 18px 13px; color:#718177; font:inherit; font-size:14px; font-weight:650; cursor:pointer; }
 .reading-tabs button.active { color:#254f44; border-color:#4c846c; }
