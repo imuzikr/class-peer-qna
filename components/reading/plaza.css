@@ -613,6 +613,15 @@
 .talk-history-confirm-btns button:not(.is-danger) { border: 1px solid #d6e0d4; background: #fff; color: #4c6457; }
 .talk-history-confirm-btns button:disabled { opacity: .6; cursor: wait; }
 .talk-history-confirm-btns button:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+/* [반 전체 대화 목록] 탭 둘 — 선생님과 나눈 대화 · 학생끼리 나눈 대화(같은 크기 두 칸 · 선생님 요청) */
+.talk-history-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 12px; padding: 4px; border-radius: 12px; background: #eef3ee; }
+.talk-history-tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: #5c7166; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.talk-history-tabs button:hover { background: #ffffff8c; }
+.talk-history-tabs button.is-on { background: #fff; color: #2c4c3f; box-shadow: 0 1px 4px #2c4c3f26; }
+.talk-history-tabs button:focus-visible { outline: 3px solid #478fbd; outline-offset: 1px; }
+.talk-history-tabs b { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: #dfe9e1; color: #2f6150; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.talk-history-tabs button.is-on b { background: #2f6150; color: #fff; }
+.talk-history-tabs b:empty { display: none; }
 .talk-history-tools-btns { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .talk-history-tools-btns .btn-ghost { justify-content: center; }
 .plaza-history-note { margin: 0 0 8px; padding: 8px 12px; border-radius: 9px; background: #eef5ec; color: #3d6654; font-size: 12px; line-height: 1.55; }

@@ -5,7 +5,7 @@ import path from "node:path";
 import sharp from "sharp";
 import {
   TALK_ART, TALK_ASK_AGAIN_MS, TALK_ASK_MS, TALK_GAP, TALK_MAX, TALK_STALE_MS, TALK_TEXT_MAX,
-  plazaTalkHistory, plazaTalkSpot, readTalkAsk, readTalkLine, readTalkMembers, sortTalkLines, talkInProgress,
+  plazaTalkHistory, plazaTalkSpot, splitTalksByTeacher, readTalkAsk, readTalkLine, readTalkMembers, sortTalkLines, talkInProgress,
   talkArtBox, talkAskAcceptable, talkAskAgainIn, talkAskTitle, talkBubbles, talkCallName, talkChoice, talkIdOk, talkIncoming,
   talkNewId, talkStale, talkTextOf, talkUnread, talkEnterKey, talkLineBreak, talkEnterStillWaiting, TALK_ENTER_WAIT_MS,
 } from "@/lib/readingPlazaTalk";
@@ -258,4 +258,19 @@ test("스위치 — 책 광장이 켜진 반에서 선생님이 켰을 때만(�
   assert.equal(TEACHER_FEATURES.includes("plazaTalkEnabled"), true);
   const both = teacherFeatureSettings([{ plazaTalkEnabled: true }, { plazaTalkEnabled: false }]);
   assert.deepEqual(both.plazaTalkEnabled, { on: false, mixed: true });
+});
+
+test("대화 목록의 탭 가르기 — 선생님이 함께한 대화와 학생끼리 나눈 대화(차례는 그대로)", () => {
+  const rows = plazaTalkHistory([
+    { id: "talk-aaaa-1", at: 3000, names: { s1: "가", t1: "선생님" }, lines: [] },
+    { id: "talk-aaaa-2", at: 2000, names: { s1: "가", s2: "나" }, lines: [] },
+    { id: "talk-aaaa-3", at: 1000, names: { s2: "나", s3: "다", t1: "선생님" }, lines: [] },
+  ], "t1");
+  const split = splitTalksByTeacher(rows, ["t1", null]);
+  assert.deepEqual(split.teacher.map((r) => r.id), ["talk-aaaa-1", "talk-aaaa-3"]);
+  assert.deepEqual(split.students.map((r) => r.id), ["talk-aaaa-2"]);
+  // 선생님을 모르면(옛 응답) 모두 학생끼리 쪽 · 지금 보는 관리자도 선생님으로 침
+  assert.equal(splitTalksByTeacher(rows, []).students.length, 3);
+  assert.equal(splitTalksByTeacher(rows, ["s2"]).teacher.length, 2);
+  assert.deepEqual(splitTalksByTeacher(null, ["t1"]), { teacher: [], students: [] });
 });

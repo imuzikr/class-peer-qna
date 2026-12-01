@@ -15,13 +15,16 @@
 //   · 이 배포가 실시간 데이터베이스를 쓰지 않으면(주소 없음) 대화도 없어 그 사실을 적습니다.
 //   · **student 없이 열면 반 전체의 대화 목록**입니다(배움나눔 · 선생님 요청 — 책 광장 · 교실 맵 위의 '대화 목록' 단추,
 //     ReadingPlaza). 이 반에서 나눈 대화 최근 40개를 함께한 사람 이름과 함께 보여 주고, viewerUid(선생님)의 말을 도드라지게 합니다.
+//     **탭 둘**(선생님 요청 · 2026-12-01) — 왼쪽 '선생님과 나눈 대화' · 오른쪽 '학생끼리 나눈 대화'(같은 크기 · 탭마다 개수).
+//     가르는 셈은 lib/readingPlazaTalk.js의 splitTalksByTeacher — 서버가 함께 주는 이 반 선생님의 uid와 지금 보는 사람으로.
+//     '모두 지우기'와 개수 줄은 지금 보는 탭의 것입니다.
 // 이름은 대화에 적힌 이름표(서버가 입장권에서 옮김)를 그대로 씁니다. 닫기는 × · 배경 · Esc(lib/modal.js의 backdropClose).
 // =============================================================
 import { useEffect, useMemo, useState } from "react";
 import { backdropClose } from "@/lib/modal";
 import { formatStampMinute } from "@/lib/dates";
 import { deletePlazaTalks, fetchClassPlazaTalks, fetchPlazaTalkHistory } from "@/lib/data/plazaLive";
-import { plazaTalkHistory } from "@/lib/readingPlazaTalk";
+import { plazaTalkHistory, splitTalksByTeacher } from "@/lib/readingPlazaTalk";
 import { iGa, withJosa } from "@/lib/korean";
 
 function clockOf(t) {
@@ -63,7 +66,11 @@ export default function PlazaTalkHistory({ classId, student = null, viewerUid = 
       .catch((e) => { if (alive) { setData({ talks: [], live: true }); setError(e?.message || "광장 대화 기록을 불러오지 못했어요."); } });
     return () => { alive = false; };
   }, [classId, whole, focusUid, reload]);
-  const rows = useMemo(() => plazaTalkHistory(data?.talks ?? [], focusUid), [data, focusUid]);
+  const allRows = useMemo(() => plazaTalkHistory(data?.talks ?? [], focusUid), [data, focusUid]);
+  // [반 전체] 탭 — teacher 선생님과 나눈 대화 · students 학생끼리 나눈 대화
+  const [tab, setTab] = useState("teacher");
+  const split = useMemo(() => (whole ? splitTalksByTeacher(allRows, [viewerUid, data?.teacherUid]) : null), [whole, allRows, viewerUid, data]);
+  const rows = split ? split[tab] : allRows;
   // 처음에는 가장 최근 대화만 펴 둡니다(지운 뒤에는 펴 둔 대화를 그대로 — 그 대화를 지웠으면 가장 최근 것)
   useEffect(() => { setOpenId((cur) => (cur && rows.some((r) => r.id === cur) ? cur : rows[0]?.id ?? null)); }, [rows]);
   const name = whole ? "우리 반" : student.name || "학생";
@@ -108,18 +115,28 @@ export default function PlazaTalkHistory({ classId, student = null, viewerUid = 
           </div>
           <button type="button" className="btn-close" aria-label="닫기" onClick={onClose}>×</button>
         </div>
+        {whole && (
+          <div className="talk-history-tabs" role="tablist" aria-label="대화 종류">
+            {[["teacher", "선생님과 나눈 대화"], ["students", "학생끼리 나눈 대화"]].map(([key, label]) => (
+              <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? "is-on" : ""} disabled={busy}
+                onClick={() => { setTab(key); setConfirm(null); setNote(""); }}>
+                {label} <b>{data ? split[key].length : ""}</b>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="plaza-history-tools">
           <span>{data ? <>대화 <b>{rows.length}</b>개 · {whole ? "말" : `${name}의 말`} <b>{says}</b>마디</> : " "}</span>
           <div className="talk-history-tools-btns">
             <button type="button" className="btn-ghost" disabled={!data || busy || !deletable.length}
-              title={talkingNow && !deletable.length ? "지금 이야기하는 중인 대화는 끝난 뒤에 지울 수 있어요" : whole ? "여기 보이는 대화를 모두 지워요" : "이 학생의 광장 대화를 모두 지워요"}
+              title={talkingNow && !deletable.length ? "지금 이야기하는 중인 대화는 끝난 뒤에 지울 수 있어요" : whole ? "이 탭에 보이는 대화를 모두 지워요" : "이 학생의 광장 대화를 모두 지워요"}
               onClick={() => { setNote(""); setConfirm("all"); }}>모두 지우기</button>
             <button type="button" className="btn-ghost" disabled={!data || busy} onClick={() => setReload((n) => n + 1)}>새로 불러오기</button>
           </div>
         </div>
         {confirm === "all" && (
           <DeleteConfirm busy={busy} yes="모두 지우기" onYes={() => remove(deletable.map((row) => row.id))} onNo={() => setConfirm(null)}
-            text={`${whole ? "여기 보이는" : `${name}의`} 광장 대화 ${deletable.length}개를 모두 지울까요? 함께한 친구들의 기록에서도 사라지고, 되돌릴 수 없어요.${talkingNow ? ` 지금 이야기하는 중인 대화 ${talkingNow}개는 남아요.` : ""}`} />
+            text={`${whole ? (tab === "teacher" ? "선생님과 나눈" : "학생끼리 나눈") : `${name}의`} 광장 대화 ${deletable.length}개를 모두 지울까요? 함께한 친구들의 기록에서도 사라지고, 되돌릴 수 없어요.${talkingNow ? ` 지금 이야기하는 중인 대화 ${talkingNow}개는 남아요.` : ""}`} />
         )}
         {note && <p className="plaza-history-note" role="status">{note}</p>}
         {error && <p className="plaza-history-alert" role="alert">{error}</p>}
@@ -128,7 +145,7 @@ export default function PlazaTalkHistory({ classId, student = null, viewerUid = 
         )}
         <div className="plaza-history-body">
           {!data ? <p className="reading-muted">광장 대화 기록을 불러오고 있어요.</p>
-            : rows.length === 0 ? <p className="reading-muted">{whole ? "이 반에서 나눈 광장 대화가 아직 없어요." : `${iGa(name)} 나눈 광장 대화가 아직 없어요.`}</p>
+            : rows.length === 0 ? <p className="reading-muted">{whole ? (tab === "teacher" ? "선생님과 나눈 광장 대화가 아직 없어요." : "학생끼리 나눈 광장 대화가 아직 없어요.") : `${iGa(name)} 나눈 광장 대화가 아직 없어요.`}</p>
               : (
                 <ol className="plaza-history-list">
                   {rows.map((row) => {
@@ -173,7 +190,7 @@ export default function PlazaTalkHistory({ classId, student = null, viewerUid = 
                 </ol>
               )}
         </div>
-        <p className="plaza-history-foot">최근 대화 40개까지 보여요. 지운 대화는 함께한 친구들의 기록에서도 사라져요. 반을 완전히 지우면 그 반의 대화가, 학생이 탈퇴하면 그 학생의 말이 함께 지워져요.</p>
+        <p className="plaza-history-foot">{whole ? "탭마다 최근 대화 40개까지 보여요." : "최근 대화 40개까지 보여요."} 지운 대화는 함께한 친구들의 기록에서도 사라져요. 반을 완전히 지우면 그 반의 대화가, 학생이 탈퇴하면 그 학생의 말이 함께 지워져요.</p>
       </div>
     </div>
   );

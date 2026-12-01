@@ -252,13 +252,15 @@ test("선생님 기록 — 담당 교사만 · 한 학생이 든 대화의 말 �
 test("선생님의 대화 목록 — 담당 교사만 · 반 전체의 대화를 한 번에(한 학생의 기록과 같은 모양)", async () => {
   const all = await act("teacher", { action: "talkHistory", all: true });
   assert.equal(all.live, true);
+  assert.equal(all.teacherUid, ids.teacher, "이 반 선생님의 uid — 화면이 탭을 가르는 데 씀");
   const one = await act("teacher", { action: "talkHistory", uid: ids.b });
+  assert.equal("teacherUid" in one, false, "한 학생의 기록에는 싣지 않음");
   // 그 학생이 든 대화는 반 전체 목록에도 같은 내용으로 들어 있습니다
   for (const talk of one.talks) assert.deepEqual(all.talks.find((t) => t.id === talk.id), talk);
   assert.ok(all.talks.length >= one.talks.length);
   // 대화 번호가 겹치지 않고(여러 사람의 기록 찾기를 합쳐도 한 번씩), 40개를 넘지 않습니다
   assert.equal(new Set(all.talks.map((t) => t.id)).size, all.talks.length);
-  assert.ok(all.talks.length <= 40);
+  assert.ok(all.talks.length <= 80, "탭마다 40개까지");
   // 화면의 셈 — 누구의 것도 아닌 목록(선생님 uid로 '내 말'만 가림)
   const rows = plazaTalkHistory(all.talks, ids.teacher);
   assert.equal(rows.length, all.talks.length);
