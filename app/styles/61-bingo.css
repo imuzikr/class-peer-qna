@@ -21,9 +21,11 @@
   container-type: inline-size;
   position: relative;
   /* 완성된 줄의 직선 — 붉은색(선생님 요청 — 한때 회색). 큰 판은 글자가 비치게 반투명, 굵기는
-     판 폭을 따라감. 판 바깥으로 나가는 길이(--strike-out)는 굵기의 2배 — 큰 판 12px · 미니맵 4~5px */
+     판 폭을 따라감. 판 바깥으로 나가는 길이(--strike-out)는 굵기의 2배 — 큰 판 12px · 미니맵 4~5px.
+     **연한 붉은색입니다**(선생님 요청 · 2026-12 "너무 진하네요" — 한때 0.78이라 줄이 서넛 겹치면
+     낱말이 가려졌음. 다시 짙게 하지 마세요 · 겹치는 자리만 조금 짙어짐) */
   --strike-w: max(3px, 1.15cqw);
-  --strike-c: rgba(224, 49, 49, 0.78);
+  --strike-c: rgba(224, 49, 49, 0.36);
   --strike-out: calc(var(--strike-w) * 2);
 }
 .bingo-cell {
@@ -101,7 +103,8 @@
    4×4는 칸을 키워 5×5 미니맵과 거의 같은 폭(68 · 66px)으로 섭니다. */
 .bingo-grid--mini {
   --strike-w: 2px;
-  --strike-c: #e03131;
+  /* 미니맵은 선이 가늘어 큰 판보다 조금 짙게(그래도 한때의 원색보다 연하게 — 선생님 요청) */
+  --strike-c: rgba(224, 49, 49, 0.6);
   grid-template-columns: repeat(var(--bingo-n, 5), 12px);
   gap: 2px;
   width: max-content;
@@ -155,7 +158,7 @@
 .bingo-swatch.filled { background: #e9e6e1; }
 .bingo-swatch.marked { background: #e8f7ed; border-color: #a6d8b6; }
 /* 빙고 줄 — 판에 긋는 붉은 직선과 같은 짧은 막대 */
-.bingo-swatch.line { width: 14px; height: 3px; border: none; border-radius: 999px; background: #e03131; vertical-align: 3px; }
+.bingo-swatch.line { width: 14px; height: 3px; border: none; border-radius: 999px; background: rgba(224, 49, 49, 0.5); vertical-align: 3px; }
 .bingo-swatch.sel { background: #fff4e8; border-color: var(--primary); }
 .bingo-swatch.last { background: #fff; border: 2px solid var(--primary); }
 /* 판에 놓인 낱말 목록의 범례 — 부른 낱말(초록 줄) · 방금 부른 낱말(초록 줄 + 살구 테두리) */

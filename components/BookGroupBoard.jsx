@@ -17,7 +17,7 @@
 // 학생 — 모둠이 없을 때만 이 화면을 봅니다(자유 구성에서 모둠 고르기).
 //   모둠이 정해지면 곧바로 자기 판으로 들어가므로 여기를 거치지 않습니다.
 // =============================================================
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   subscribeBookGroups,
   subscribeGroupWords,
@@ -60,8 +60,20 @@ export default function BookGroupBoard({
   // 섞여 있어 "이 학생이 뭘 넣었지"를 보려면 색을 눈으로 좇아야 했습니다.
   // 이름을 누르면 그 학생 낱말만 남고, 다시 누르면 모둠 판으로 돌아옵니다.
   const [focusUid, setFocusUid] = useState(null);
+  // 오른쪽 진행판에서 학생을 눌렀을 때(선생님 요청 · 2026-12) — 모둠 활동이면 판에 '이 학생만 보기'를
+  // 부탁합니다(ConsonantCanvas의 focusRequest). n은 같은 학생을 다시 눌러도 전해지게 하는 번호.
+  const [focusRequest, setFocusRequest] = useState(null);
+  const railRef = useRef(null);
 
   useEffect(() => subscribeBookGroups(activity.id, setGroups), [activity.id]);
+
+  // 고른 판의 카드가 왼쪽 목록에서 보이게 굴립니다 — 오른쪽 진행판에서 골랐을 때 왼쪽의 켜진 카드가
+  // 화면 밖에 있으면 무엇을 보는 중인지 알 수 없습니다. 이미 보이면 그대로(nearest).
+  useEffect(() => {
+    if (!pickedId) return;
+    const card = [...(railRef.current?.querySelectorAll("[data-board]") ?? [])].find((el) => el.dataset.board === pickedId);
+    card?.scrollIntoView({ block: "nearest" });
+  }, [pickedId]);
 
   // 교사 화면 전용 — 학생 쪽 roster는 항상 빈 배열(권한상 구독 안 함)이라
   // 이 값은 isTeacher 분기(아래) 안에서만 씁니다.
@@ -362,7 +374,7 @@ export default function BookGroupBoard({
       ) : (
         <div className="book-workspace">
           {/* 왼쪽 — 모둠 목록(개별 활동이면 학생 목록) */}
-          <aside className="book-group-rail">
+          <aside className="book-group-rail" ref={railRef}>
             {soloMissingRow}
             {groups.map((g) => {
               // 모둠에 저장된 members는 배정 당시 스냅샷이라, 반에서 빠진
@@ -381,6 +393,7 @@ export default function BookGroupBoard({
                     key={g.id}
                     type="button"
                     className={`book-rail-card book-rail-card--student${on ? " on" : ""}`}
+                    data-board={g.id}
                     onClick={() => setPickedId(g.id)}
                     aria-pressed={on}
                   >
@@ -404,6 +417,7 @@ export default function BookGroupBoard({
                   key={g.id}
                   type="button"
                   className={`book-rail-card${on ? " on" : ""}`}
+                  data-board={g.id}
                   onClick={() => setPickedId(g.id)}
                   aria-pressed={on}
                 >
@@ -441,6 +455,7 @@ export default function BookGroupBoard({
                 viewMode="group"
                 embedded
                 onFocusChange={setFocusUid}
+                focusRequest={focusRequest}
               />
             ) : (
               <p className="empty-note">
@@ -464,6 +479,13 @@ export default function BookGroupBoard({
               pickedUid={perStudent ? (picked?.members ?? [])[0]?.uid ?? null : focusUid}
               colorByRow={perStudent}
               roster={roster}
+              // 줄을 누르면 그 학생의 판(선생님 요청 · 2026-12 — 왼쪽 목록에서 고르는 것과 같게).
+              //   개별 활동 — 그 학생의 판을 가운데에 엽니다(왼쪽 카드도 함께 켜짐)
+              //   모둠 활동 — 모둠 판에서 그 학생의 낱말만 봅니다(다시 누르면 모둠 전체로)
+              onPick={(row) => {
+                if (perStudent) setPickedId(row.groupId);
+                else setFocusRequest((prev) => ({ uid: row.uid === focusUid ? null : row.uid, n: (prev?.n ?? 0) + 1 }));
+              }}
             />
           )}
         </div>
@@ -510,6 +532,7 @@ function GroupProgress({
   pickedUid = null,
   colorByRow = false,
   roster = [],
+  onPick = null,   // 줄을 누르면 부릅니다({ uid, groupId, … }) — 없으면 누르는 자리가 아님
 }) {
   const [wordsByGroup, setWordsByGroup] = useState({});
 
@@ -594,12 +617,28 @@ function GroupProgress({
         <ul className="dash-progress-list">
           {rows.map((m) => {
             const absent = absentUids.has(m.uid);
+            const on = !!pickedUid && m.uid === pickedUid;
+            // 줄 전체가 누르는 자리입니다 — li의 격자(이름 · 숫자 · 막대 · 조각 바)를 그대로 두려고
+            // 단추로 감싸지 않고 li에 역할을 줍니다(Enter · 띄어쓰기로도 고름).
+            const pick = onPick
+              ? {
+                  role: "button",
+                  tabIndex: 0,
+                  "aria-pressed": on,
+                  title: `${m.name}의 ${colorByRow ? "판 보기" : "낱말만 보기"}`,
+                  onClick: () => onPick(m),
+                  onKeyDown: (e) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    onPick(m);
+                  },
+                }
+              : {};
             return (
               <li
                 key={`${m.groupId}_${m.uid}`}
-                className={`${absent ? "is-absent" : ""}${
-                  pickedUid && m.uid === pickedUid ? " is-picked" : ""
-                }`}
+                className={`${absent ? "is-absent" : ""}${on ? " is-picked" : ""}${onPick ? " is-pickable" : ""}`}
+                {...pick}
               >
                 <span className="dash-progress-name">
                   <i className="dash-dot" style={{ background: m.color.border }} />

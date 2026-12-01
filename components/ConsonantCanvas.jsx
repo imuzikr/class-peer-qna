@@ -72,8 +72,12 @@ export default function ConsonantCanvas({
   // 것인지 구분이 어려웠습니다. 이름표가 이미 판 위에 색과 함께 있으니
   // 그것을 그대로 단추로 씁니다.
   onFocusChange = null,
+  // 바깥에서 '이 학생만 보기'를 부탁할 때(교사 화면 오른쪽 진행판의 줄 — { uid, n }).
+  // uid가 null이면 모둠 전체로. n이 바뀔 때만 따릅니다 — 판이 새로 열릴 때 지난 부탁을 다시 따르지 않게.
+  focusRequest = null,
 }) {
   const [focusUid, setFocusUid] = useState(null);
+  const focusSeen = useRef(focusRequest?.n ?? 0);
   const [words, setWords] = useState([]);
   const [groups, setGroups] = useState([]);
   const [activeIndex, setActiveIndex] = useState(null); // 입력창이 열린 자음 칸
@@ -118,6 +122,12 @@ export default function ConsonantCanvas({
   // 판이 바뀌면 고름을 풉니다 — 다른 모둠으로 갔는데 앞 모둠에서 고른
   // 학생이 그대로 남아 있으면 빈 판이 보입니다.
   useEffect(() => { setFocusUid(null); }, [groupId]);
+  useEffect(() => {
+    const n = focusRequest?.n ?? 0;
+    if (n === focusSeen.current) return;
+    focusSeen.current = n;
+    setFocusUid(focusRequest?.uid ?? null);
+  }, [focusRequest]);
   useEffect(() => { onFocusChange?.(focusUid); }, [focusUid, onFocusChange]);
 
   // 모둠원 이름·색 (개별 활동은 한 판에 한 사람이라 없음)
