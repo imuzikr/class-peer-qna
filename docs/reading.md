@@ -23,8 +23,8 @@
 |---|---|---|
 | 1 | 서버 · 책꽂이 · 독서 발자국 · 한 권의 책 · 경험치 · 레벨 · 뱃지 · 도서 검색(카카오 — 기본 꺼짐) | 미리 보기에서 확인함(2026-12-01 — 읽기 · 저장 · 교사 화면) |
 | 2 | 리더보드 · 독서 맵 · 독서 TOP 3(상단바 가운데 — 전광판 자리) · 학생 캐릭터 · 학생 펫(미리보기 · 먹이) · '우리 반 랭킹' 탭 | 미리 보기에서 확인함(2026-12-01) |
-| 3 | 책 광장 · 교실 · 광장 대화(Realtime Database) | 코드 완료(`READING_STAGE` 3) · 규칙 두 개 게시 · 미리 보기 확인 대기 |
-| 4 | 개인 아지트 | 잠김 |
+| 3 | 책 광장 · 교실 · 광장 대화(Realtime Database) | 미리 보기에서 확인함(2026-12-01 — 규칙 두 개 게시 · 자리표대로 책상 · 함께 있는 친구) |
+| 4 | 개인 아지트 | 코드 완료(`READING_STAGE` 4) · 미리 보기 확인 대기 |
 
 - 잠금은 `lib/readingRollout.js` 한 곳입니다. 아직 열지 않은 단계의 기능은 **반 설정과 상관없이 꺼진 것으로** 판정합니다 — 화면도 서버도 같은 함수를 씁니다(`lib/reading.js`의 `rankingEnabled` · `readingTopOn` · `plazaOn` · `hideoutOn`, `lib/readingPet.js`의 `petEnabled`, `lib/readingCharacter.js`의 `characterChoiceEnabled`). 책 봄 설정 화면도 열린 단계의 스위치만 그립니다(`featureOpen`).
 - 단계를 올릴 때는 `READING_STAGE` 숫자 하나를 고칩니다. 미리 보기에서만 다음 단계를 켜 보려면 Vercel의 Preview 환경에 `NEXT_PUBLIC_READING_STAGE=2`처럼 넣습니다(화면은 빌드할 때, 서버는 실행할 때 읽음).
@@ -34,7 +34,7 @@
 
 - **2단계에서 남긴 것**: 개인정보처리방침(`components/policies/PrivacyContent.jsx`)에 '책 봄의 순위에 실명이 반 친구에게 보인다'는 안내(문구는 선생님이 정함) · 책나눔의 '첫 만남'(반에 막 들어온 학생의 큰 알 화면)과 '내 프로필' 창 안의 캐릭터 · 펫 칸은 옮기지 않음.
 - **3단계에서 남긴 것**: 반에서 빼기만 한 학생의 광장 입장권은 곧바로 걷지 않습니다(서버가 다시 내주지 않아 만료되면 사라짐) · App Check를 Realtime Database에 강제할지는 정하지 않음(지금은 규칙과 서버가 내주는 입장권으로 막음).
-- **4단계**: 아지트 그림 확인 · 교사의 '아지트 보기'.
+- **main에 올리기 전**: 함수를 한 번 다시 배포합니다(3단계의 광장 정리 · `functions/plazaLive.js` — 아래 '배포 차례').
 
 ## 2단계에서 배움나눔에 맞춘 것
 
@@ -53,6 +53,15 @@
 - **모두 이동**(선생님의 '모두 교실로 · 모두 광장으로'): 알림 띠(`components/reading/ClassMoveBanner.jsx`)는 상단바가 아니라 **책방 페이지가, 교실을 켠 반의 책 봄 · 리더보드를 보는 동안에만** 답니다. 책나눔은 어느 화면에 있든 책 광장으로 데려오지만, 배움나눔은 공부방 · 질문방 · 독서 활동처럼 글을 쓰는 화면이 많아 그 화면의 학생은 데려오지 않습니다. 신호는 반 목록을 받는 그 자리에서 먼저 먹입니다(`moveWatchRef` — 그린 뒤에만 먹이면 10초를 세지 않고 곧바로 옮겨 감).
 - **공부방의 '출석하기' 단추**: 교실의 출석부로 출석을 확인한 날에는 그리지 않습니다(선생님 결정 · 2026-12-01 — 제자리에 앉아야만 출석. 안 가리면 앉지 않은 학생이 공부방에 와서 단추로 출석함). `app/study/page.js`의 `classroomRollDay`(판정 `lib/reading.js`의 `classroomRollToday`). '출석 관리' 창으로만 출석을 받은 날 · 교실을 켜지 않은 반은 지금까지처럼 단추. 가리는 것은 화면이고 규칙은 그대로입니다.
 - **탈퇴 · 반 삭제**: `functions/index.js`가 광장의 공유 사본과 댓글 · 댓글 이력을 지우고, `functions/plazaLive.js`가 Realtime Database의 입장권 · 자리 · 광장 대화를 지웁니다.
+
+## 4단계에서 배움나눔에 맞춘 것
+
+- **개인 아지트**는 책나눔의 화면 · 셈 · 그림을 그대로 씁니다(`components/reading/ReadingHideout.jsx` · `TeacherHideoutBrowser.jsx` · `TeacherHideoutGallery.jsx` · `lib/readingHideout*.js` · `public/reading-hideout/`). 약속은 `HIDEOUT.md`가 기준입니다. 고친 것은 잠금 숫자 하나(`READING_STAGE` 4)와 아래 데모 자료뿐입니다.
+- **켜는 곳**: 책 봄 설정의 '함께 읽기' 묶음 맨 아래 **'개인 아지트'** — 책 광장과 교실이 켜져 있어야 켤 수 있고 기본 꺼짐입니다.
+- **들어가는 길**: 학생과 선생님 모두 책 광장 오른쪽 위 · 교실 오른쪽 아래의 **'나의 아지트로'** 포털. 선생님이 학생 방을 볼 때는 교사 책 봄에서 학생을 고른 뒤 탭 줄의 **'아지트 보기'**(반 전체 목록 → 학생 방 · 읽기만).
+- **자료**: 방은 `users/{uid}/reading/hideout` 한 장(서버만 — `/api/reading/hideout`). **규칙 · 색인 · Realtime Database는 4단계에서 바뀌지 않습니다.** 학생 탈퇴 때는 `functions/index.js`가 `users/{uid}/reading` 아래를 통째로 지우므로 방도 함께 지워집니다(1단계에 넣은 그 정리).
+- **데모 자료**: 체험반에 `hideoutEnabled`를 켜 두었고(`lib/demoClassroom.js`), 선생님이 학생 방을 볼 때 학생을 찾는 자리는 책나눔의 `mock.demoUsers` 대신 체험반 명단(`DEMO_STUDENTS`)을 봅니다(`lib/data/readingHideout.js` — 배움나눔의 데모 자료에는 그 목록이 없어 '이 반의 학생이 아닙니다'로 막혔음).
+- 실측(데모 1440px): 책 봄 설정에 '개인 아지트' · 교사 '아지트 보기' 16명 모두 불러옴 → 학생 방 읽기 전용('1 / 16' · 이전 · 다음) · 선생님 본인 방('모든 소품 사용 가능') · 학생이 포털로 들어가 러그를 바꿔 '꾸미기 완료' → 다시 열어도 그대로 · '광장으로'로 복귀 · 420px 가로 넘침 0 · 오류 0.
 
 ## 화면 — 어디서 여나
 
@@ -103,6 +112,7 @@
   - `components/reading/ReadingHub.jsx` — '우리 반 랭킹' 탭을 2단계 전에는 감추는 칸(`rankingTab`).
   - `app/api/books/search/route.js` — 로그인 확인을 제 안에서(책나눔의 독서로 검색 파일을 안 가져옴).
   - `lib/data/plazaLiveDemo.js` — `callClassroomRoll`을 `lib/data/classFeatures.js`에서 가져옴.
+  - `lib/data/readingHideout.js` — 데모에서 학생을 찾는 자리가 체험반 명단(`DEMO_STUDENTS`)도 봄(4단계).
 - 가져오지 않은 것: 독서로 검색(학교 도서관 소장 검색) · 공지 보내기 창 · 분석 리포트(`/dashboard`) · 학생 사용 중지 · 체험용 샘플 반 · 책방/과일 바구니 스위치.
 - 책 봄의 자세한 약속 · 경위 · 실측은 책나눔에서 옮겨 온 기준 문서 두 개(저장소 루트의 `READING_GROWTH.md` · `HIDEOUT.md`)에 있습니다. 그 문서와 이 문서가 어긋나면 이 문서와 코드를 따릅니다.
 - 데모 모드(Firebase 미설정)에는 가상의 '책 봄 체험반'과 학생 15명이 얹힙니다(`lib/demoClassroom.js` · `lib/demoReading.js` · `lib/demoPets.js` — `lib/data/shared.js`의 맨 아래). 실제 데이터베이스에는 만들지 않습니다.
