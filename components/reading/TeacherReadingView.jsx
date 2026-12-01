@@ -31,7 +31,7 @@
 // **학교 도서관 소장 검색**은 한때 명단 위의 작은 칸이었습니다 — 모든 사용자의 떠 있는 동그라미 '독서로 검색'으로
 // 옮기며(선생님 요청 · 2026년 11월) 이 칸은 걷었습니다(components/FloatingHub.jsx · reading/SchoolLibrarySearch.jsx).
 // =============================================================
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import ReadingHub, { TeacherPlaza } from "./ReadingHub";
 import { IconAnswer } from "@/components/StatusIcons";
@@ -117,6 +117,20 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
   const [galleryOpen, setGalleryOpen] = useState(initialTab === "hideout");
   const galleryAvailable = !!hubProps.hideoutOn;
   const galleryActive = galleryOpen && galleryAvailable;
+  // '아지트 보기'를 누르기 전에 준비해 둡니다(배움나눔 · 선생님 신고 "화면이 뜨기까지 2초") — 목록의 코드를 미리 내려받고,
+  // 잠든 서버를 미리 깨웁니다(lib/data/readingHideout.js의 warmClassHideouts — 반 문서 한 장 · 45초에 한 번).
+  // 이 화면을 열 때 한 번, 그 단추에 마우스를 올리거나 초점이 갈 때 한 번 더(오래 머문 뒤에 누르는 경우).
+  const warmGallery = useCallback(() => {
+    if (!galleryAvailable || !classId || !user?.uid) return;
+    import("./TeacherHideoutBrowser").catch(() => {});
+    import("./TeacherHideoutGallery").catch(() => {});
+    // 자료 함수도 그때 내려받습니다(아지트의 소품 목록이 딸려 와 교사 책 봄의 첫 묶음에 싣지 않음)
+    import("@/lib/data/readingHideout").then((mod) => mod.warmClassHideouts(classId)).catch(() => {});
+  }, [galleryAvailable, classId, user?.uid]);
+  useEffect(() => { warmGallery(); }, [warmGallery]);
+  const warmOnIntent = useCallback((e) => {
+    if (e.target?.closest?.("[data-reading-hideout-gallery]")) warmGallery();
+  }, [warmGallery]);
   // 책 봄 머리말(반 고르개 줄) 오른쪽 끝 빈자리 — 학생 아지트 보기가 그 학생의 캐릭터 카드를 여기에 띄웁니다(선생님 요청 ·
   // 2026년 11월 · createPortal). 아지트를 보는 동안은 '책 봄' 줄이 없어 반 고르개 줄 오른쪽입니다. 늘 그려 두고 비어 있으면 자리를
   // 차지하지 않습니다(reading.css의 .books-head-aside).
@@ -181,7 +195,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
         보는 동안(목록 · 상세 — 선생님 요청 · 2026년 11월, 반 고르개 줄 오른쪽의 캐릭터 카드와 아지트 제목 줄이면 충분)에는 걷습니다. */}
     {introHeading && !galleryActive && !student && <div className="books-head">{introHeading}</div>}
     <div className="books-head-aside" ref={setHeadAside} />
-    <div className={`reading-teacher${galleryActive ? " reading-teacher--hideouts" : ""}`}>
+    <div className={`reading-teacher${galleryActive ? " reading-teacher--hideouts" : ""}`} onPointerOver={warmOnIntent} onFocusCapture={warmOnIntent}>
       {/* 소개 카드 자리 — 늘 그려 두고 비어 있으면 자리를 차지하지 않습니다(reading.css의 .reading-teacher-intro). */}
       <div className="reading-teacher-intro" ref={setIntroSlot} />
       <aside className="reading-teacher-rail" aria-label="책 광장 입구와 학생 명단">

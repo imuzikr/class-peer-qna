@@ -2,7 +2,7 @@ import test, { before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { initializeApp, deleteApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { getClassHideouts, getReadingHideout, saveReadingHideout } from "../../lib/server/readingService.js";
+import { getClassHideouts, getReadingHideout, saveReadingHideout, warmReadingHideout } from "../../lib/server/readingService.js";
 import { deriveReading, initialReadingState, kstToday } from "../../lib/reading.js";
 import { HIDEOUT_DEFAULT_LAYOUT } from "../../lib/readingHideout.js";
 
@@ -389,4 +389,11 @@ test("반 전체 아지트 한 번에 — 담당 교사 · 관리자만 받고, 
   assert.deepEqual(await getClassHideouts(who("teacher"), "hideout-second"), { rooms: {} });
   // 읽기만 — 방 문서를 만들지 않습니다
   assert.equal((await db.doc(`users/${ids.peer}/reading/hideout`).get()).exists, false);
+});
+
+test("미리 깨우기 — 아무것도 돌려주지 않고 쓰지 않으며, 반 번호가 이상하면 거절합니다", async () => {
+  assert.equal(await warmReadingHideout(who("teacher"), classId), undefined);
+  assert.equal(await warmReadingHideout(who("student"), classId), undefined);
+  await assert.rejects(() => warmReadingHideout(who("teacher"), "../users"));
+  assert.equal((await roomRef.get()).exists, false);
 });

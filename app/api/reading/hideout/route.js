@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getClassHideouts, getReadingHideout, saveReadingHideout, readingPrincipal, readingErrorResponse } from "@/lib/server/readingService";
+import { getClassHideouts, getReadingHideout, saveReadingHideout, warmReadingHideout, readingPrincipal, readingErrorResponse } from "@/lib/server/readingService";
 import { ReadingHttpError } from "@/lib/server/readingPolicy";
 
 export const runtime = "nodejs";
@@ -25,6 +25,11 @@ export async function GET(request) {
       const result = await getClassHideouts(principal, query.get("classId"), mark);
       marks.push(`total;dur=${(performance.now() - started).toFixed(1)}`, `inst;desc="${served}"`);
       return NextResponse.json(result, { headers: { ...headers, "Server-Timing": marks.join(", ") } });
+    }
+    // warm=1 — 미리 깨우기(로그인한 사람만 · 반 문서 한 장 · 돌려주는 것 없음)
+    if (query.get("warm") === "1") {
+      await warmReadingHideout(await readingPrincipal(request), query.get("classId"));
+      return NextResponse.json({ ok: true }, { headers: { ...headers, "Server-Timing": `total;dur=${(performance.now() - started).toFixed(1)}, inst;desc="${served}"` } });
     }
     const principal = await readingPrincipal(request);
     return NextResponse.json(await getReadingHideout(principal, query.get("classId"), query.get("uid")), { headers });
