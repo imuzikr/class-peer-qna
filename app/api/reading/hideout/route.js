@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getReadingHideout, saveReadingHideout, readingPrincipal, readingErrorResponse } from "@/lib/server/readingService";
+import { getClassHideouts, getReadingHideout, saveReadingHideout, readingPrincipal, readingErrorResponse } from "@/lib/server/readingService";
 import { ReadingHttpError } from "@/lib/server/readingPolicy";
 
 export const runtime = "nodejs";
@@ -10,6 +10,8 @@ export async function GET(request) {
   try {
     const principal = await readingPrincipal(request);
     const query = request.nextUrl.searchParams;
+    // all=1 — 교사의 '아지트 보기' 목록이 반 전체를 한 번에 받습니다(권한 확인은 서버가 한 번 · 학생은 403)
+    if (query.get("all") === "1") return NextResponse.json(await getClassHideouts(principal, query.get("classId")), { headers });
     return NextResponse.json(await getReadingHideout(principal, query.get("classId"), query.get("uid")), { headers });
   } catch (error) {
     const failure = readingErrorResponse(error);

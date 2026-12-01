@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fetchReadingHideout } from "@/lib/data/readingHideout";
+import { fetchClassHideouts, fetchReadingHideout } from "@/lib/data/readingHideout";
 import { HIDEOUT_SCENE, hideoutSceneProps } from "@/lib/readingHideout";
 import { hideoutFloorPerspective, hideoutPerspectiveStyle } from "@/lib/readingHideoutPerspective";
 import "./teacher-hideout-gallery.css";
@@ -10,9 +10,10 @@ const CONCURRENT_ROOMS = 4;
 const studentName = (student) => student.realName || student.name || "학생";
 
 // This overview is loaded only when the teacher asks to see the class's rooms.
-// Each existing hideout endpoint validates class ownership and membership. No
-// ledger subscriptions, presence channels, profile listeners, or writes are
-// started. The endpoint still reads each ledger once to validate decor unlocks.
+// 반 전체의 방을 **한 번의 요청**으로 받습니다(fetchClassHideouts — 서버가 담당 교사인지 한 번 확인하고 명단 · 서재 · 방을
+// 묶어 읽음). 한때 학생마다 한 번씩(넷씩 나란히) 불러, 학생이 스물몇 명이면 다 보이기까지 한참 걸렸습니다(선생님 신고).
+// 그 응답에 없는 학생(방금 들어온 학생 등)과, 묶음 요청이 실패했을 때는 예전처럼 학생마다 한 번씩 묻습니다 — '다시 불러오기'도
+// 그 길입니다. No ledger subscriptions, presence channels, profile listeners, or writes are started.
 export default function TeacherHideoutGallery({ classId, user, roster = [], onSelect, onClose, onLoaded, onPlaza = null }) {
   const students = useMemo(() => {
     const seen = new Set();
@@ -78,7 +79,23 @@ export default function TeacherHideoutGallery({ classId, user, roster = [], onSe
     }
     setResults({ identity, rooms: new Map(uids.map((uid) => [uid, { status: "loading" }])) });
     queueRef.current = { identity, enqueue };
-    if (classId && user?.uid) uids.forEach(enqueue);
+    if (classId && user?.uid) {
+      fetchClassHideouts(classId).then((all) => {
+        if (!current || identityRef.current !== identity) return;
+        const got = uids.filter((uid) => all[uid]?.room);
+        setResults((previous) => {
+          if (previous.identity !== identity) return previous;
+          const rooms = new Map(previous.rooms);
+          got.forEach((uid) => rooms.set(uid, { status: "ready", value: all[uid] }));
+          return { identity, rooms };
+        });
+        got.forEach((uid) => loadedRef.current?.(uid, all[uid]));
+        uids.filter((uid) => !all[uid]?.room).forEach(enqueue);
+      }).catch(() => {
+        // 묶음 요청이 안 되면(옛 서버 · 잠깐의 실패) 학생마다 한 번씩 — 까닭은 카드마다 적힙니다
+        if (current && identityRef.current === identity) uids.forEach(enqueue);
+      });
+    }
     else uids.forEach((uid) => update(uid, { status: "error", message: "반과 선생님 계정을 확인해 주세요." }));
     return () => {
       current = false;

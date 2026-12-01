@@ -2,7 +2,7 @@ import test, { before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { initializeApp, deleteApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { getReadingHideout, saveReadingHideout } from "../../lib/server/readingService.js";
+import { getClassHideouts, getReadingHideout, saveReadingHideout } from "../../lib/server/readingService.js";
 import { deriveReading, initialReadingState, kstToday } from "../../lib/reading.js";
 import { HIDEOUT_DEFAULT_LAYOUT } from "../../lib/readingHideout.js";
 
@@ -353,4 +353,40 @@ test("포털 옮기기 — 포털 자리를 저장 · 다시 읽고(선생님 �
   // 저장된 포털이 (그 뒤 고른 소품 등으로) 설 수 없게 되면 읽을 때 처음 자리로
   await roomRef.set({ ...room({}, 5), arrange: { portal: { x: 216, y: 760 }, plant: { x: 600, y: 640 } } });
   assert.deepEqual((await getReadingHideout(who("student"), classId)).room.arrange, { plant: { x: 600, y: 640 } });
+});
+
+test("반 전체 아지트 한 번에 — 담당 교사 · 관리자만 받고, 학생마다 받는 것과 같은 방이며, 학생이 아닌 소속 · 다른 반은 빠집니다", async () => {
+  await mainRef.set({ state: highState() });
+  const saved = await saveReadingHideout(who("student"), payload());
+  // 담당 교사 — 이 반의 학생 둘(student · peer)만, 낱개로 읽은 것과 같은 모양
+  const all = await getClassHideouts(who("teacher"), classId);
+  assert.deepEqual(Object.keys(all.rooms).sort(), [ids.peer, ids.student].sort());
+  for (const kind of ["student", "peer"]) {
+    assert.deepEqual(all.rooms[ids[kind]], await getReadingHideout(who("teacher"), classId, ids[kind]));
+  }
+  assert.equal(all.rooms[ids.student].room.revision, saved.room.revision);
+  assert.ok(all.rooms[ids.student].petGrowthXp > 0);
+  assert.equal(all.rooms[ids.peer].petGrowthXp, 0);
+  // 책 제목 · 감상은 싣지 않습니다
+  assert.ok(!JSON.stringify(all).includes("비공개 독서 감상") && !JSON.stringify(all).includes("이 제목은"));
+  // 관리자도 받고, 학생 · 다른 반 선생님 · 반 밖의 학생은 못 받습니다
+  assert.equal(Object.keys((await getClassHideouts(who("admin"), classId)).rooms).length, 2);
+  await assert.rejects(() => getClassHideouts(who("student"), classId), (e) => e.code === "reading/forbidden");
+  await assert.rejects(() => getClassHideouts(who("otherTeacher"), classId), (e) => e.code === "reading/forbidden");
+  await assert.rejects(() => getClassHideouts(who("outsider"), classId), (e) => e.code === "reading/forbidden");
+  // 학생이 아닌 소속(선생님 계정 · 프로필이 없는 uid)은 방으로 나오지 않습니다
+  await db.doc(`memberships/${ids.otherTeacher}_${classId}`).set({ uid: ids.otherTeacher, classId });
+  await db.doc(`memberships/hideout-ghost_${classId}`).set({ uid: "hideout-ghost", classId });
+  try {
+    assert.deepEqual(Object.keys((await getClassHideouts(who("teacher"), classId)).rooms).sort(), [ids.peer, ids.student].sort());
+  } finally {
+    await db.doc(`memberships/${ids.otherTeacher}_${classId}`).delete();
+    await db.doc(`memberships/hideout-ghost_${classId}`).delete();
+  }
+  // 스위치를 끈 반 · 학생이 없는 반
+  await db.doc(`classes/${classId}`).update({ hideoutEnabled: false });
+  await assert.rejects(() => getClassHideouts(who("teacher"), classId), (e) => e.code === "reading/hideout-disabled");
+  assert.deepEqual(await getClassHideouts(who("teacher"), "hideout-second"), { rooms: {} });
+  // 읽기만 — 방 문서를 만들지 않습니다
+  assert.equal((await db.doc(`users/${ids.peer}/reading/hideout`).get()).exists, false);
 });

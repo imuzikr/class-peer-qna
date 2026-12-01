@@ -61,6 +61,7 @@
 - **들어가는 길**: 학생과 선생님 모두 책 광장 오른쪽 위 · 교실 오른쪽 아래의 **'나의 아지트로'** 포털. 선생님이 학생 방을 볼 때는 교사 책 봄에서 학생을 고른 뒤 탭 줄의 **'아지트 보기'**(반 전체 목록 → 학생 방 · 읽기만).
 - **자료**: 방은 `users/{uid}/reading/hideout` 한 장(서버만 — `/api/reading/hideout`). **규칙 · 색인 · Realtime Database는 4단계에서 바뀌지 않습니다.** 학생 탈퇴 때는 `functions/index.js`가 `users/{uid}/reading` 아래를 통째로 지우므로 방도 함께 지워집니다(1단계에 넣은 그 정리).
 - **데모 자료**: 체험반에 `hideoutEnabled`를 켜 두었고(`lib/demoClassroom.js`), 선생님이 학생 방을 볼 때 학생을 찾는 자리는 책나눔의 `mock.demoUsers` 대신 체험반 명단(`DEMO_STUDENTS`)을 봅니다(`lib/data/readingHideout.js` — 배움나눔의 데모 자료에는 그 목록이 없어 '이 반의 학생이 아닙니다'로 막혔음).
+- **'아지트 보기' 목록은 반 전체를 한 번의 요청으로 받습니다**(선생님 신고 · 2026-12-01 "학생 수가 많으니 모든 아지트가 보이기까지 시간이 걸린다"). 책나눔은 학생마다 한 번씩(넷씩 나란히) 부르는데, 요청마다 토큰 · 반 · 소속 · 프로필을 다시 확인해 스물몇 명이면 한참 걸렸습니다. 배움나눔은 `/api/reading/hideout?classId=…&all=1`(`lib/server/readingService.js`의 `getClassHideouts`)이 담당 교사 · 관리자인지 **한 번** 확인하고 명단 · 프로필 · 서재 · 방을 묶어 읽어, 학생마다 받던 것과 **같은 모양**(`{ room, progress, petGrowthXp }`)으로 돌려줍니다 — 읽는 문서도 줄어듭니다(학생마다 7건쯤 → 3건). 화면(`components/reading/TeacherHideoutGallery.jsx` · `lib/data/readingHideout.js`의 `fetchClassHideouts`)은 그 응답에 없는 학생과 묶음 요청이 실패한 때만 예전처럼 학생마다 묻습니다('다시 불러오기'도 그 길). 학생 방 상세 · 이전 · 다음은 받아 둔 것을 그대로 씁니다. **학생마다 넷씩 부르는 길로 되돌리지 마세요.** 시험 `tests/server/hideout.test.mjs`('반 전체 아지트 한 번에').
 - 실측(데모 1440px): 책 봄 설정에 '개인 아지트' · 교사 '아지트 보기' 16명 모두 불러옴 → 학생 방 읽기 전용('1 / 16' · 이전 · 다음) · 선생님 본인 방('모든 소품 사용 가능') · 학생이 포털로 들어가 러그를 바꿔 '꾸미기 완료' → 다시 열어도 그대로 · '광장으로'로 복귀 · 420px 가로 넘침 0 · 오류 0.
 
 ## 화면 — 어디서 여나
@@ -112,7 +113,8 @@
   - `components/reading/ReadingHub.jsx` — '우리 반 랭킹' 탭을 2단계 전에는 감추는 칸(`rankingTab`).
   - `app/api/books/search/route.js` — 로그인 확인을 제 안에서(책나눔의 독서로 검색 파일을 안 가져옴).
   - `lib/data/plazaLiveDemo.js` — `callClassroomRoll`을 `lib/data/classFeatures.js`에서 가져옴.
-  - `lib/data/readingHideout.js` — 데모에서 학생을 찾는 자리가 체험반 명단(`DEMO_STUDENTS`)도 봄(4단계).
+  - `lib/data/readingHideout.js` — 데모에서 학생을 찾는 자리가 체험반 명단(`DEMO_STUDENTS`)도 봄 · `fetchClassHideouts`(4단계).
+  - `components/reading/TeacherHideoutGallery.jsx` · `lib/server/readingService.js` · `app/api/reading/hideout/route.js` — 반 전체 아지트를 한 번에 받는 길(4단계 — 책나눔에는 없음).
 - 가져오지 않은 것: 독서로 검색(학교 도서관 소장 검색) · 공지 보내기 창 · 분석 리포트(`/dashboard`) · 학생 사용 중지 · 체험용 샘플 반 · 책방/과일 바구니 스위치.
 - 책 봄의 자세한 약속 · 경위 · 실측은 책나눔에서 옮겨 온 기준 문서 두 개(저장소 루트의 `READING_GROWTH.md` · `HIDEOUT.md`)에 있습니다. 그 문서와 이 문서가 어긋나면 이 문서와 코드를 따릅니다.
 - 데모 모드(Firebase 미설정)에는 가상의 '책 봄 체험반'과 학생 15명이 얹힙니다(`lib/demoClassroom.js` · `lib/demoReading.js` · `lib/demoPets.js` — `lib/data/shared.js`의 맨 아래). 실제 데이터베이스에는 만들지 않습니다.
