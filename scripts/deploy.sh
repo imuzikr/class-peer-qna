@@ -7,6 +7,8 @@
 #   npm run deploy -- --rules-only
 #   npm run deploy -- --functions-only
 #   npm run deploy -- --indexes-only # 색인(firestore.indexes.json)만
+#   npm run deploy -- --database-only # Realtime Database 규칙(database.rules.json)만 — 책 광장의 '함께 있는 친구들'
+#                              # 기본 대상에 넣지 않았습니다(책 광장을 쓰는 프로젝트에서만 · docs/reading.md)
 #   npm run deploy -- --attachments-storage-transition --confirm-project PROJECT
 #                              # preparatory legacy-compatible Storage rules only
 #   npm run deploy -- --attachments-storage-final READY_REPORT --confirm-project PROJECT --writes-paused
@@ -43,6 +45,7 @@ while [[ "$#" -gt 0 ]]; do
     --rules-only) TARGET="firestore:rules" ;;
     --functions-only) TARGET="functions" ;;
     --indexes-only) TARGET="firestore:indexes" ;;
+    --database-only) TARGET="database" ;;
     --attachments-storage-transition) TARGET="storage"; STORAGE_MODE="transition"; CONFIG="firebase.attachments-transition.json" ;;
     --attachments-storage-final)
       [[ "$#" -ge 2 ]] || { echo "검증 보고서 경로가 필요합니다." >&2; exit 1; }
@@ -54,7 +57,7 @@ while [[ "$#" -gt 0 ]]; do
     --skip-tests) SKIP_TESTS=1 ;;
     *)
       echo "알 수 없는 옵션: $1" >&2
-      echo "사용법: npm run deploy -- [--rules-only|--functions-only|--indexes-only|--attachments-storage-transition|--attachments-storage-final REPORT] [--confirm-project PROJECT] [--skip-tests]" >&2
+      echo "사용법: npm run deploy -- [--rules-only|--functions-only|--indexes-only|--database-only|--attachments-storage-transition|--attachments-storage-final REPORT] [--confirm-project PROJECT] [--skip-tests]" >&2
       exit 1 ;;
   esac
   shift

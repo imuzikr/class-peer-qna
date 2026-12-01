@@ -6,6 +6,7 @@ Firestore 규칙 · 색인 · Cloud Functions 배포, 구글 로그인 프록시
 ## 먼저 지킬 것
 
 - 배포 차례는 **색인 → 규칙 → 함수 → 앱(main 푸시 = Vercel 자동 배포)**입니다.
+- Realtime Database 규칙(`database.rules.json` — 책 광장)은 기본 배포 대상이 아닙니다. `npm run deploy -- --database-only`로 따로 올립니다([reading.md](reading.md)).
 - Claude 세션처럼 Firebase 로그인이 없는 곳에서는 GitHub Actions **'Firestore 규칙 배포'**(`.github/workflows/deploy-rules.yml`)로 규칙만 올립니다 — 규칙을 바꾼 작업 브랜치로, main에 머지하기 **전에**. 키는 환경 `firebase-rules`의 Secret에만 둡니다(채팅 · 환경 변수에 넣지 않음).
 - `authDomain` 프록시 설정을 바꿀 때는 `AUTH_PROXY_FOR_ALL`을 false로 두고 `?authproxy=1`로 한 기기에서 먼저 시험합니다.
 - `/__/` 아래에는 우리 보안 헤더를 붙이지 않습니다(로그인 iframe이 막힘).

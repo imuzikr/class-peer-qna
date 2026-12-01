@@ -14,7 +14,7 @@
 // · 학생 화면: 활동을 누르면 곧바로 자기 판으로 들어가 낱말을 넣습니다.
 //     (아직 모둠이 없으면 모둠 목록을 보여 줘 고르거나 기다리게 합니다)
 // =============================================================
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import {
@@ -42,6 +42,11 @@ import {
   subscribeClassRewards,
   subscribeMyClassRewardCount,
   subscribeClassJoinDates,
+  subscribeMyAttendanceOn,
+  markStudyAttendance,
+  stopClassAttendance,
+  callClassroomRoll,
+  moveClassroomAll,
 } from "@/lib/store";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { isAdmin, isTeacher, getCurrentUser } from "@/lib/user";
@@ -62,7 +67,9 @@ import KwlPanel from "@/components/KwlPanel";
 import TeacherKwlPanel from "@/components/TeacherKwlPanel";
 import StudyRewardPanel from "@/components/StudyRewardPanel";
 // 책 봄(독서 기록 · 성장 — 책나눔에서 옮겨 옴 · docs/reading.md). 주소 ?area=reading | leaderboard | settings
-import { readingEnabled, rankingEnabled, bookSearchEnabled, plazaOn, hideoutOn, plazaTalkOn } from "@/lib/reading";
+import { readingEnabled, rankingEnabled, bookSearchEnabled, plazaOn, plazaNeedsSync, classroomOn, hideoutOn, plazaTalkOn } from "@/lib/reading";
+import { classroomMoveShown } from "@/lib/classroomMove";
+import { abandonClassroomMove, feedClassroomMove, useClassroomMove, watchClassroomMove } from "@/lib/classroomMoveStore";
 import { characterChoiceEnabled } from "@/lib/readingCharacter";
 import { petCareRules, petEnabled, petPreviewOn } from "@/lib/readingPet";
 import { readingMapThemeOf } from "@/lib/readingMapCatalog";
@@ -100,6 +107,11 @@ const TeacherReadingView = dynamic(() => import("@/components/reading/TeacherRea
 const ReadingLeaderboard = dynamic(() => import("@/components/reading/ReadingLeaderboard"), { ssr: false, loading: readingLoading });
 const ReadingBadgeButton = dynamic(() => import("@/components/reading/ReadingBadgeButton"), { ssr: false, loading: () => null });
 const AdminSettingsPanel = dynamic(() => import("@/components/AdminSettingsPanel"), { ssr: false, loading: readingLoading });
+// 선생님의 '모두 교실로 · 모두 광장으로' 알림 띠 — 교실을 켠 반의 책 봄 · 리더보드에서만 답니다
+const ClassMoveBanner = dynamic(() => import("@/components/reading/ClassMoveBanner"), { ssr: false, loading: () => null });
+// 책 광장의 공유 사본을 반 전체에 한 번 맞춰 달라고 서버에 부탁하는 횟수 · 다시 부탁하는 간격
+const PLAZA_SYNC_TRIES = 3;
+const PLAZA_SYNC_RETRY_MS = 40000;
 
 // 활동 종류의 이름 — 목록 카드에 '무엇을 하는 활동인가'를 적는 데 씁니다.
 // 설명과 '추가하기' 문구는 종류 그리드를 없애면서 함께 뺐습니다. 종류를
@@ -266,7 +278,15 @@ function BooksPageInner() {
     return () => window.removeEventListener("class-change", sync);
   }, []);
 
-  useEffect(() => subscribeClasses(setClasses), []);
+  // 반 목록을 받는 그 자리에서 '모두 이동' 신호를 먼저 먹입니다(아래 moveWatch — 교실을 켠 반의 책 봄을 보는 동안).
+  // 화면이 다시 그려지기 **전에** 먹여야 합니다 — 그린 뒤(effect)에만 먹이면, 그리는 순간에는 아직 못 본 새 신호가
+  // '이미 있던 신호'로 읽혀 10초를 세지 않고 곧바로 옮겨 갑니다(lib/classroomMove.js의 classroomMoveShown).
+  const moveWatchRef = useRef(null);
+  useEffect(() => subscribeClasses((list) => {
+    const watched = moveWatchRef.current ? list.find((c) => c.id === moveWatchRef.current) : null;
+    if (watched) feedClassroomMove(watched.id, watched);
+    setClasses(list);
+  }), []);
 
   // 학생: 서버 소속 구독
   //
@@ -353,8 +373,6 @@ function BooksPageInner() {
     if (!needJoinDates || !classId) { setJoinDates(null); return undefined; }
     return subscribeClassJoinDates(classId, setJoinDates);
   }, [needJoinDates, classId]);
-  // 교실(책 광장의 둘째 방)은 아직 열지 않은 단계입니다 — 무대에 넘길 묶음은 그 단계에서 채웁니다.
-  const classroomProps = useMemo(() => ({ on: false }), []);
   // 책 봄 설정이 적용되는 반 — **내가 만든 반만**입니다. 최고 관리자는 다른 선생님의 반도 목록에 보이지만,
   // 스위치 하나가 '선생님의 모든 반'에 한꺼번에 적히므로 남의 반까지 켜고 끄지 않게 제 반으로 좁힙니다.
   // (데모 모드는 접속마다 uid가 새로 나와 '내가 만든 반'이 없으므로 보이는 반 전부.)
@@ -427,6 +445,128 @@ function BooksPageInner() {
     if (!attendanceOpenToday && todays.length === 0) return null;
     return new Set(todays.map((r) => r.uid).filter(Boolean));
   }, [admin, attendanceRecords, todayKey, attendanceOpenToday]);
+
+  // ── 책 광장 · 교실(책 봄 3단계 — docs/reading.md) ──
+  const plazaOpenHere = plazaOn(currentClass);
+  const classroomHere = classroomOn(currentClass);
+  // 선생님의 '모두 교실로 · 모두 광장으로' 신호 — 반 문서의 값을 한 곳(lib/classroomMoveStore.js)에 먹이고,
+  // 무대 · 책 봄 틀에는 **다 센 뒤의 신호**만 넘깁니다. 교실을 켠 반의 책 봄 · 리더보드를 보는 동안에만 지켜봅니다 —
+  // 배움나눔은 공부방 · 질문방 · 독서 활동처럼 글을 쓰는 화면이 많아, 그 화면에 있는 학생은 데려오지 않습니다.
+  const moveWatch = classroomHere && (readingOpen || leaderboardOpen) ? classId : null;
+  useEffect(() => {
+    moveWatchRef.current = moveWatch;
+    return () => { moveWatchRef.current = null; };
+  }, [moveWatch]);
+  useEffect(() => (moveWatch ? watchClassroomMove(moveWatch) : undefined), [moveWatch]);
+  useEffect(() => { if (moveWatch) feedClassroomMove(moveWatch, currentClass); }, [moveWatch, currentClass]);
+  const classMove = useClassroomMove(moveWatch);
+  const moveShown = moveWatch ? classroomMoveShown(classMove, currentClass) : null;
+  // 다 세고 모두를 데려오는 신호의 '보낸 때' — 책 봄의 다른 탭에 있던 화면이 이 값이 바뀌는 것을 보고 광장 탭으로 넘어갑니다
+  const plazaCall = moveShown?.pull ? moveShown.at : 0;
+
+  // 책 광장의 '모두 공개' — 광장을 켜기 전에 쓴 글도 반 친구에게 보이게, 그 반의 공유 사본이 아직 통째로 맞춰지지
+  // 않았으면(반 문서의 plazaSynced — lib/reading.js의 plazaNeedsSync) 서버에 한 번 맞춰 달라고 부탁합니다.
+  // 여럿이 함께 부탁해도 서버는 한 번만 맞춥니다. 못 맞췄으면 40초 뒤에 한 번 더(반마다 이 화면에서 세 번까지).
+  const plazaSyncTries = useRef(new Map());
+  const plazaStale = isFirebaseConfigured && plazaNeedsSync(currentClass);
+  useEffect(() => {
+    if (!plazaStale || !classId || !myUid) return undefined;
+    const tries = plazaSyncTries.current;
+    let alive = true;
+    let timer = null;
+    const ask = () => {
+      const count = tries.get(classId) || 0;
+      if (!alive || count >= PLAZA_SYNC_TRIES) return;
+      tries.set(classId, count + 1);
+      const again = () => { if (alive) timer = setTimeout(ask, PLAZA_SYNC_RETRY_MS); };
+      import("@/lib/data/plaza")
+        .then((plaza) => plaza.syncPlazaClass(classId))
+        .then((result) => { if (result?.synced !== true) again(); })
+        .catch(again);
+    };
+    ask();
+    return () => { alive = false; clearTimeout(timer); };
+  }, [plazaStale, classId, myUid]);
+
+  // [학생] 오늘 내 출석 — 교실을 켠 반의 책 봄을 연 동안만(그날 제 기록 한 건). 교실에서 제자리에 앉아 있다가
+  // 선생님이 출석을 확인하면 이 화면이 스스로 출석을 남깁니다(공부방의 '출석하기'와 같은 기록).
+  const [myTodayAttendance, setMyTodayAttendance] = useState([]);
+  const needMyAttendance = !admin && classroomHere && readingOpen;
+  useEffect(() => {
+    if (!needMyAttendance || !classId || !myUid) { setMyTodayAttendance([]); return undefined; }
+    return subscribeMyAttendanceOn(classId, myUid, todayKey, setMyTodayAttendance);
+  }, [needMyAttendance, classId, myUid, todayKey]);
+  const attendedToday = !admin && myTodayAttendance.some((r) => r.date === todayKey);
+  const [attending, setAttending] = useState(false);
+  const [attendanceBusy, setAttendanceBusy] = useState(false);
+  // [교사] 교실의 출석부 — '출석시작': 오늘 출석을 열면서 '확인한 때'를 새로 적습니다(그 순간 앉아 있던 학생이 출석).
+  async function handleClassroomRollCall() {
+    if (!classId || !admin || attendanceBusy) return;
+    setAttendanceBusy(true);
+    try {
+      await callClassroomRoll(classId, todayKey);
+      setToast(attendanceOpenToday ? "출석을 한 번 더 확인했어요. 지금 자리에 앉아 있는 학생이 출석으로 확인돼요."
+        : "출석을 시작했어요. 지금 자리에 앉아 있는 학생이 출석으로 확인돼요.");
+    } catch {
+      setToast("출석을 시작하지 못했어요. 잠시 뒤 다시 해 주세요.");
+    } finally {
+      setAttendanceBusy(false);
+    }
+  }
+  async function handleClassroomStop() {
+    if (!classId || !admin || attendanceBusy) return;
+    setAttendanceBusy(true);
+    try {
+      await stopClassAttendance(classId);
+      setToast("출석을 종료했어요.");
+    } finally {
+      setAttendanceBusy(false);
+    }
+  }
+  // [학생] 선생님이 출석을 확인한 순간 제자리에 앉아 있었습니다 — '출석하기' 단추와 같은 기록을 남깁니다.
+  async function handleClassroomAttend() {
+    if (!classId || !user || admin || attending || attendedToday || !attendanceOpenToday) return;
+    setAttending(true);
+    try {
+      await markStudyAttendance(classId, user, todayKey);
+      setToast("자리에 앉아 있어서 오늘 출석이 확인됐어요.");
+    } catch {
+      setToast("출석을 남기지 못했어요. 선생님께 다시 확인을 부탁해 주세요.");
+    } finally {
+      setAttending(false);
+    }
+  }
+  // [교사] 맵 위의 '모두 교실로 · 모두 광장으로' — 반 문서에 '어느 방으로 · 보낸 때 · 셀 시간(10초)'을 적습니다.
+  async function handleClassroomMoveAll(to) {
+    if (!classId || !admin || classMove.pending) return;
+    try {
+      await moveClassroomAll(classId, to, Math.max(Number(currentClass?.classroomMoveAt) || 0, classMove.seen ?? 0));
+    } catch {
+      abandonClassroomMove(classId);
+      setToast("모두 옮기지 못했어요. 잠시 뒤 다시 해 주세요.");
+    }
+  }
+  // 무대에 넘기는 묶음 — 교실을 끈 반은 on: false(광장만). 출석 · 자리표의 화면과 규칙은 그대로이고,
+  // 교실은 그 자료를 읽고 같은 기록을 남기기만 합니다(components/reading/ReadingPlaza.jsx 머리의 설명).
+  const classroomProps = {
+    on: classroomHere,
+    openToday: attendanceOpenToday,
+    attended: attendedToday,
+    presentUids: todayPresentUids,
+    rollCall: currentClass?.classroomCallAt ?? null,
+    moveTo: moveShown?.to ?? null,
+    moveAt: moveShown?.at ?? null,
+    moveTick: moveShown?.live ? moveShown.tick : 0,
+    moveWaiting: !!classMove.pending,
+    roster: admin ? roster : null,
+    seatLayout: admin ? seatLayout : null,
+    onAttend: handleClassroomAttend,
+    onRollCall: handleClassroomRollCall,
+    onStop: handleClassroomStop,
+    // 자리 배정은 공부방의 수업 관리(자리 배치)에서 합니다 — 같은 자리표(seatLayouts/default)를 씁니다
+    onSeatSetup: admin ? () => router.push("/study?panel=lessons") : null,
+    onMoveAll: admin ? handleClassroomMoveAll : null,
+  };
 
   // 과일 주기 — 이름표를 함께 넘겨 자리표·이력에 누구인지 남게 합니다.
   function awardReward(uid, count, delta = null) {
@@ -692,6 +832,8 @@ function BooksPageInner() {
   return (
     <div className="board-shell">
       <TopNav active="books" readingOpen={readingOpen} leaderboardOpen={leaderboardOpen} settingsOpen={settingsOpen} />
+      {/* 선생님의 '모두 교실로 · 모두 광장으로' — 화면 위쪽에 알림과 10초 카운트다운. 다 세면 책 광장 탭으로 갑니다. */}
+      {user && moveWatch && <ClassMoveBanner classId={moveWatch} isTeacher={admin} />}
 
       {/* 왼쪽 '오늘' 패널 + 본문. 공부방과 같은 배치라 패널도 같은 컴포넌트를
           그대로 씁니다(프로젝트를 넘기지 않으면 '오늘' 모습이 됩니다). */}
@@ -1032,15 +1174,15 @@ function BooksPageInner() {
                 </div>
               )}
               studentUid={searchParams.get("student")} onPickStudent={(uid) => patchBooksQuery({ student: uid }, { replace: true })} bookSearchOn={bookSearchEnabled(currentClass)}
-              plazaOn={plazaOn(currentClass)} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} initialTab={searchParams.get("tab") || "library"} classroom={classroomProps}
-              plazaCall={0} petOn={petOn} petFeed={petFeed} onToast={setToast} rankingTab={stageOpen(2)}
+              plazaOn={plazaOpenHere} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} initialTab={searchParams.get("tab") || "library"} classroom={classroomProps}
+              plazaCall={plazaCall} petOn={petOn} petFeed={petFeed} onToast={setToast} rankingTab={stageOpen(2)}
               activities={liveActivities} onOpenActivity={goToActivity}
               onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />
           ) : (
             <ReadingHub key={`${classId}:${myUid}`} classId={classId} user={user} isTeacher={admin} bookSearchOn={bookSearchEnabled(currentClass)} petOn={petOn}
               petFeed={petFeed} myFruit={myFruit} petPreview={petPreview}
-              plazaOn={plazaOn(currentClass)} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} classroom={classroomProps}
-              plazaCall={0} classControls={<>{readingClassControls}<ReadingBadgeButton /></>} rankingTab={stageOpen(2)}
+              plazaOn={plazaOpenHere} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} classroom={classroomProps}
+              plazaCall={plazaCall} classControls={<>{readingClassControls}<ReadingBadgeButton /></>} rankingTab={stageOpen(2)}
               activities={liveActivities} onOpenActivity={goToActivity} activitiesOn
               initialBookId={searchParams.get("book")} initialTab={searchParams.get("tab") || "library"}
               onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />

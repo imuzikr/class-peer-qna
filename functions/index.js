@@ -24,6 +24,7 @@ const {
 } = require("firebase-functions/v2/firestore");
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { purgeClassData } = require("./purgeClass");
+const { purgePlazaStudent, purgePlazaClass } = require("./plazaLive");
 const { setGlobalOptions } = require("firebase-functions/v2");
 const admin = require("firebase-admin");
 
@@ -352,7 +353,21 @@ async function purgeStudentData(uid, warnings) {
         db.doc(`classes/${classId}/readingMembers/${uid}`).delete(),
         db.doc(`classes/${classId}/readingRank/current`).delete(),
         db.doc(`classes/${classId}/readingTop/current`).delete(),
+        // 책 광장의 공유 사본 — 그 학생의 책 목록 · 책 · 그 학생이 쓴 댓글과 그 학생 책에 달린 댓글 · 댓글 이력
+        db.doc(`classes/${classId}/plazaShelves/${uid}`).delete(),
       ]);
+      const plazaCol = (name) => db.collection(`classes/${classId}/${name}`);
+      await deleteByQuery(plazaCol("plazaBooks").where("uid", "==", uid), warnings, "책 광장의 책");
+      await deleteByQuery(plazaCol("plazaComments").where("uid", "==", uid), warnings, "책 광장 댓글(쓴 것)");
+      await deleteByQuery(plazaCol("plazaComments").where("ownerUid", "==", uid), warnings, "책 광장 댓글(받은 것)");
+      await deleteByQuery(plazaCol("plazaCommentLog").where("uid", "==", uid), warnings, "책 광장 댓글 이력(쓴 것)");
+      await deleteByQuery(plazaCol("plazaCommentLog").where("ownerUid", "==", uid), warnings, "책 광장 댓글 이력(받은 것)");
+      // 책 광장의 실시간 자료(입장권 · 자리 · 광장 대화에 남긴 말) — Realtime Database(functions/plazaLive.js)
+      try {
+        await purgePlazaStudent(admin, classId, uid);
+      } catch (e) {
+        warnings.push(`책 광장 실시간 자료: ${e && e.message}`);
+      }
     }
     await db.recursiveDelete(db.collection(`users/${uid}/reading`));
     await db.recursiveDelete(db.collection(`users/${uid}/readingRequests`));
@@ -563,6 +578,12 @@ exports.deleteClass = onCall({ enforceAppCheck: true }, async (request) => {
   // 무엇을 지우는지·빠뜨린 게 없는지는 tests/rules/deleteClass.test.mjs가
   // 에뮬레이터에서 실제로 심어 보고 확인합니다.
   const warnings = await purgeClassData(db, classId, deleteAttachedFilesAdmin);
+  // 책 광장의 실시간 자료(입장권 · 자리 · 광장 대화) — Realtime Database(functions/plazaLive.js)
+  try {
+    await purgePlazaClass(admin, classId);
+  } catch (e) {
+    warnings.push(`책 광장 실시간 자료: ${e && e.message}`);
+  }
 
   return { ok: warnings.length === 0, classId, warnings };
 });

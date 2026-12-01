@@ -6,6 +6,7 @@
 //  · connect: Firebase(Firestore/Auth/Storage/Installations = *.googleapis.com)
 //    + Cloud Functions(callable, *.cloudfunctions.net) + Pyodide CDN
 //    + reCAPTCHA Enterprise 검증 요청(www.google.com)
+//    + Realtime Database(*.firebasedatabase.app — 책 광장의 '함께 있는 친구들' · docs/reading.md)
 //  · img: Storage 등 https 이미지 + data/blob(미리보기·그리기)
 //  · worker/blob: 파이썬 실행 Web Worker
 //  · frame: 구글/Firebase 인증 팝업 + reCAPTCHA Enterprise 위젯 iframe
@@ -15,7 +16,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://cdn.jsdelivr.net https://apis.google.com https://www.google.com https://*.cloudfunctions.net wss://*.firebaseio.com data: blob:",
+  "connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://cdn.jsdelivr.net https://apis.google.com https://www.google.com https://*.cloudfunctions.net wss://*.firebaseio.com wss://*.firebasedatabase.app https://*.firebasedatabase.app data: blob:",
   "worker-src 'self' blob:",
   "frame-src 'self' https://class-peer-qna.firebaseapp.com https://apis.google.com https://accounts.google.com https://www.google.com",
   "object-src 'none'",
@@ -24,8 +25,16 @@ const csp = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// 책 광장의 '함께 있는 친구들'이 쓰는 Realtime Database 주소(싱가포르). 비밀이 아닌 공개 주소라
+// Firebase 웹 설정(lib/firebase.js)처럼 코드에 둡니다 — 환경 변수로 넣으면 그 값이 이깁니다.
+// 화면(lib/data/plazaLive.js)과 서버(lib/server/readingService.js)가 같은 이름으로 읽습니다.
+const READING_DATABASE_URL =
+  process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL ||
+  "https://class-peer-qna-default-rtdb.asia-southeast1.firebasedatabase.app";
+
 const nextConfig = {
   reactStrictMode: true,
+  env: { NEXT_PUBLIC_FIREBASE_DATABASE_URL: READING_DATABASE_URL },
 
   // 린트는 빌드가 아니라 `npm run lint`로 따로 돌립니다(보고만 — 루트
   // eslint.config.mjs 머리말). ESLint는 tools/lint에만 설치돼 있어, 빌드가

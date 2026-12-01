@@ -36,6 +36,16 @@ export async function makeEnv(projectId, { storage = false } = {}) {
   });
 }
 
+// Realtime Database 규칙(database.rules.json — 책 광장의 실시간)을 올린 시험 환경.
+const DATABASE_RULES_PATH = resolve(here, "../../database.rules.json");
+export async function makeDatabaseEnv(projectId) {
+  const [host, port] = (process.env.FIREBASE_DATABASE_EMULATOR_HOST || "127.0.0.1:9000").split(":");
+  return initializeTestEnvironment({
+    projectId,
+    database: { rules: readFileSync(DATABASE_RULES_PATH, "utf8"), host, port: Number(port) },
+  });
+}
+
 // ── 로그인 컨텍스트 ──
 // 이 앱의 규칙은 role을 커스텀 클레임에서 읽습니다(users 문서가 아님).
 // email_verified는 초기 관리자 판정에 쓰이므로 항상 넣어 둡니다.

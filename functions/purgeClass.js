@@ -33,6 +33,10 @@ const CLASS_SUBCOLLECTIONS = [
   "readingMembers",    // 책 봄 — 학생마다의 반 집계(경험치 · 뱃지 수) · 서버만 읽고 씀(docs/reading.md)
   "readingRank",       // 책 봄 — 저장해 둔 반 순위 장
   "readingTop",        // 책 봄 — 저장해 둔 독서 TOP 3 장
+  "plazaShelves",      // 책 광장 — 학생마다의 책 목록(공유 사본 · 서버만 씀)
+  "plazaBooks",        // 책 광장 — 책마다의 독서 발자국 · 한 권의 책
+  "plazaComments",     // 책 광장 — 댓글(실명 이름표)
+  "plazaCommentLog",   // 책 광장 — 댓글 이력(고치기 전 글 · 지운 글)
 ];
 
 // classId 필드로 묶여 있는 최상위 컬렉션들.

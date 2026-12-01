@@ -21,8 +21,8 @@
 | 단계 | 여는 것 | 상태 |
 |---|---|---|
 | 1 | 서버 · 책꽂이 · 독서 발자국 · 한 권의 책 · 경험치 · 레벨 · 뱃지 · 도서 검색(카카오 — 기본 꺼짐) | 미리 보기에서 확인함(2026-12-01 — 읽기 · 저장 · 교사 화면) |
-| 2 | 리더보드 · 독서 맵 · 독서 TOP 3(상단바 가운데 — 전광판 자리) · 학생 캐릭터 · 학생 펫(미리보기 · 먹이) · '우리 반 랭킹' 탭 | 코드 완료(`READING_STAGE` 2) · 미리 보기 확인 대기 |
-| 3 | 책 광장 · 교실 · 광장 대화(Realtime Database) | 잠김 |
+| 2 | 리더보드 · 독서 맵 · 독서 TOP 3(상단바 가운데 — 전광판 자리) · 학생 캐릭터 · 학생 펫(미리보기 · 먹이) · '우리 반 랭킹' 탭 | 미리 보기에서 확인함(2026-12-01) |
+| 3 | 책 광장 · 교실 · 광장 대화(Realtime Database) | 코드 완료(`READING_STAGE` 3) · 규칙 두 개 게시 · 미리 보기 확인 대기 |
 | 4 | 개인 아지트 | 잠김 |
 
 - 잠금은 `lib/readingRollout.js` 한 곳입니다. 아직 열지 않은 단계의 기능은 **반 설정과 상관없이 꺼진 것으로** 판정합니다 — 화면도 서버도 같은 함수를 씁니다(`lib/reading.js`의 `rankingEnabled` · `readingTopOn` · `plazaOn` · `hideoutOn`, `lib/readingPet.js`의 `petEnabled`, `lib/readingCharacter.js`의 `characterChoiceEnabled`). 책 봄 설정 화면도 열린 단계의 스위치만 그립니다(`featureOpen`).
@@ -32,7 +32,7 @@
 ### 다음 단계에서 할 일 (아직 안 한 것)
 
 - **2단계에서 남긴 것**: 개인정보처리방침(`components/policies/PrivacyContent.jsx`)에 '책 봄의 순위에 실명이 반 친구에게 보인다'는 안내(문구는 선생님이 정함) · 책나눔의 '첫 만남'(반에 막 들어온 학생의 큰 알 화면)과 '내 프로필' 창 안의 캐릭터 · 펫 칸은 옮기지 않음.
-- **3단계**: Firebase 콘솔에서 Realtime Database 켜기 · `database.rules.json` 게시(파일은 이미 있음 — 아직 게시하지 않음) · `NEXT_PUBLIC_FIREBASE_DATABASE_URL` · CSP `connect-src`에 `wss://*.firebasedatabase.app` · Firestore 규칙에 `plazaShelves` · `plazaBooks` · `plazaComments` · `plazaCommentLog` 읽기 · 책방 페이지의 교실 묶음(`classroomProps` — 학생의 오늘 출석 · 자리표) · 상단바의 모두 이동 알림(`components/reading/ClassMoveBanner.jsx`) · 탈퇴 · 반 삭제 때 광장 자료와 실시간 자료 지우기 · App Check가 Realtime Database에 걸려 있는지 확인.
+- **3단계에서 남긴 것**: 반에서 빼기만 한 학생의 광장 입장권은 곧바로 걷지 않습니다(서버가 다시 내주지 않아 만료되면 사라짐) · App Check를 Realtime Database에 강제할지는 정하지 않음(지금은 규칙과 서버가 내주는 입장권으로 막음).
 - **4단계**: 아지트 그림 확인 · 교사의 '아지트 보기'.
 
 ## 2단계에서 배움나눔에 맞춘 것
@@ -43,6 +43,15 @@
 - **알**: 학생이 책 봄을 켠 반의 화면을 열면 상단바가 알을 한 번 받아 줍니다(무작위 · 알 단계 동안 비밀). 책나눔의 '첫 만남'은 없습니다.
 - **교사 명단의 펫**: 사용자 디렉터리(`lib/data/users.js`)가 `readingPet`을 싣고 `lib/roster.js`가 `pet`으로 붙입니다. 학생마다 이 반에 들어온 날은 펫 먹이를 켠 반의 책 봄을 연 동안에만 따로 받습니다(`subscribeClassJoinDates` — `lib/data/rewards.js`).
 - **순위의 이름**: 서버가 프로필의 실명을 싣되, 옛 계정처럼 실명 칸에 '학번+이름'이 한 덩이로 든 경우 학번과 이름으로 가릅니다(`lib/workspaceName.js` — 화면의 명단과 같은 셈 · `lib/server/readingService.js`의 `plazaIdentity`).
+
+## 3단계에서 배움나눔에 맞춘 것
+
+- **Realtime Database**: 주소(싱가포르)는 `next.config.mjs`가 `NEXT_PUBLIC_FIREBASE_DATABASE_URL`의 기본값으로 넣습니다(공개 주소 — Vercel 환경 변수로 넣으면 그 값이 이김). CSP `connect-src`에 `*.firebasedatabase.app`을 더했습니다. 규칙은 `database.rules.json`(책나눔 것 그대로) — **`npm run deploy`가 저절로 올리지 않습니다**. `npm run deploy -- --database-only` 또는 콘솔의 Realtime Database → 규칙에 붙여 넣습니다.
+- **Firestore 규칙**: `classes/{c}` 아래 `plazaShelves` · `plazaBooks` · `plazaComments`(반 학생은 책 봄과 책 광장을 켠 반에서만 읽음) · `plazaCommentLog`(담당 교사 · 관리자만) — 읽기만 열고 쓰기는 서버만. 시험 `tests/rules/plaza.test.mjs` · `tests/rules/plazaLive.test.mjs`(규칙 시험이 Realtime Database 에뮬레이터도 띄움).
+- **교실의 출석 · 자리표**: 배움나눔의 것을 그대로 읽습니다 — 자리표는 `seatLayouts/default`, 출석은 공부방의 '출석하기'와 같은 기록(`markStudyAttendance`). 책방 페이지(`app/books/page.js`)가 묶음(`classroomProps`)을 만들어 무대에 넘깁니다. 학생의 오늘 출석은 교실을 켠 반의 책 봄을 연 동안에만 한 건 구독합니다(`subscribeMyAttendanceOn`). 무대의 '자리 배정하기'는 공부방의 수업 관리로 갑니다.
+- **모두 이동**(선생님의 '모두 교실로 · 모두 광장으로'): 알림 띠(`components/reading/ClassMoveBanner.jsx`)는 상단바가 아니라 **책방 페이지가, 교실을 켠 반의 책 봄 · 리더보드를 보는 동안에만** 답니다. 책나눔은 어느 화면에 있든 책 광장으로 데려오지만, 배움나눔은 공부방 · 질문방 · 독서 활동처럼 글을 쓰는 화면이 많아 그 화면의 학생은 데려오지 않습니다. 신호는 반 목록을 받는 그 자리에서 먼저 먹입니다(`moveWatchRef` — 그린 뒤에만 먹이면 10초를 세지 않고 곧바로 옮겨 감).
+- **공부방의 '출석하기' 단추**: 책나눔은 교실의 출석부로 출석을 확인한 날에 그 단추를 가립니다(제자리에 앉아야만 출석). 배움나눔의 공부방 단추는 건드리지 않았습니다 — 가릴지는 선생님이 정합니다.
+- **탈퇴 · 반 삭제**: `functions/index.js`가 광장의 공유 사본과 댓글 · 댓글 이력을 지우고, `functions/plazaLive.js`가 Realtime Database의 입장권 · 자리 · 광장 대화를 지웁니다.
 
 ## 화면 — 어디서 여나
 
@@ -99,7 +108,7 @@
 
 ## 배포 차례
 
-1. **규칙**(Firestore) — 가입 규칙에 `readingPet` · `readingLevel` 막는 두 줄. 옛 규칙에서도 앱은 돕니다(막는 쪽이라).
+1. **규칙**(Firestore) — 가입 규칙에 `readingPet` · `readingLevel` 막는 두 줄(1단계) · 책 광장 사본 읽기(3단계 — 이것이 없으면 광장에 친구의 책이 안 보임). **Realtime Database 규칙**(3단계 — 없으면 함께 있는 친구들 · 광장 대화가 안 됨).
 2. **함수** — `purgeStudentData`의 책 봄 기록 지우기. 안 올려도 앱은 돌지만, 탈퇴한 학생의 서재가 남습니다.
 3. **Vercel 환경 변수**(위 '서버') — Production · Preview.
 4. **앱** — 작업 브랜치의 미리 보기에서 확인한 뒤 main.

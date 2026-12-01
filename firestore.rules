@@ -657,6 +657,43 @@ service cloud.firestore {
                     || (isTeacher() && resource.data.createdBy == uid()
                         && resource.data.get('archived', false) == true);
 
+      // ── 책 광장 — 공유 사본(lib/readingPlaza.js · docs/reading.md) ────────────────
+      //  책 봄의 셋째 탭. 반 친구와 나누는 독서 발자국 · '한 권의 책'과 그 댓글입니다 — 광장을 켠 반에서는
+      //  그 반에서 쓴 글이 모두 실립니다(학생이 고르는 것이 없음 · 선생님 결정).
+      //   · plazaShelves/{학생 uid}     학생마다 한 장 — 광장에 보이는 책 목록
+      //   · plazaBooks/{학생uid_책id}   책마다 한 장 — 독서 발자국 · 한 권의 책
+      //   · plazaComments/{id}         댓글
+      //   · plazaCommentLog/{id}       댓글 이력(고치기 전 글 · 지운 글) — 담당 교사 · 관리자만 읽음
+      //  넷 다 **서버(Vercel API · Admin SDK)만 씁니다.** 그래서 여기서는 **읽기만** 엽니다.
+      //   · 학생: 같은 반이고 **그 반이 책 봄과 책 광장을 켰을 때만**. 끈 반의 학생은 사본을 못 읽습니다 —
+      //     꺼 둔 동안에도 서버는 사본을 맞춰 두므로 이 판정(plazaOpenHere)을 풀지 마세요.
+      //   · 담당 교사 · 관리자: 늘.
+      //  서재 정본(users/{uid}/reading)과 반 집계(readingMembers · readingRank · readingTop)는 match가 없어
+      //  아무도 못 읽습니다. 시험 tests/rules/plaza.test.mjs.
+      function plazaOpenHere() {
+        let c = get(/databases/$(database)/documents/classes/$(cId)).data;
+        return c.get('readingEnabled', false) == true && c.get('plazaEnabled', false) == true;
+      }
+      function plazaReader() {
+        return signedIn() && (isAdmin() || ownsClass(cId) || (isClassMember(cId) && plazaOpenHere()));
+      }
+      match /plazaShelves/{studentUid} {
+        allow read: if plazaReader();
+        allow create, update, delete: if false;
+      }
+      match /plazaBooks/{bookKey} {
+        allow read: if plazaReader();
+        allow create, update, delete: if false;
+      }
+      match /plazaComments/{commentId} {
+        allow read: if plazaReader();
+        allow create, update, delete: if false;
+      }
+      match /plazaCommentLog/{logId} {
+        allow read: if signedIn() && (isAdmin() || ownsClass(cId));
+        allow create, update, delete: if false;
+      }
+
       // ── 언제든 질문하기(손들기) ─────────────────────────────
       //  · 경로 = classes/{classId}/questionSignals/{uid}
       //  · 학생은 자기 손들기만 켜고/끄고, 담당 교사는 반 전체 목록만 확인합니다.

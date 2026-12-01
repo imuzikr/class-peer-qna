@@ -34,7 +34,7 @@
 | `classes/{cId}.pyTarget` | [python.md](python.md) |
 | `meta/marquee` | [ui.md](ui.md) |
 | `users` · `users/{uid}/notifications` | [overview.md](overview.md) |
-| `users/{uid}/reading` · `readingRequests` · `classes/{cId}/readingMembers` · `readingRank` · `readingTop` (서버 전용) · 반 문서의 책 봄 스위치 | [reading.md](reading.md) |
+| `users/{uid}/reading` · `readingRequests` · `classes/{cId}/readingMembers` · `readingRank` · `readingTop` (서버 전용) · `plazaShelves` · `plazaBooks` · `plazaComments` · `plazaCommentLog` · Realtime Database의 `plaza` · `plazaAsk` · `plazaTalk` · 반 문서의 책 봄 스위치 | [reading.md](reading.md) |
 | `_attachments` (서버 전용) | [attachments.md](attachments.md) |
 
 ## 문서를 고칠 때
