@@ -39,7 +39,6 @@ import PresentationOverlay from "./PresentationOverlay";
 import CornellNoteDrawer from "./CornellNoteDrawer";
 import RewardCelebration from "./RewardCelebration";
 import FloatingHub from "./FloatingHub";
-import AppMarquee from "./AppMarquee";
 import { useRewardCelebration } from "@/lib/useRewardCelebration";
 import { useClassMembers } from "@/lib/useClassRoster";
 import { IconReport, IconPythonRunner, IconLogo, IconAnswer, IconBlackboard, IconBook, IconTrophy } from "./StatusIcons";
@@ -171,9 +170,7 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
   // 지금 보고 있는 반의 문서 하나 — '오늘의 활동'(`task`)이 여기 들어 있습니다.
   // 교사는 마지막으로 고른 반, 학생은 소속 반.
   //
-  // **전광판은 이제 여기서 안 읽습니다.** 반마다 따로였던 것을 배움나눔
-  // 전체에 하나로 옮겨(`meta/marquee`), `AppMarquee`가 제 구독을 스스로
-  // 겁니다 — 그래서 이 구독은 `task` 하나만을 위해 남습니다.
+  // 전광판은 상단바에서 내렸습니다(그 자리는 독서 TOP 3 — 아래 .topbar-mq-slot).
   //
   // 책 봄(독서 기록 · 성장 — docs/reading.md)의 단추도 이 문서를 봅니다 — 선생님이 그 반에서 켰을 때만
   // '책 봄'(과 리더보드)이 이동 메뉴에 섭니다. 반은 떠 있는 동그라미와 같은 값(quizClassId — 실서비스에서는
@@ -420,12 +417,12 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
 
           반과 무관하므로 `broadcastClassId`에 걸지 않습니다 — 반을 아직 안
           고른 교사, 질문방·리포트처럼 반이 없는 화면에도 그대로 섭니다. */}
-      {/* 책 봄을 켜고 '독서 TOP 3'를 끄지 않은 반에서는 이 자리에 **우리 반 독서 TOP 3**가 섭니다(선생님 결정 ·
-          docs/reading.md). 그 밖의 반 · 반이 없는 화면에서는 지금까지처럼 전광판입니다. */}
+      {/* 이 자리는 **우리 반 독서 TOP 3**입니다(선생님 결정 · 2026-12-01 "독서 TOP 3를 기본값으로" — docs/reading.md).
+          책 봄을 켜고 '독서 TOP 3'를 끄지 않은 반에서 서고, 그 밖의 반 · 반이 없는 화면에서는 비어 있습니다.
+          한때 여기 서던 전광판(AppMarquee — meta/marquee)은 상단바에서 내렸습니다. 되살리려면 선생님께 먼저 여쭙니다.
+          칸(.topbar-mq-slot)은 비어 있어도 남깁니다 — 좌우 묶음 사이의 남는 가로를 받는 자리입니다. */}
       <div className="topbar-mq-slot">
-        {reading.topOn
-          ? <ClassTopReaders classId={quizClassId} enabled charactersOn={reading.topCharacters} myUid={user?.uid ?? null} myCharacter={reading.myCharacter} />
-          : <AppMarquee isTeacher={admin} />}
+        {reading.topOn && <ClassTopReaders classId={quizClassId} enabled charactersOn={reading.topCharacters} myUid={user?.uid ?? null} myCharacter={reading.myCharacter} />}
       </div>
 
       {/* ④ 오른쪽 끝: 돌발 퀴즈 + 손들기 + 확성기 + 과일 뱃지 + 알림 + 프로필.

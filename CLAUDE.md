@@ -183,7 +183,7 @@ npm run test:reading-server     # 책 봄 서버 함수 에뮬레이터 검증 (
 | `functions/index.js` · `functions/attachmentGateway.js` | Cloud Functions · 첨부 게이트웨이 |
 | `firestore.rules` · `storage.rules` · `firestore.indexes.json` | 규칙(시험은 `tests/rules/`) · 색인 |
 | `lib/dates.js` · `lib/roster.js` · `lib/mockDocs.js` · `lib/modal.js` · `lib/popover.js` | 위 '두루 걸리는 규칙'의 한 곳들 |
-| `components/TopNav.jsx` | 상단바 — 수업 노트 서랍 · 축포 · 손들기 · 전광판(책 봄을 켠 반은 독서 TOP 3) · 떠 있는 동그라미를 다는 자리 |
+| `components/TopNav.jsx` | 상단바 — 수업 노트 서랍 · 축포 · 손들기 · 독서 TOP 3(책 봄을 켠 반 — 전광판은 내림) · 떠 있는 동그라미를 다는 자리 |
 | `components/RichTextEditor.jsx` | 서식 에디터 (variant: full/chat) |
 | `app/globals.css` · `app/styles/` | 스타일 입구 · 기능별 CSS 파일(원래 한 파일을 차례 그대로 자른 것) |
 
