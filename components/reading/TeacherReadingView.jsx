@@ -68,7 +68,7 @@ const PlazaTalkHistory = dynamic(() => import("./PlazaTalkHistory"), { ssr: fals
 //   누른 선생님이 세는 동안 광장에서 나와 명단을 보고 있었으면, 다 셌을 때 선생님도 광장으로 돌아갑니다('모두'에는
 //   선생님도 듭니다). 떠 있는 동안 값이 바뀔 때만입니다(처음 받은 값은 기준일 뿐).
 // petOn · petFeed — 학생 펫과 펫 먹이의 규칙(책방 페이지가 넘김 — 끈 반이면 배부름을 그리지 않음) · onToast — 알림 한 줄.
-export default function TeacherReadingView({ classId, user, roster = [], ownClasses = [], studentUid = null, onPickStudent, plazaOn = false, initialTab = "library", plazaCall = 0, petOn = false, petFeed = null, onToast = null, introHeading = null, ...hubProps }) {
+export default function TeacherReadingView({ classId, user, roster = [], ownClasses = [], studentUid = null, onPickStudent, plazaOn = false, initialTab = "library", plazaCall = 0, petOn = false, petFeed = null, onToast = null, introHeading = null, onTabChange = null, ...hubProps }) {
   const student = roster.find((s) => s.uid === studentUid) || roster[0] || null;
   // 펫 먹이 — 학생마다의 배부름(명단이 싣고 온 프로필의 펫으로 셈 · 체험반은 이 브라우저 안의 펫)
   const feedOn = petOn && !!petFeed?.on;
@@ -114,9 +114,19 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
   const [plazaOpen, setPlazaOpen] = useState(initialTab === "plaza");
   const [startInHideout, setStartInHideout] = useState(false);
   const [startInHideoutRoom, setStartInHideoutRoom] = useState("classroom");
+  // 책 광장에 들어갈 방 — null이면 마지막에 있던 방(명단 위 '책 광장 들어가기'), "plaza" · "classroom"이면 그 방(아지트 보기의
+  // '광장으로 · 교실로' — 선생님 요청 · 2026-12-01)
+  const [startRoom, setStartRoom] = useState(null);
   const [galleryOpen, setGalleryOpen] = useState(initialTab === "hideout");
   const galleryAvailable = !!hubProps.hideoutOn;
   const galleryActive = galleryOpen && galleryAvailable;
+  // 보던 곳을 주소(?tab=)에 적어 둡니다(선생님 요청 · 2026-12-01 — 책 광장 · 교실에서 새로고침하면 명단으로 돌아갔음).
+  // 책 광장(교실 · 선생님의 아지트 포함)은 plaza — 어느 방이었는지는 이 기기가 기억합니다(마지막 방). 아지트 보기는 hideout,
+  // 명단 · 학생 화면은 칸을 뺍니다. 새로고침하면 위의 처음 값(initialTab)이 그 자리를 다시 엽니다.
+  const tabChangeRef = useRef(onTabChange);
+  tabChangeRef.current = onTabChange;
+  const urlTab = plazaOpen && plazaOn ? "plaza" : galleryActive ? "hideout" : null;
+  useEffect(() => { tabChangeRef.current?.(urlTab); }, [urlTab]);
   // '아지트 보기'를 누르기 전에 준비해 둡니다(배움나눔 · 선생님 신고 "화면이 뜨기까지 2초") — 목록의 코드를 미리 내려받고,
   // 잠든 서버를 미리 깨웁니다(lib/data/readingHideout.js의 warmClassHideouts — 반 문서 한 장 · 45초에 한 번).
   // 이 화면을 열 때 한 번, 그 단추에 마우스를 올리거나 초점이 갈 때 한 번 더(오래 머문 뒤에 누르는 경우).
@@ -148,9 +158,10 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
     setGalleryOpen(false);
   }
   // 책 광장으로 — 명단 위 '책 광장 들어가기'와 아지트 보기의 '광장으로'(선생님 요청 · 2026년 11월)가 같은 길. 나오면 명단으로.
-  function openPlaza() {
+  function openPlaza(room = null) {
     setGalleryOpen(false);
     setStartInHideout(false);
+    setStartRoom(room === "plaza" || room === "classroom" ? room : null);
     setPlazaOpen(true);
   }
   useEffect(() => { if (!galleryAvailable) setGalleryOpen(false); }, [galleryAvailable]);
@@ -169,7 +180,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
   useEffect(() => {
     if (plazaCall === seenCall.current) return;
     seenCall.current = plazaCall;
-    if (plazaCall && plazaOn) { setGalleryOpen(false); setStartInHideout(false); setPlazaOpen(true); }
+    if (plazaCall && plazaOn) { setGalleryOpen(false); setStartInHideout(false); setStartRoom(null); setPlazaOpen(true); }
   }, [plazaCall, plazaOn]);
   useEffect(() => {
     // Consume the initial navigation request after the wrapper mounts. Keeping
@@ -181,7 +192,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
       <>
       {introHeading && <div className="books-head">{introHeading}</div>}
       <div className="reading-teacher">
-        <TeacherPlaza key={classId} classId={classId} user={user} characterOn={hubProps.characterOn} classroom={hubProps.classroom} hideoutOn={hubProps.hideoutOn} initialHideout={startInHideout} initialHideoutRoom={startInHideoutRoom} plazaCall={plazaCall} talkOn={plazaOn && !!hubProps.talkOn}
+        <TeacherPlaza key={classId} classId={classId} user={user} characterOn={hubProps.characterOn} classroom={hubProps.classroom} hideoutOn={hubProps.hideoutOn} initialHideout={startInHideout} initialHideoutRoom={startInHideoutRoom} startRoom={startRoom} plazaCall={plazaCall} talkOn={plazaOn && !!hubProps.talkOn}
           onExit={() => { setStartInHideout(false); setPlazaOpen(false); }} />
       </div>
       </>
@@ -200,7 +211,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
       <div className="reading-teacher-intro" ref={setIntroSlot} />
       <aside className="reading-teacher-rail" aria-label="책 광장 입구와 학생 명단">
         {plazaOn && (
-          <button type="button" className="reading-teacher-plaza" onClick={openPlaza}>
+          <button type="button" className="reading-teacher-plaza" onClick={() => openPlaza()}>
             <strong>책 광장 들어가기 <span aria-hidden="true">→</span></strong>
             <small>{hubProps.classroom?.on ? "광장의 포털로 교실에도 가요" : "학생들의 책과 글을 함께 봐요"}</small>
           </button>
@@ -236,10 +247,11 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
             <button type="button" className="btn-primary" disabled={recalling} onClick={() => recall(student)}>{recalling ? "불러 주는 중…" : "불러 주기"}</button>
           </div>
         )}
-        {galleryActive ? <TeacherHideoutBrowser key={`${classId}:${user?.uid}`} classId={classId} user={user} roster={roster} characterOn={hubProps.characterOn} petOn={petOn} petFeed={petFeed} onClose={closeGallery} onPlaza={plazaOn ? openPlaza : null} cardSlot={headAside} />
+        {galleryActive ? <TeacherHideoutBrowser key={`${classId}:${user?.uid}`} classId={classId} user={user} roster={roster} characterOn={hubProps.characterOn} petOn={petOn} petFeed={petFeed} onClose={closeGallery} onPlaza={plazaOn ? () => openPlaza("plaza") : null}
+            onClassroom={plazaOn && hubProps.classroom?.on ? () => openPlaza("classroom") : null} cardSlot={headAside} />
           : student ? <ReadingHub key={`${classId}:${student.uid}`} classId={classId} user={user} isTeacher student={{ uid: student.uid, name: student.name, pet: pets.get(student.uid) ?? null }} plazaOn={plazaOn} petOn={petOn} petFeed={studentFeed} initialTab={hubTab} introApart introSlot={introSlot} {...hubProps}
           onOpenHideoutGallery={() => { setHistoryFor(null); setGalleryOpen(true); }}
-          onOpenOwnHideout={(origin) => { setStartInHideoutRoom(origin === "plaza" ? "plaza" : "classroom"); setStartInHideout(true); setPlazaOpen(true); }}
+          onOpenOwnHideout={(origin) => { setStartInHideoutRoom(origin === "plaza" ? "plaza" : "classroom"); setStartInHideout(true); setStartRoom(null); setPlazaOpen(true); }}
           teacherTools={stageOpen(3) && (
             <div className="reading-teacher-tools">
               {/* 설명 글(small)은 책꽂이 칸이 좁으면 감춥니다 — 그때는 마우스를 올리면 뜨는 title이 같은 말을 합니다. */}

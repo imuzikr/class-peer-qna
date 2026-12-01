@@ -14,7 +14,7 @@ import "./teacher-hideout-browser.css";
 // onPlaza — 아지트를 보다가 곧바로 책 광장으로(선생님 요청 · 2026년 11월). 광장을 끈 반에서는 없음.
 // cardSlot — 책 봄 머리말 오른쪽 끝 빈자리(TeacherReadingView의 .books-head-aside). 고른 학생의 캐릭터 카드를 거기에 띄웁니다
 // (선생님 요청 · 2026년 11월 — 아지트 제목 줄이 카드 높이만큼 높아져 그림까지 여백이 컸음). 없으면 제목 줄 오른쪽 끝에.
-export default function TeacherHideoutBrowser({ classId, user, roster = [], characterOn = true, petOn = false, petFeed = null, onClose, onPlaza = null, cardSlot = null }) {
+export default function TeacherHideoutBrowser({ classId, user, roster = [], characterOn = true, petOn = false, petFeed = null, onClose, onPlaza = null, onClassroom = null, cardSlot = null }) {
   const [viewingUid, setViewingUid] = useState(null);
   const [snapshots, setSnapshots] = useState(() => new Map());
   const heading = useRef(null);
@@ -64,7 +64,7 @@ export default function TeacherHideoutBrowser({ classId, user, roster = [], char
 
   return <section className={`teacher-hideout-browser${student ? " is-viewing" : ""}`} aria-label="학생 아지트 열람">
     <div ref={gallery} hidden={!!student}>
-      <TeacherHideoutGallery classId={classId} user={user} roster={roster} onSelect={select} onLoaded={remember} onClose={onClose} onPlaza={onPlaza} />
+      <TeacherHideoutGallery classId={classId} user={user} roster={roster} onSelect={select} onLoaded={remember} onClose={onClose} onPlaza={onPlaza} onClassroom={onClassroom} />
     </div>
     {student && <div className="teacher-hideout-view">
       {/* 머리 한 줄(선생님 요청 · 2026년 11월) — 제목 바로 오른쪽에 이전 · 다음, 같은 줄 오른쪽 끝에 광장으로 · 학생 서재로.
@@ -82,6 +82,7 @@ export default function TeacherHideoutBrowser({ classId, user, roster = [], char
         </div>
         <nav className="teacher-hideout-navigation" aria-label="아지트 보기 메뉴">
           {onPlaza && <button type="button" onClick={onPlaza} title="책 광장으로 가요">광장으로</button>}
+          {onClassroom && <button type="button" onClick={onClassroom} title="교실로 가요">교실로</button>}
           <button type="button" onClick={onClose}>학생 서재로</button>
         </nav>
         {!cardSlot && card}
@@ -90,7 +91,7 @@ export default function TeacherHideoutBrowser({ classId, user, roster = [], char
       <ReadingHideout key={`${classId}:${student.uid}`} classId={classId} user={user} student={student} readOnly
         initialView={snapshots.has(student.uid) ? { classId, uid: student.uid, value: snapshots.get(student.uid) } : null}
         onLoaded={remember} characterOn={characterOn} petOn={petOn} petFeed={feed}
-        onDisabled={onClose} onExit={() => setViewingUid(null)} hideExitButton hideHeading />
+        onDisabled={onClose} onExit={() => setViewingUid(null)} hideExitButton hideHeading hidePanel />
     </div>}
   </section>;
 }

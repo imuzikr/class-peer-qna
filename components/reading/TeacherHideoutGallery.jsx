@@ -14,7 +14,7 @@ const studentName = (student) => student.realName || student.name || "학생";
 // 묶어 읽음). 한때 학생마다 한 번씩(넷씩 나란히) 불러, 학생이 스물몇 명이면 다 보이기까지 한참 걸렸습니다(선생님 신고).
 // 그 응답에 없는 학생(방금 들어온 학생 등)과, 묶음 요청이 실패했을 때는 예전처럼 학생마다 한 번씩 묻습니다 — '다시 불러오기'도
 // 그 길입니다. No ledger subscriptions, presence channels, profile listeners, or writes are started.
-export default function TeacherHideoutGallery({ classId, user, roster = [], onSelect, onClose, onLoaded, onPlaza = null }) {
+export default function TeacherHideoutGallery({ classId, user, roster = [], onSelect, onClose, onLoaded, onPlaza = null, onClassroom = null }) {
   const students = useMemo(() => {
     const seen = new Set();
     return roster.filter((student) => {
@@ -117,9 +117,11 @@ export default function TeacherHideoutGallery({ classId, user, roster = [], onSe
   return <section className="teacher-hideout-gallery" aria-label="우리 반 아지트">
     <header className="teacher-hideout-gallery-heading">
       <div><h2 ref={headingRef} tabIndex={-1}>우리 반 아지트 <span>{students.length}</span></h2><p>학생을 고르면 저장된 아지트를 둘러볼 수 있어요.</p></div>
-      {/* '광장으로'(선생님 요청 · 2026년 11월 — 아지트를 보다가 곧바로 책 광장으로) · '학생 서재로' — 같은 크기 두 칸 */}
-      {(onPlaza || onClose) && <div className="teacher-hideout-gallery-actions">
+      {/* '광장으로'(선생님 요청 · 2026년 11월 — 아지트를 보다가 곧바로 책 광장으로) · '교실로'(선생님 요청 · 2026-12-01 — 교실을 켠 반)
+          · '학생 서재로' — 같은 크기, 글자는 단추 한가운데 */}
+      {(onPlaza || onClassroom || onClose) && <div className="teacher-hideout-gallery-actions">
         {onPlaza && <button type="button" className="btn-ghost" onClick={onPlaza} title="책 광장으로 가요">광장으로</button>}
+        {onClassroom && <button type="button" className="btn-ghost" onClick={onClassroom} title="교실로 가요">교실로</button>}
         {onClose && <button type="button" className="btn-ghost" onClick={onClose}>학생 서재로</button>}
       </div>}
     </header>

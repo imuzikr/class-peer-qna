@@ -242,6 +242,14 @@ function BooksPageInner() {
     if (replace) router.replace(url, { scroll: false });
     else router.push(url);
   }
+  // 책 봄이 보던 탭을 주소에 적습니다(책 광장 · 교실에서 새로고침해도 그 자리 — 선생님 요청). 같은 값이면 건드리지 않고,
+  // ?tab=growth(다른 화면이 성장·뱃지 창을 열어 달라고 붙인 값)는 책꽂이에 있는 동안 그대로 둡니다.
+  function syncReadingTab(tab) {
+    const now = searchParams.get("tab") || null;
+    const next = tab || null;
+    if (now === next || (now === "growth" && !next)) return;
+    patchBooksQuery({ tab: next }, { replace: true });
+  }
   function setBooksView(v) {
     patchBooksQuery({ view: v });
   }
@@ -1175,7 +1183,7 @@ function BooksPageInner() {
               )}
               studentUid={searchParams.get("student")} onPickStudent={(uid) => patchBooksQuery({ student: uid }, { replace: true })} bookSearchOn={bookSearchEnabled(currentClass)}
               plazaOn={plazaOpenHere} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} initialTab={searchParams.get("tab") || "library"} classroom={classroomProps}
-              plazaCall={plazaCall} petOn={petOn} petFeed={petFeed} onToast={setToast} rankingTab={stageOpen(2)}
+              plazaCall={plazaCall} petOn={petOn} petFeed={petFeed} onToast={setToast} rankingTab={stageOpen(2)} onTabChange={syncReadingTab}
               activities={liveActivities} onOpenActivity={goToActivity}
               onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />
           ) : (
@@ -1184,7 +1192,7 @@ function BooksPageInner() {
               plazaOn={plazaOpenHere} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} classroom={classroomProps}
               plazaCall={plazaCall} classControls={<>{readingClassControls}<ReadingBadgeButton /></>} rankingTab={stageOpen(2)}
               activities={liveActivities} onOpenActivity={goToActivity} activitiesOn
-              initialBookId={searchParams.get("book")} initialTab={searchParams.get("tab") || "library"}
+              initialBookId={searchParams.get("book")} initialTab={searchParams.get("tab") || "library"} onTabChange={syncReadingTab}
               onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />
           )}
         </main>

@@ -219,3 +219,10 @@
 @media (prefers-reduced-motion: reduce) {
   .hideout-return-portal-art > .hideout-portal-swirl, .hideout-reveal { animation: none; }
 }
+/* 선생님의 학생 아지트 둘러보기(.hideout--solo — 선생님 요청 · 2026-12-01) — 소품 패널 없이 방 그림만 화면 가운데에 크게.
+   그림 폭은 화면 높이에 맞춥니다(머리줄 · 아래 안내 한 줄까지 한 화면에 — 아래 숫자는 그림 위아래에 놓이는 것들의 높이, 실측).
+   폭이 모자라면 칸 폭을 다 씁니다. 본인 방의 두 칸 배치는 그대로입니다. */
+.hideout.hideout--solo { --hideout-scene-max: calc((100dvh - 262px) * 1.5); padding-bottom: 8px; }
+.hideout--solo .hideout-layout { grid-template-columns: minmax(0, var(--hideout-scene-max)); justify-content: center; }
+.hideout--solo .hideout-room { position: static; }
+.hideout--solo .hideout-walk-help { margin: 8px 0 0; text-align: center; }

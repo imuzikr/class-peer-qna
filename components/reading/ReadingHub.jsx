@@ -69,7 +69,7 @@ const ReadingHideout = dynamic(() => import("./ReadingHideout"), { ssr: false, l
 // 학생이 한 명도 없는 반에서는 탭 줄 자체가 없어 들어갈 길이 없었고(주소에 ?tab=plaza를 붙여도), 학생이 있는
 // 반에서도 '○○의 독서 여정' 안에 섞여 입구로 보이지 않았습니다(선생님 신고). 틀의 클래스(.reading-hub--plaza)가
 // 학생 화면과 같아 '광장 탭'의 CSS(머리말 · 명단 · 옆 패널 가리기)가 그대로 듣습니다. 선생님에게는 펫 · 곧바로 열 책이 없습니다.
-export function TeacherPlaza({ classId, user, characterOn = true, classroom = null, hideoutOn = false, talkOn = false, initialHideout = false, initialHideoutRoom = "classroom", plazaCall = 0, onExit }) {
+export function TeacherPlaza({ classId, user, characterOn = true, classroom = null, hideoutOn = false, talkOn = false, initialHideout = false, initialHideoutRoom = "classroom", startRoom = null, plazaCall = 0, onExit }) {
   const [ownHideout, setOwnHideout] = useState(initialHideout);
   const [hideoutOrigin, setHideoutOrigin] = useState(initialHideoutRoom === "plaza" ? "plaza" : "classroom");
   const [plazaReturn, setPlazaReturn] = useState(null);
@@ -99,7 +99,7 @@ export function TeacherPlaza({ classId, user, characterOn = true, classroom = nu
       {inHideout
         ? <ReadingHideout key={`${classId}:${user.uid}`} classId={classId} user={user} characterOn={characterOn} petOn={false} returnRoom={hideoutOrigin} onDisabled={leaveHideout} onExit={leaveHideout} />
         : <ReadingPlaza key={plazaReturn?.key ?? "teacher-plaza"} classId={classId} user={user} isTeacher characterOn={characterOn} petOn={false} growthXp={null} initialBook={null}
-            initialRoom={plazaReturn?.room ?? (ownHideout ? hideoutOrigin : null)} onExit={onExit} classroom={classroom} hideoutOn={canHideout} onEnterHideout={enterHideout} talkOn={talkOn} />}
+            initialRoom={plazaReturn?.room ?? (ownHideout ? hideoutOrigin : null)} startRoom={startRoom} onExit={onExit} classroom={classroom} hideoutOn={canHideout} onEnterHideout={enterHideout} talkOn={talkOn} />}
     </PlazaExitContext.Provider>
   </section>;
 }
@@ -188,7 +188,7 @@ function Modal({ title, onClose, children, wide = false, busy = false }) {
 // 활동은 지우지 않습니다 — 칸만 감추고 값은 그대로 저장됩니다(다시 켜면 그대로).
 // introApart · introSlot — 교사 책 봄(TeacherReadingView)이 소개 카드를 명단 위 맨 윗줄(introSlot)에 띄우게 합니다(선생님 요청 ·
 //   2026년 11월). introApart인데 자리가 아직 없으면 카드를 그리지 않습니다(한 번 그렸다가 옮겨 가며 깜빡이지 않게).
-export default function ReadingHub({ classId, user, isTeacher = false, bookSearchOn = false, petOn = false, plazaOn = false, hideoutOn = false, talkOn = false, characterOn = true, rankingTab = true, onDisabled, activities = [], onOpenActivity, activitiesOn = true, initialBookId = null, initialTab = "library", student = null, classroom = null, plazaCall = 0, petFeed = null, myFruit = 0, petPreview = false, teacherTools = null, onOpenOwnHideout = null, onOpenHideoutGallery = null, introApart = false, introSlot = null, classControls = null }) {
+export default function ReadingHub({ classId, user, isTeacher = false, bookSearchOn = false, petOn = false, plazaOn = false, hideoutOn = false, talkOn = false, characterOn = true, rankingTab = true, onDisabled, activities = [], onOpenActivity, activitiesOn = true, initialBookId = null, initialTab = "library", student = null, classroom = null, plazaCall = 0, petFeed = null, myFruit = 0, petPreview = false, teacherTools = null, onOpenOwnHideout = null, onOpenHideoutGallery = null, onTabChange = null, introApart = false, introSlot = null, classControls = null }) {
   // student가 있으면 교사가 그 학생의 책 봄을 보는 읽기 전용 화면입니다(선생님 결정 — 감상·발자국까지 전부 보임).
   const readOnly = !!student?.uid;
   const viewUid = readOnly ? student.uid : user?.uid;
@@ -207,6 +207,13 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   const canHideout = hideoutOn && (readOnly || (!isTeacher && !!user?.uid));
   // ?tab=growth(분석 리포트의 '성장·뱃지 모두 보기')는 책꽂이를 열고, 떠 있는 동그라미의 성장·뱃지 창을 함께 엽니다(아래 badgeToken).
   const [tab, setTab] = useState(() => ((initialTab === "plaza" || initialTab === "ranking") && (plazaOn || rankingTab) ? thirdTab : initialTab === "hideout" && canHideout && readOnly ? "hideout" : "library"));
+  // 보던 탭을 주소(?tab=)에 적어 둡니다(선생님 요청 · 2026-12-01 — 책 광장 · 교실에서 새로고침하면 책꽂이로 돌아갔음).
+  // 광장 · 아지트는 plaza(어느 방이었는지는 이 기기가 기억 — 마지막 방), 우리 반 랭킹은 ranking, 책꽂이는 칸을 뺍니다.
+  // 본인 화면에서만 — 선생님이 학생 것을 보는 읽기 전용 화면의 주소는 TeacherReadingView가 맡습니다.
+  const tabChangeRef = useRef(onTabChange);
+  tabChangeRef.current = onTabChange;
+  const urlTab = readOnly ? undefined : tab === "plaza" || tab === "hideout" ? "plaza" : tab === "ranking" ? "ranking" : null;
+  useEffect(() => { if (urlTab !== undefined) tabChangeRef.current?.(urlTab); }, [urlTab]);
   // 선생님이 설정을 바꿔 셋째 탭이 달라지면(광장 ↔ 랭킹) 보던 탭도 따라갑니다.
   useEffect(() => { setTab((current) => (current === "plaza" || current === "ranking" ? thirdTab : current)); }, [thirdTab]);
   // 책꽂이(첫 탭)에서 '광장에서 보기'로 넘어갈 때 곧바로 열 책({ uid, bookId, place, key })

@@ -222,7 +222,7 @@ function routeAroundPeople(from, goal, people, room, { seat = null, portal = fal
 //     onMoveAll([선생님] 모두 이동 — 방 id를 받아 신호를 적음) }
 // talkOn — 광장 대화(관리자 설정의 '광장 대화' — lib/reading.js의 plazaTalkOn · 책 광장이 켜져 있어야 켬)
 // level — 내 독서 레벨(레벨 옷 · 책 봄이 넘김). 선생님은 무엇을 받든 늘 Lv.10 옷(선생님 결정).
-export default function ReadingPlaza({ classId, user, isTeacher = false, characterOn = true, petOn = false, petFeed = null, growthXp = null, level = null, fruits = 0, initialBook = null, onExit = null, classroom = null, hideoutOn = false, onEnterHideout = null, initialRoom = null, talkOn = false }) {
+export default function ReadingPlaza({ classId, user, isTeacher = false, characterOn = true, petOn = false, petFeed = null, growthXp = null, level = null, fruits = 0, initialBook = null, onExit = null, classroom = null, hideoutOn = false, onEnterHideout = null, initialRoom = null, startRoom = null, talkOn = false }) {
   const myUid = user?.uid;
   // 광장 대화 — 반 설정을 켰고, 이 배포가 함께 보기(실시간)를 쓸 때만(대화는 같은 연결로 오감)
   const talkLive = !!talkOn && plazaLiveConfigured() && !!myUid;
@@ -250,9 +250,18 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
   // 방 — 교실을 켠 반은 마지막에 있던 방에서 시작합니다. 책꽂이에서 '광장에서 보기'로 넘어왔으면 광장에서.
   const [roomId, setRoomId] = useState(() => {
     if (returningFromHideout) return initialRoom;
+    // startRoom — 들어올 방을 고른 입구([선생님] 아지트 보기의 '광장으로 · 교실로'). 설 자리는 그 방의 보통 자리입니다
+    if (startRoom === "plaza") return "plaza";
+    if (startRoom === "classroom" && classroomOn) return "classroom";
     return !initialBook && classroomOn && myUid && recall("localStorage", roomKey(classId, myUid)) === "classroom" ? "classroom" : "plaza";
   });
   const here = classroomOn && roomId === "classroom" ? "classroom" : "plaza";
+  // 입구가 방을 골라 들어왔으면(startRoom) 그 방을 '마지막 방'으로 적어 둡니다 — 새로고침해도 그 방에서 시작하게
+  const startedIn = useRef(startRoom === "plaza" || startRoom === "classroom" ? here : null);
+  useEffect(() => {
+    if (startedIn.current && classroomOn && myUid) remember("localStorage", roomKey(classId, myUid), startedIn.current);
+    startedIn.current = null;
+  }, [classroomOn, classId, myUid]);
   const room = plazaRoomOf(here, classroomOn, hideoutEntryOn);
   const [panel, setPanel] = useState(() => initialBook ? { place: initialBook.place || "stall", book: { uid: initialBook.uid, bookId: initialBook.bookId } } : null);
   // 교실 — [학생] 자리표(아직 못 받았으면 undefined · 없으면 null) · 앉아 있는 자리 · 고르는 중인 것 · 지금 A를 누르면 물을 것 ·
