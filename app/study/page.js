@@ -100,6 +100,7 @@ import ClassNotesTools from "@/components/ClassNotesTools";
 import { IconArchive } from "@/components/StatusIcons";
 import { updateLesson } from "@/lib/store";
 import PageTagline from "@/components/PageTagline";
+import { classroomRollToday } from "@/lib/reading";
 
 // 파이썬 실행기(CodeMirror 등)는 무거워 지연 로딩 → 초기 로드/전환 속도 개선
 const PythonRunner = dynamic(() => import("@/components/PythonRunner"), {
@@ -437,6 +438,12 @@ function StudyPageInner() {
   // 것으로 봅니다. store.js의 startClassAttendance/보안 규칙과 같은 기준.
   const attendanceOpenToday =
     !!currentClass?.attendanceOpen && currentClass?.attendanceOpenDate === todayAttendanceKey;
+  // 오늘 선생님이 교실(책 광장 안의 방)의 출석부로 출석을 확인한 반인가 — 그런 날에는 **제자리에 앉아 있어야만
+  // 출석**이라(선생님 결정), 아래 '출석하기' 단추를 그리지 않습니다. 안 가리면 앉지 않은 학생이 공부방에 와서
+  // 단추로 출석합니다(교실의 출석시작이 같은 '출석 열기' 칸을 함께 켜므로). '출석 관리' 창으로만 출석을 받은 날 ·
+  // 교실을 켜지 않은 반은 지금까지처럼 단추로 출석합니다. 가리는 것은 화면이고 규칙은 그대로입니다
+  // (판정 lib/reading.js의 classroomRollToday · docs/reading.md).
+  const classroomRollDay = classroomRollToday(currentClass, todayAttendanceKey);
 
   // 자리표 색칠용 — 오늘 출석한 학생 집합.
   // 아직 출석을 시작하지도, 기록이 하나도 남지도 않았다면 null을 주어
@@ -794,6 +801,7 @@ function StudyPageInner() {
   }
 
   async function handleAttendance() {
+    if (classroomRollDay) return; // 교실에서 출석을 확인한 날 — 제자리에 앉아야만 출석
     if (!classId || !user || attending || admin || attendedToday || !attendanceOpenToday) return;
     setAttending(true);
     try {
@@ -943,6 +951,8 @@ function StudyPageInner() {
                     <h1>🧩 공부방</h1>
                     {!admin && currentClass && (
                       <>
+                        {/* 교실의 출석부로 출석을 확인한 날에는 이 단추를 그리지 않습니다(위 classroomRollDay) */}
+                        {!classroomRollDay && (
                         <button
                           className={`btn-ghost study-attend-btn${attendedToday ? " done" : ""}`}
                           onClick={handleAttendance}
@@ -957,6 +967,7 @@ function StudyPageInner() {
                         >
                           {attendedToday ? "출석 완료" : "출석하기"}
                         </button>
+                        )}
                         {/* 자리 배치 — 선생님이 정해 둔 자리에서 내 자리를
                             찾는 창입니다. 출석과는 무관해서(색이 출석/결석이
                             아니라 '내 자리/남의 자리') 출석 단추들 왼쪽이
