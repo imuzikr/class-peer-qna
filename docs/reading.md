@@ -20,8 +20,8 @@
 
 | 단계 | 여는 것 | 상태 |
 |---|---|---|
-| 1 | 서버 · 책꽂이 · 독서 발자국 · 한 권의 책 · 경험치 · 레벨 · 뱃지 · 도서 검색(카카오 — 기본 꺼짐) | 코드 완료 · 미리 보기 확인 대기 |
-| 2 | 리더보드 · 독서 맵 · 독서 TOP 3(상단바 가운데 — 전광판 자리) · 학생 캐릭터 · 학생 펫(미리보기 · 먹이) · '우리 반 랭킹' 탭 | 잠김 |
+| 1 | 서버 · 책꽂이 · 독서 발자국 · 한 권의 책 · 경험치 · 레벨 · 뱃지 · 도서 검색(카카오 — 기본 꺼짐) | 미리 보기에서 확인함(2026-12-01 — 읽기 · 저장 · 교사 화면) |
+| 2 | 리더보드 · 독서 맵 · 독서 TOP 3(상단바 가운데 — 전광판 자리) · 학생 캐릭터 · 학생 펫(미리보기 · 먹이) · '우리 반 랭킹' 탭 | 코드 완료(`READING_STAGE` 2) · 미리 보기 확인 대기 |
 | 3 | 책 광장 · 교실 · 광장 대화(Realtime Database) | 잠김 |
 | 4 | 개인 아지트 | 잠김 |
 
@@ -31,16 +31,25 @@
 
 ### 다음 단계에서 할 일 (아직 안 한 것)
 
-- **2단계**: 상단바 가운데의 전광판(`AppMarquee`)을 독서 TOP 3(`components/ClassTopReaders.jsx`)로 바꿈(선생님 결정) — 그 CSS(`.top-readers-*`)를 책나눔에서 옮김 · 교사 명단(`lib/roster.js`)에 학생의 `readingPet`과 들어온 날(`joinedAt`)을 실음(펫 먹이) · '내 프로필'에 캐릭터 고르기 · 상단바의 알 받기와 첫 만남(`components/reading/StudentWelcome.jsx`) · 개인정보처리방침에 '실명이 반 친구에게 보인다'는 안내 · 서버가 순위에 싣는 이름(`profile.realName`)에 옛 계정의 '학번+이름' 한 덩이를 가르는 셈(`splitWorkspaceName`)을 적용.
+- **2단계에서 남긴 것**: 개인정보처리방침(`components/policies/PrivacyContent.jsx`)에 '책 봄의 순위에 실명이 반 친구에게 보인다'는 안내(문구는 선생님이 정함) · 책나눔의 '첫 만남'(반에 막 들어온 학생의 큰 알 화면)과 '내 프로필' 창 안의 캐릭터 · 펫 칸은 옮기지 않음.
 - **3단계**: Firebase 콘솔에서 Realtime Database 켜기 · `database.rules.json` 게시(파일은 이미 있음 — 아직 게시하지 않음) · `NEXT_PUBLIC_FIREBASE_DATABASE_URL` · CSP `connect-src`에 `wss://*.firebasedatabase.app` · Firestore 규칙에 `plazaShelves` · `plazaBooks` · `plazaComments` · `plazaCommentLog` 읽기 · 책방 페이지의 교실 묶음(`classroomProps` — 학생의 오늘 출석 · 자리표) · 상단바의 모두 이동 알림(`components/reading/ClassMoveBanner.jsx`) · 탈퇴 · 반 삭제 때 광장 자료와 실시간 자료 지우기 · App Check가 Realtime Database에 걸려 있는지 확인.
 - **4단계**: 아지트 그림 확인 · 교사의 '아지트 보기'.
+
+## 2단계에서 배움나눔에 맞춘 것
+
+- **상단바 가운데**: 책 봄을 켜고 '독서 TOP 3'를 끄지 않은 반에서는 `components/ClassTopReaders.jsx`가 서고, 그 밖의 반 · 반이 없는 화면에서는 지금까지처럼 전광판(`AppMarquee`)입니다(`components/TopNav.jsx`). 선생님은 '전광판을 TOP 3로 교체'를 말씀하셨고, 책 봄을 안 쓰는 반 · 다른 선생님 반의 전광판까지 없앨지는 아직 여쭙는 중입니다 — 완전히 없애려면 그 한 줄의 `: <AppMarquee … />`를 `null`로 바꿉니다. CSS는 `app/styles/63-reading-topbar.css`.
+- **상단바의 책 봄 일**(TOP 3를 세울지 · 내 캐릭터 · 알 받기 · 펫 먹이 알림)은 `components/reading/useTopbarReading.js` 한 곳입니다. 상단바가 이미 구독하는 반 문서로 판정하고, 책 봄의 자료 함수(`lib/data/reading.js`)는 **캐릭터나 펫을 쓰는 반에서만** 내려받습니다 — 책 봄을 안 켠 반의 화면은 그대로입니다.
+- **내 캐릭터**: 프로필 메뉴의 **'내 캐릭터'**(`components/UserProfile.jsx` — 책 봄과 학생 캐릭터를 켠 반에서만)가 고르기 창(`components/reading/CharacterChooser.jsx`)을 엽니다. 프로필 동그라미의 얼굴은 지금까지처럼 이모지입니다(질문방의 익명 닉네임과 함께 쓰는 자리라 바꾸지 않음). 리더보드의 내 줄에서도 고릅니다.
+- **알**: 학생이 책 봄을 켠 반의 화면을 열면 상단바가 알을 한 번 받아 줍니다(무작위 · 알 단계 동안 비밀). 책나눔의 '첫 만남'은 없습니다.
+- **교사 명단의 펫**: 사용자 디렉터리(`lib/data/users.js`)가 `readingPet`을 싣고 `lib/roster.js`가 `pet`으로 붙입니다. 학생마다 이 반에 들어온 날은 펫 먹이를 켠 반의 책 봄을 연 동안에만 따로 받습니다(`subscribeClassJoinDates` — `lib/data/rewards.js`).
+- **순위의 이름**: 서버가 프로필의 실명을 싣되, 옛 계정처럼 실명 칸에 '학번+이름'이 한 덩이로 든 경우 학번과 이름으로 가릅니다(`lib/workspaceName.js` — 화면의 명단과 같은 셈 · `lib/server/readingService.js`의 `plazaIdentity`).
 
 ## 화면 — 어디서 여나
 
 - **상단바**: 지금 반이 책 봄을 켰으면 '책방' 오른쪽에 **'책 봄'**(→ `/books?area=reading`)이 섭니다. 판정은 상단바가 이미 구독하는 반 문서 하나(`components/TopNav.jsx`의 `classDoc`)로 합니다 — 읽기가 늘지 않습니다. 2단계부터 '리더보드'도 같은 자리에 섭니다.
 - **책방 페이지**(`app/books/page.js`)가 주소의 `?area=`로 세 화면을 엽니다(활동 주소 `?activity=`에서는 서지 않음).
   - `reading` — 학생은 `components/reading/ReadingHub.jsx`(제 책꽂이), 교사는 `components/reading/TeacherReadingView.jsx`(왼쪽 학생 명단 · 고른 학생의 책꽂이 — 읽기 전용, 책 정보 고치기만 예외).
-  - `leaderboard` — `components/reading/ReadingLeaderboard.jsx`(2단계).
+  - `leaderboard` — `components/reading/ReadingLeaderboard.jsx`(독서 맵 · 독서 랭킹 — 리더보드를 끄지 않은 반).
   - `settings` — `components/AdminSettingsPanel.jsx`(교사만).
   - 세 화면은 열 때만 내려받습니다(`dynamic`) — 책 봄을 안 쓰는 반의 책방 첫 화면이 무거워지지 않게.
   - 이 영역에서는 왼쪽 '오늘' 패널과 KWLS 칸을 접습니다. 오른쪽 '멋진 순간'은 그대로입니다.

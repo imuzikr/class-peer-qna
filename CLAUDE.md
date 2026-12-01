@@ -19,7 +19,7 @@
   `lib/firebase.js`의 `isFirebaseConfigured`가 거짓이면 저절로, 새로고침하면 초기화)
 - **파일**: Cloud Storage — 게이트웨이 함수를 거치는 보호된 첨부([docs/attachments.md](docs/attachments.md))
 - **서버**: Cloud Functions(`functions/`, 서울 리전, `maxInstances: 10`) · 책 봄만 Vercel API(`app/api/reading/` — `firebase-admin` 13.x, [docs/reading.md](docs/reading.md))
-- **스타일**: `app/globals.css`(입구) → `app/styles/NN-*.css` 62개를 **차례대로** `@import` (CSS 변수는 `01-base.css`)
+- **스타일**: `app/globals.css`(입구) → `app/styles/NN-*.css` 63개를 **차례대로** `@import` (CSS 변수는 `01-base.css`)
 - **배포**: 앱은 `main` 푸시 때 Vercel이 자동 배포 · 규칙과 함수는 `npm run deploy`
 
 ## 실행 · 시험
@@ -183,7 +183,7 @@ npm run test:reading-server     # 책 봄 서버 함수 에뮬레이터 검증 (
 | `functions/index.js` · `functions/attachmentGateway.js` | Cloud Functions · 첨부 게이트웨이 |
 | `firestore.rules` · `storage.rules` · `firestore.indexes.json` | 규칙(시험은 `tests/rules/`) · 색인 |
 | `lib/dates.js` · `lib/roster.js` · `lib/mockDocs.js` · `lib/modal.js` · `lib/popover.js` | 위 '두루 걸리는 규칙'의 한 곳들 |
-| `components/TopNav.jsx` | 상단바 — 수업 노트 서랍 · 축포 · 손들기 · 전광판 · 떠 있는 동그라미를 다는 자리 |
+| `components/TopNav.jsx` | 상단바 — 수업 노트 서랍 · 축포 · 손들기 · 전광판(책 봄을 켠 반은 독서 TOP 3) · 떠 있는 동그라미를 다는 자리 |
 | `components/RichTextEditor.jsx` | 서식 에디터 (variant: full/chat) |
 | `app/globals.css` · `app/styles/` | 스타일 입구 · 기능별 CSS 파일(원래 한 파일을 차례 그대로 자른 것) |
 

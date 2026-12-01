@@ -44,6 +44,12 @@ import { useRewardCelebration } from "@/lib/useRewardCelebration";
 import { useClassMembers } from "@/lib/useClassRoster";
 import { IconReport, IconPythonRunner, IconLogo, IconAnswer, IconBlackboard, IconBook, IconTrophy } from "./StatusIcons";
 import { readingEnabled, rankingEnabled } from "@/lib/reading";
+import { useTopbarReading } from "./reading/useTopbarReading";
+import Toast from "./Toast";
+import dynamic from "next/dynamic";
+
+// 독서 TOP 3 — 책 봄을 켜고 TOP 3를 끄지 않은 반에서만 섭니다. 그런 반에서만 내려받습니다.
+const ClassTopReaders = dynamic(() => import("./ClassTopReaders"), { ssr: false, loading: () => null });
 
 // readingOpen · leaderboardOpen · settingsOpen — 책방 페이지가 지금 책 봄 · 리더보드 · 책 봄 설정을 보여 주는 중인가
 // (그 단추를 켜진 모양으로 그리고, '책방' 단추는 끕니다). 다른 페이지는 넘기지 않습니다.
@@ -179,6 +185,8 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
   }, [quizClassId]);
   const growthEnabled = readingEnabled(classDoc);
   const rankingOn = rankingEnabled(classDoc);
+  // 독서 TOP 3 · 내 캐릭터 · 알 받기 · 펫 먹이 알림 — 책 봄을 켠 반에서만 움직입니다(components/reading/useTopbarReading.js)
+  const reading = useTopbarReading({ classId: quizClassId, classDoc, user, admin, memberships });
 
   const [noticeClassName, setNoticeClassName] = useState("");
   useEffect(() => {
@@ -412,8 +420,12 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
 
           반과 무관하므로 `broadcastClassId`에 걸지 않습니다 — 반을 아직 안
           고른 교사, 질문방·리포트처럼 반이 없는 화면에도 그대로 섭니다. */}
+      {/* 책 봄을 켜고 '독서 TOP 3'를 끄지 않은 반에서는 이 자리에 **우리 반 독서 TOP 3**가 섭니다(선생님 결정 ·
+          docs/reading.md). 그 밖의 반 · 반이 없는 화면에서는 지금까지처럼 전광판입니다. */}
       <div className="topbar-mq-slot">
-        <AppMarquee isTeacher={admin} />
+        {reading.topOn
+          ? <ClassTopReaders classId={quizClassId} enabled charactersOn={reading.topCharacters} myUid={user?.uid ?? null} myCharacter={reading.myCharacter} />
+          : <AppMarquee isTeacher={admin} />}
       </div>
 
       {/* ④ 오른쪽 끝: 돌발 퀴즈 + 손들기 + 확성기 + 과일 뱃지 + 알림 + 프로필.
@@ -477,6 +489,9 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
           onOpenRoleMgr={isStrictAdmin ? () => setRoleMgrOpen(true) : null}
           onOpenAdmin={admin ? () => go("/admin") : null}
           onOpenReadingSettings={admin ? () => go("/books?area=settings") : null}
+          character={reading.character}
+          characterLevel={reading.characterLevel}
+          onSaveCharacter={reading.saveCharacter}
           onStudyExport={admin ? onStudyExport : null}
           onLogout={handleLogout}
         />
@@ -526,6 +541,9 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
         lifted={admin && !!broadcast}
       />
     )}
+
+    {/* 책 봄 — '알을 받았어요' · 펫이 배고플 때의 알림 한 줄 */}
+    <Toast message={reading.toast} duration={4200} onDone={reading.clearToast} />
 
     {/* 과일을 받은 순간 — 학생 화면 어디서든(위 훅 참고) */}
     <RewardCelebration amount={cheerAmount} onDone={clearCheer} />

@@ -41,6 +41,7 @@ import {
   subscribeClassStudyAttendance,
   subscribeClassRewards,
   subscribeMyClassRewardCount,
+  subscribeClassJoinDates,
 } from "@/lib/store";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { isAdmin, isTeacher, getCurrentUser } from "@/lib/user";
@@ -345,6 +346,13 @@ function BooksPageInner() {
     if (admin || !needMyFruit || !classId || !myUid) return undefined;
     return subscribeMyClassRewardCount(classId, myUid, (n) => setMyFruit(n ?? 0));
   }, [admin, needMyFruit, classId, myUid]);
+  // 교사: 학생마다 이 반에 들어온 날 — 펫 먹이를 켠 반의 책 봄을 연 동안만 받습니다(명단의 배부름 · 떠남 셈)
+  const [joinDates, setJoinDates] = useState(null);
+  const needJoinDates = admin && readingOpen && petFeed.on;
+  useEffect(() => {
+    if (!needJoinDates || !classId) { setJoinDates(null); return undefined; }
+    return subscribeClassJoinDates(classId, setJoinDates);
+  }, [needJoinDates, classId]);
   // 교실(책 광장의 둘째 방)은 아직 열지 않은 단계입니다 — 무대에 넘길 묶음은 그 단계에서 채웁니다.
   const classroomProps = useMemo(() => ({ on: false }), []);
   // 책 봄 설정이 적용되는 반 — **내가 만든 반만**입니다. 최고 관리자는 다른 선생님의 반도 목록에 보이지만,
@@ -614,6 +622,12 @@ function BooksPageInner() {
     ) : activeClassName ? (
       <span className="book-group-class">{activeClassName}</span>
     ) : null;
+
+  // 교사 책 봄의 명단 — 펫 먹이를 켠 반에서는 학생마다 이 반에 들어온 날을 붙입니다(그날부터 배부름을 셈).
+  const readingRoster = useMemo(
+    () => (joinDates ? roster.map((s) => (joinDates[s.uid] ? { ...s, joinedAt: joinDates[s.uid] } : s)) : roster),
+    [roster, joinDates]
+  );
 
   // 책 봄 · 리더보드 · 책 봄 설정의 반 고르개(교사는 내 반, 학생은 든 반이 여럿일 때 · 하나면 이름만)
   const readingClassControls = admin ? (
@@ -1010,7 +1024,7 @@ function BooksPageInner() {
               onOpenLibrary={admin ? (uid) => patchBooksQuery({ area: "reading", student: uid }) : undefined}
               onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />
           ) : admin ? (
-            <TeacherReadingView classId={classId} user={user} roster={roster} ownClasses={myClasses}
+            <TeacherReadingView classId={classId} user={user} roster={readingRoster} ownClasses={myClasses}
               introHeading={(
                 <div className="books-head-main">
                   <h1><IconBook size={26} /> 책 봄</h1>

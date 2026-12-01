@@ -30,7 +30,7 @@
 - **프레임워크**: Next.js 15.5 App Router, React 18 (Client Components)
 - **DB**: Firebase Firestore (실서비스) / 브라우저 인메모리 Mock (데모 모드)
 - **스타일**: 단일 CSS 파일 `app/globals.css` (CSS Variables + Flexbox)
-  > 지금은 `app/globals.css`가 `app/styles/`의 파일 62개를 차례대로 불러오는 입구입니다([ui.md](ui.md) 'CSS 파일 구조').
+  > 지금은 `app/globals.css`가 `app/styles/`의 파일 63개를 차례대로 불러오는 입구입니다([ui.md](ui.md) 'CSS 파일 구조').
 - **배포**: Vercel
 
 ## 실행
