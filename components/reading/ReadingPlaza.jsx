@@ -773,7 +773,9 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
 
     const near = plazaSpotNear(pos.current, PLAZA_NEAR, place)?.id ?? null;
     if (near !== nearRef.current) { nearRef.current = near; setNearId(near); }
-    const atShop = !!plazaShopNear(pos.current, place);
+    // 'A 또는 눌러서 들어가기'는 문 앞에 **서 있을 때**만 — 건물을 눌러 들어가려고 걸어오는 중(pendingAct 'shop')에는 띄우지 않습니다.
+    // 걸어오다 문 앞 범위에 들어선 순간 떴다가 다 오자마자 상점으로 들어가 1초도 안 되게 번쩍였습니다(선생님 신고 · 2026년 12월).
+    const atShop = !!plazaShopNear(pos.current, place) && pendingAct.current !== "shop";
     if (atShop !== shopNearRef.current) { shopNearRef.current = atShop; setShopNear(atShop); }
     // 교실 — 지금 A를 누르면 물을 것이 있는가(내 자리의 러그 위 · 앉아 있음 · 출석부 앞)
     let ask = null;
