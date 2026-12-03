@@ -1,20 +1,21 @@
-# 책 봄 — 독서 기록 · 성장 (책나눔에서 옮겨 옴)
+# 책 나눔 — 독서 기록 · 성장 (책이을에서 옮겨 옴)
 
 학생의 책꽂이 · 독서 발자국 · 경험치 · 레벨 · 뱃지, 그리고 뒤 단계에서 여는 리더보드 · 캐릭터 · 펫 ·
 책 광장 · 교실 · 개인 아지트의 배움나눔 쪽 기준 문서입니다.
 
 ## 먼저 지킬 것
 
-- 책 봄의 자료(서재 · 경험치 · 뱃지 · 반 집계 · 순위 · 펫)는 **서버만** 읽고 씁니다(Vercel의 `app/api/reading/` — Admin SDK). 화면에서 Firestore로 곧바로 읽거나 쓰는 길을 만들지 않습니다(규칙도 닫혀 있음).
-- 서버의 `firebase-admin`은 **13.x**입니다. 14로 올리지 않습니다(책나눔에서 올렸다가 Vercel에서 책 봄 API가 모두 500이 됨 — 로컬 빌드 · 시험은 통과했음).
+- 메뉴 이름은 **'책 나눔'**(띄어 씀 · 선생님 요청 · 2026년 12월 — 한때 '책 봄'). 옛 이름을 화면 · 문서에 다시 쓰지 않습니다. 원래 앱(class-book-worksheets)은 한때 이름이 '책나눔'이었고 지금은 **책이을**이라, 이 문서는 그 앱을 '책이을'로 적습니다. 저장 경로 · 기술 식별자(`bookbom` 등)는 그대로입니다.
+- 책 나눔의 자료(서재 · 경험치 · 뱃지 · 반 집계 · 순위 · 펫)는 **서버만** 읽고 씁니다(Vercel의 `app/api/reading/` — Admin SDK). 화면에서 Firestore로 곧바로 읽거나 쓰는 길을 만들지 않습니다(규칙도 닫혀 있음).
+- 서버의 `firebase-admin`은 **13.x**입니다. 14로 올리지 않습니다(책이을에서 올렸다가 Vercel에서 책 나눔 API가 모두 500이 됨 — 로컬 빌드 · 시험은 통과했음).
 - 서버 쪽(`lib/server/` · `app/api/`)을 고치면 **main에 올리기 전에 Vercel 미리 보기 주소에서** 실제로 눌러 봅니다. 로컬 통과는 Vercel에서 도는 것을 보장하지 않습니다.
 - 기능은 **단계별로** 엽니다(`lib/readingRollout.js`의 `READING_STAGE`). 선생님과 정한 차례이고, 숫자를 올리기 전에 그 단계의 규칙 · 설정 · 확인이 끝나야 합니다(아래 '단계').
-- 책 봄은 **반마다 기본 꺼짐**입니다(`readingEnabled`). 선생님이 '책 봄 설정'에서 켠 반에만 보입니다.
+- 책 나눔은 **반마다 기본 꺼짐**입니다(`readingEnabled`). 선생님이 '책 나눔 설정'에서 켠 반에만 보입니다.
 - 순위 · 광장 이름표 · 댓글 · 광장 대화의 이름은 **실명**입니다(선생님 결정 — 프로필의 `realName` · `studentId`). 익명 닉네임(`displayName`)을 쓰지 않습니다.
-- 책나눔에서 가져온 것은 **틀(코드 · 그림)뿐**입니다. 계정 · 반 · 독서 기록은 옮기지 않습니다(선생님 결정).
+- 책이을에서 가져온 것은 **틀(코드 · 그림)뿐**입니다. 계정 · 반 · 독서 기록은 옮기지 않습니다(선생님 결정).
 - 프로필의 `readingPet` · `readingLevel`은 서버만 적습니다 — 가입 · 고치기 규칙에 그 칸을 열지 않습니다.
-- 프로필 메뉴의 '관리자 설정'(역할 관리 · 최고 관리자)과 '책 봄 설정'(교사)은 다른 화면입니다. 이름을 합치지 않습니다.
-- 책 봄 설정의 스위치는 **내가 만든 반에만** 적습니다(최고 관리자도 — 다른 선생님 반을 한꺼번에 켜지 않게).
+- 프로필 메뉴의 '관리자 설정'(역할 관리 · 최고 관리자)과 '책 나눔 설정'(교사)은 다른 화면입니다. 이름을 합치지 않습니다.
+- 책 나눔 설정의 스위치는 **내가 만든 반에만** 적습니다(최고 관리자도 — 다른 선생님 반을 한꺼번에 켜지 않게).
 - 교실의 출석부로 출석을 확인한 날에는 공부방의 '출석하기' 단추를 그리지 않습니다(선생님 결정). 되살리지 않습니다.
 - 상단바 가운데는 독서 TOP 3입니다(선생님 결정). 전광판을 그 자리에 되살리지 않습니다.
 
@@ -27,72 +28,72 @@
 | 3 | 책 광장 · 교실 · 광장 대화(Realtime Database) | 미리 보기에서 확인함(2026-12-01 — 규칙 두 개 게시 · 자리표대로 책상 · 함께 있는 친구) |
 | 4 | 개인 아지트 | 코드 완료(`READING_STAGE` 4) · 미리 보기 확인 대기 |
 
-- 잠금은 `lib/readingRollout.js` 한 곳입니다. 아직 열지 않은 단계의 기능은 **반 설정과 상관없이 꺼진 것으로** 판정합니다 — 화면도 서버도 같은 함수를 씁니다(`lib/reading.js`의 `rankingEnabled` · `readingTopOn` · `plazaOn` · `hideoutOn`, `lib/readingPet.js`의 `petEnabled`, `lib/readingCharacter.js`의 `characterChoiceEnabled`). 책 봄 설정 화면도 열린 단계의 스위치만 그립니다(`featureOpen`).
+- 잠금은 `lib/readingRollout.js` 한 곳입니다. 아직 열지 않은 단계의 기능은 **반 설정과 상관없이 꺼진 것으로** 판정합니다 — 화면도 서버도 같은 함수를 씁니다(`lib/reading.js`의 `rankingEnabled` · `readingTopOn` · `plazaOn` · `hideoutOn`, `lib/readingPet.js`의 `petEnabled`, `lib/readingCharacter.js`의 `characterChoiceEnabled`). 책 나눔 설정 화면도 열린 단계의 스위치만 그립니다(`featureOpen`).
 - 단계를 올릴 때는 `READING_STAGE` 숫자 하나를 고칩니다. 미리 보기에서만 다음 단계를 켜 보려면 Vercel의 Preview 환경에 `NEXT_PUBLIC_READING_STAGE=2`처럼 넣습니다(화면은 빌드할 때, 서버는 실행할 때 읽음).
 - 단위 시험 · 서버 시험은 모든 단계를 연 채 돕니다(`tests/unit/register.mjs` · `npm run test:reading-server`).
 
 ### 다음 단계에서 할 일 (아직 안 한 것)
 
-- **2단계에서 남긴 것**: 개인정보처리방침(`components/policies/PrivacyContent.jsx`)에 '책 봄의 순위에 실명이 반 친구에게 보인다'는 안내(문구는 선생님이 정함) · 책나눔의 '첫 만남'(반에 막 들어온 학생의 큰 알 화면)과 '내 프로필' 창 안의 캐릭터 · 펫 칸은 옮기지 않음.
+- **2단계에서 남긴 것**: 개인정보처리방침(`components/policies/PrivacyContent.jsx`)에 '책 나눔의 순위에 실명이 반 친구에게 보인다'는 안내(문구는 선생님이 정함) · 책이을의 '첫 만남'(반에 막 들어온 학생의 큰 알 화면)과 '내 프로필' 창 안의 캐릭터 · 펫 칸은 옮기지 않음.
 - **3단계에서 남긴 것**: 반에서 빼기만 한 학생의 광장 입장권은 곧바로 걷지 않습니다(서버가 다시 내주지 않아 만료되면 사라짐) · App Check를 Realtime Database에 강제할지는 정하지 않음(지금은 규칙과 서버가 내주는 입장권으로 막음).
 - **main에 올리기 전**: 함수를 한 번 다시 배포합니다(3단계의 광장 정리 · `functions/plazaLive.js` — 아래 '배포 차례').
 
 ## 2단계에서 배움나눔에 맞춘 것
 
-- **상단바 가운데**: **독서 TOP 3가 기본**입니다(선생님 결정 · 2026-12-01 "독서 TOP 3를 기본값으로"). 책 봄을 켜고 '독서 TOP 3'를 끄지 않은 반에서 `components/ClassTopReaders.jsx`가 서고, 그 밖의 반 · 반이 없는 화면에서는 그 자리가 비어 있습니다(`components/TopNav.jsx`). 한때 그 밖의 반에서는 전광판(`AppMarquee`)이 섰는데 상단바에서 내렸습니다 — **되살리지 마세요**(되살리려면 선생님께 먼저 여쭙니다). 전광판의 조각(`components/AppMarquee.jsx`) · 자료 함수 · 규칙(`meta/marquee`)은 지우지 않고 남겨 두었습니다(부르는 화면이 없음). CSS는 `app/styles/63-reading-topbar.css`.
-- **상단바의 책 봄 일**(TOP 3를 세울지 · 내 캐릭터 · 알 받기 · 펫 먹이 알림)은 `components/reading/useTopbarReading.js` 한 곳입니다. 상단바가 이미 구독하는 반 문서로 판정하고, 책 봄의 자료 함수(`lib/data/reading.js`)는 **캐릭터나 펫을 쓰는 반에서만** 내려받습니다 — 책 봄을 안 켠 반의 화면은 그대로입니다.
-- **내 캐릭터**: 프로필 메뉴의 **'내 캐릭터'**(`components/UserProfile.jsx` — 책 봄과 학생 캐릭터를 켠 반에서만)가 고르기 창(`components/reading/CharacterChooser.jsx`)을 엽니다. 프로필 동그라미의 얼굴은 지금까지처럼 이모지입니다(질문방의 익명 닉네임과 함께 쓰는 자리라 바꾸지 않음). 리더보드의 내 줄에서도 고릅니다.
-- **알**: 학생이 책 봄을 켠 반의 화면을 열면 상단바가 알을 한 번 받아 줍니다(무작위 · 알 단계 동안 비밀). 책나눔의 '첫 만남'은 없습니다.
-- **교사 명단의 펫**: 사용자 디렉터리(`lib/data/users.js`)가 `readingPet`을 싣고 `lib/roster.js`가 `pet`으로 붙입니다. 학생마다 이 반에 들어온 날은 펫 먹이를 켠 반의 책 봄을 연 동안에만 따로 받습니다(`subscribeClassJoinDates` — `lib/data/rewards.js`).
+- **상단바 가운데**: **독서 TOP 3가 기본**입니다(선생님 결정 · 2026-12-01 "독서 TOP 3를 기본값으로"). 책 나눔을 켜고 '독서 TOP 3'를 끄지 않은 반에서 `components/ClassTopReaders.jsx`가 서고, 그 밖의 반 · 반이 없는 화면에서는 그 자리가 비어 있습니다(`components/TopNav.jsx`). 한때 그 밖의 반에서는 전광판(`AppMarquee`)이 섰는데 상단바에서 내렸습니다 — **되살리지 마세요**(되살리려면 선생님께 먼저 여쭙니다). 전광판의 조각(`components/AppMarquee.jsx`) · 자료 함수 · 규칙(`meta/marquee`)은 지우지 않고 남겨 두었습니다(부르는 화면이 없음). CSS는 `app/styles/63-reading-topbar.css`.
+- **상단바의 책 나눔 일**(TOP 3를 세울지 · 내 캐릭터 · 알 받기 · 펫 먹이 알림)은 `components/reading/useTopbarReading.js` 한 곳입니다. 상단바가 이미 구독하는 반 문서로 판정하고, 책 나눔의 자료 함수(`lib/data/reading.js`)는 **캐릭터나 펫을 쓰는 반에서만** 내려받습니다 — 책 나눔을 안 켠 반의 화면은 그대로입니다.
+- **내 캐릭터**: 프로필 메뉴의 **'내 캐릭터'**(`components/UserProfile.jsx` — 책 나눔과 학생 캐릭터를 켠 반에서만)가 고르기 창(`components/reading/CharacterChooser.jsx`)을 엽니다. 프로필 동그라미의 얼굴은 지금까지처럼 이모지입니다(질문방의 익명 닉네임과 함께 쓰는 자리라 바꾸지 않음). 리더보드의 내 줄에서도 고릅니다.
+- **알**: 학생이 책 나눔을 켠 반의 화면을 열면 상단바가 알을 한 번 받아 줍니다(무작위 · 알 단계 동안 비밀). 책이을의 '첫 만남'은 없습니다.
+- **교사 명단의 펫**: 사용자 디렉터리(`lib/data/users.js`)가 `readingPet`을 싣고 `lib/roster.js`가 `pet`으로 붙입니다. 학생마다 이 반에 들어온 날은 펫 먹이를 켠 반의 책 나눔을 연 동안에만 따로 받습니다(`subscribeClassJoinDates` — `lib/data/rewards.js`).
 - **순위의 이름**: 서버가 프로필의 실명을 싣되, 옛 계정처럼 실명 칸에 '학번+이름'이 한 덩이로 든 경우 학번과 이름으로 가릅니다(`lib/workspaceName.js` — 화면의 명단과 같은 셈 · `lib/server/readingService.js`의 `plazaIdentity`).
 
 ## 3단계에서 배움나눔에 맞춘 것
 
-- **Realtime Database**: 주소(싱가포르)는 `next.config.mjs`가 `NEXT_PUBLIC_FIREBASE_DATABASE_URL`의 기본값으로 넣습니다(공개 주소 — Vercel 환경 변수로 넣으면 그 값이 이김). CSP `connect-src`에 `*.firebasedatabase.app`을 더했습니다. 규칙은 `database.rules.json`(책나눔 것 그대로) — **`npm run deploy`가 저절로 올리지 않습니다**. `npm run deploy -- --database-only` 또는 콘솔의 Realtime Database → 규칙에 붙여 넣습니다.
-- **Firestore 규칙**: `classes/{c}` 아래 `plazaShelves` · `plazaBooks` · `plazaComments`(반 학생은 책 봄과 책 광장을 켠 반에서만 읽음) · `plazaCommentLog`(담당 교사 · 관리자만) — 읽기만 열고 쓰기는 서버만. 시험 `tests/rules/plaza.test.mjs` · `tests/rules/plazaLive.test.mjs`(규칙 시험이 Realtime Database 에뮬레이터도 띄움).
-- **교실의 출석 · 자리표**: 배움나눔의 것을 그대로 읽습니다 — 자리표는 `seatLayouts/default`, 출석은 공부방의 '출석하기'와 같은 기록(`markStudyAttendance`). 책방 페이지(`app/books/page.js`)가 묶음(`classroomProps`)을 만들어 무대에 넘깁니다. 학생의 오늘 출석은 교실을 켠 반의 책 봄을 연 동안에만 한 건 구독합니다(`subscribeMyAttendanceOn`). 무대의 '자리 배정하기'는 공부방의 수업 관리로 갑니다.
-- **모두 이동**(선생님의 '모두 교실로 · 모두 광장으로'): 알림 띠(`components/reading/ClassMoveBanner.jsx`)는 상단바가 아니라 **책방 페이지가, 교실을 켠 반의 책 봄 · 리더보드를 보는 동안에만** 답니다. 책나눔은 어느 화면에 있든 책 광장으로 데려오지만, 배움나눔은 공부방 · 질문방 · 독서 활동처럼 글을 쓰는 화면이 많아 그 화면의 학생은 데려오지 않습니다. 신호는 반 목록을 받는 그 자리에서 먼저 먹입니다(`moveWatchRef` — 그린 뒤에만 먹이면 10초를 세지 않고 곧바로 옮겨 감).
-- **맵 위의 '모두 교실로 · 모두 광장으로'는 두 단추를 늘 함께 둡니다**(선생님 요청 · 2026-12-01 "항상 … 버튼이 모두 표시 — 다른 공간에 있는 학생들을 부르기 위해서도"). 책나눔은 저쪽 방의 단추 하나만 둡니다. 지금 있는 방의 단추를 누르면 선생님은 그대로 있고 다른 곳의 학생만 이리로 옵니다(끝나면 '다른 곳에 있던 학생들을 … 불렀어요' 한 줄). 왼쪽 팻말이 셋(463px)이라 무대 칸이 860px 아래면 오른쪽 단추 줄 · 책꽂이 이름표를 한 줄 내립니다(`components/reading/plaza.css`의 `.has-gather` — 한때 520px). **되돌리려면 선생님께 먼저 여쭙니다.**
-- **맵 위의 '대화 목록'**(선생님만 · 광장 대화를 켠 반 — 선생님 요청 · 2026-12-01): 광장에서는 가판대 · 책꽂이 옆 같은 크기의 셋째 단추, 교실에서는 오른쪽 알림 줄 맨 위. 누르면 **반 전체의 광장 대화**(함께한 사람 이름 · 펴면 말 전체 · 지우기)가 뜹니다 — 교사 책 봄의 학생 화면 '광장 대화' 창(`components/reading/PlazaTalkHistory.jsx`)을 학생 없이 연 모습입니다. 서버는 `talkHistory`에 `all: true`를 받아(`lib/server/readingService.js`) 사람마다의 기록 찾기(`plazaTalkBy/{반}`)를 통째로 읽고 가장 최근 40개를 고릅니다 — 대화 번호가 무작위라 때의 차례로 곧바로 물을 수 없어서이고, **규칙 · 색인은 그대로**입니다. **창은 탭 둘**입니다(선생님 요청 · 2026-12-01) — 왼쪽 '선생님과 나눈 대화' · 오른쪽 '학생끼리 나눈 대화'(같은 크기 · 탭마다 개수 · '모두 지우기'와 개수 줄은 지금 탭의 것). 가르는 셈은 `lib/readingPlazaTalk.js`의 `splitTalksByTeacher`(함께했던 사람에 선생님이 한 번이라도 있으면 왼쪽 — 서버가 응답에 싣는 이 반 선생님의 `teacherUid`와 지금 보는 사람으로)이고, 서버는 **탭마다 40개씩** 고릅니다(한데 묶어 40개면 학생끼리의 대화가 많은 반에서 선생님과 나눈 대화가 밀림). 담당 교사 · 관리자만(학생 · 다른 반 선생님 403). 자료 함수 `fetchClassPlazaTalks`(`lib/data/plazaLive.js`). 시험 `tests/server/plazaTalk.test.mjs`('선생님의 대화 목록').
+- **Realtime Database**: 주소(싱가포르)는 `next.config.mjs`가 `NEXT_PUBLIC_FIREBASE_DATABASE_URL`의 기본값으로 넣습니다(공개 주소 — Vercel 환경 변수로 넣으면 그 값이 이김). CSP `connect-src`에 `*.firebasedatabase.app`을 더했습니다. 규칙은 `database.rules.json`(책이을 것 그대로) — **`npm run deploy`가 저절로 올리지 않습니다**. `npm run deploy -- --database-only` 또는 콘솔의 Realtime Database → 규칙에 붙여 넣습니다.
+- **Firestore 규칙**: `classes/{c}` 아래 `plazaShelves` · `plazaBooks` · `plazaComments`(반 학생은 책 나눔과 책 광장을 켠 반에서만 읽음) · `plazaCommentLog`(담당 교사 · 관리자만) — 읽기만 열고 쓰기는 서버만. 시험 `tests/rules/plaza.test.mjs` · `tests/rules/plazaLive.test.mjs`(규칙 시험이 Realtime Database 에뮬레이터도 띄움).
+- **교실의 출석 · 자리표**: 배움나눔의 것을 그대로 읽습니다 — 자리표는 `seatLayouts/default`, 출석은 공부방의 '출석하기'와 같은 기록(`markStudyAttendance`). 책방 페이지(`app/books/page.js`)가 묶음(`classroomProps`)을 만들어 무대에 넘깁니다. 학생의 오늘 출석은 교실을 켠 반의 책 나눔을 연 동안에만 한 건 구독합니다(`subscribeMyAttendanceOn`). 무대의 '자리 배정하기'는 공부방의 수업 관리로 갑니다.
+- **모두 이동**(선생님의 '모두 교실로 · 모두 광장으로'): 알림 띠(`components/reading/ClassMoveBanner.jsx`)는 상단바가 아니라 **책방 페이지가, 교실을 켠 반의 책 나눔 · 리더보드를 보는 동안에만** 답니다. 책이을은 어느 화면에 있든 책 광장으로 데려오지만, 배움나눔은 공부방 · 질문방 · 독서 활동처럼 글을 쓰는 화면이 많아 그 화면의 학생은 데려오지 않습니다. 신호는 반 목록을 받는 그 자리에서 먼저 먹입니다(`moveWatchRef` — 그린 뒤에만 먹이면 10초를 세지 않고 곧바로 옮겨 감).
+- **맵 위의 '모두 교실로 · 모두 광장으로'는 두 단추를 늘 함께 둡니다**(선생님 요청 · 2026-12-01 "항상 … 버튼이 모두 표시 — 다른 공간에 있는 학생들을 부르기 위해서도"). 책이을은 저쪽 방의 단추 하나만 둡니다. 지금 있는 방의 단추를 누르면 선생님은 그대로 있고 다른 곳의 학생만 이리로 옵니다(끝나면 '다른 곳에 있던 학생들을 … 불렀어요' 한 줄). 왼쪽 팻말이 셋(463px)이라 무대 칸이 860px 아래면 오른쪽 단추 줄 · 책꽂이 이름표를 한 줄 내립니다(`components/reading/plaza.css`의 `.has-gather` — 한때 520px). **되돌리려면 선생님께 먼저 여쭙니다.**
+- **맵 위의 '대화 목록'**(선생님만 · 광장 대화를 켠 반 — 선생님 요청 · 2026-12-01): 광장에서는 가판대 · 책꽂이 옆 같은 크기의 셋째 단추, 교실에서는 오른쪽 알림 줄 맨 위. 누르면 **반 전체의 광장 대화**(함께한 사람 이름 · 펴면 말 전체 · 지우기)가 뜹니다 — 교사 책 나눔의 학생 화면 '광장 대화' 창(`components/reading/PlazaTalkHistory.jsx`)을 학생 없이 연 모습입니다. 서버는 `talkHistory`에 `all: true`를 받아(`lib/server/readingService.js`) 사람마다의 기록 찾기(`plazaTalkBy/{반}`)를 통째로 읽고 가장 최근 40개를 고릅니다 — 대화 번호가 무작위라 때의 차례로 곧바로 물을 수 없어서이고, **규칙 · 색인은 그대로**입니다. **창은 탭 둘**입니다(선생님 요청 · 2026-12-01) — 왼쪽 '선생님과 나눈 대화' · 오른쪽 '학생끼리 나눈 대화'(같은 크기 · 탭마다 개수 · '모두 지우기'와 개수 줄은 지금 탭의 것). 가르는 셈은 `lib/readingPlazaTalk.js`의 `splitTalksByTeacher`(함께했던 사람에 선생님이 한 번이라도 있으면 왼쪽 — 서버가 응답에 싣는 이 반 선생님의 `teacherUid`와 지금 보는 사람으로)이고, 서버는 **탭마다 40개씩** 고릅니다(한데 묶어 40개면 학생끼리의 대화가 많은 반에서 선생님과 나눈 대화가 밀림). 담당 교사 · 관리자만(학생 · 다른 반 선생님 403). 자료 함수 `fetchClassPlazaTalks`(`lib/data/plazaLive.js`). 시험 `tests/server/plazaTalk.test.mjs`('선생님의 대화 목록').
   - 실측(데모): 1440 · 1100 · 900px 한 줄(왼쪽 셋 144px씩 · 오른쪽 셋 171/104px씩) · 768 · 600px 오른쪽 단추가 둘째 줄 · 420 · 360px 겹침 0 · 교실 '대화 목록' 87px · 가로 넘침 0 · 대화 하나를 나눈 뒤 목록에 '송다은 · 선생님 · 말 3개'.
 - **공부방의 '출석하기' 단추**: 교실의 출석부로 출석을 확인한 날에는 그리지 않습니다(선생님 결정 · 2026-12-01 — 제자리에 앉아야만 출석. 안 가리면 앉지 않은 학생이 공부방에 와서 단추로 출석함). `app/study/page.js`의 `classroomRollDay`(판정 `lib/reading.js`의 `classroomRollToday`). '출석 관리' 창으로만 출석을 받은 날 · 교실을 켜지 않은 반은 지금까지처럼 단추. 가리는 것은 화면이고 규칙은 그대로입니다.
 - **탈퇴 · 반 삭제**: `functions/index.js`가 광장의 공유 사본과 댓글 · 댓글 이력을 지우고, `functions/plazaLive.js`가 Realtime Database의 입장권 · 자리 · 광장 대화를 지웁니다.
 
 ## 4단계에서 배움나눔에 맞춘 것
 
-- **개인 아지트**는 책나눔의 화면 · 셈 · 그림을 그대로 씁니다(`components/reading/ReadingHideout.jsx` · `TeacherHideoutBrowser.jsx` · `TeacherHideoutGallery.jsx` · `lib/readingHideout*.js` · `public/reading-hideout/`). 약속은 `HIDEOUT.md`가 기준입니다. 고친 것은 잠금 숫자 하나(`READING_STAGE` 4)와 아래 데모 자료뿐입니다.
-- **켜는 곳**: 책 봄 설정의 '함께 읽기' 묶음 맨 아래 **'개인 아지트'** — 책 광장과 교실이 켜져 있어야 켤 수 있고 기본 꺼짐입니다.
-- **들어가는 길**: 학생과 선생님 모두 책 광장 오른쪽 위 · 교실 오른쪽 아래의 **'나의 아지트로'** 포털. 선생님이 학생 방을 볼 때는 교사 책 봄에서 학생을 고른 뒤 탭 줄의 **'아지트 보기'**(반 전체 목록 → 학생 방 · 읽기만).
+- **개인 아지트**는 책이을의 화면 · 셈 · 그림을 그대로 씁니다(`components/reading/ReadingHideout.jsx` · `TeacherHideoutBrowser.jsx` · `TeacherHideoutGallery.jsx` · `lib/readingHideout*.js` · `public/reading-hideout/`). 약속은 `HIDEOUT.md`가 기준입니다. 고친 것은 잠금 숫자 하나(`READING_STAGE` 4)와 아래 데모 자료뿐입니다.
+- **켜는 곳**: 책 나눔 설정의 '함께 읽기' 묶음 맨 아래 **'개인 아지트'** — 책 광장과 교실이 켜져 있어야 켤 수 있고 기본 꺼짐입니다.
+- **들어가는 길**: 학생과 선생님 모두 책 광장 오른쪽 위 · 교실 오른쪽 아래의 **'나의 아지트로'** 포털. 선생님이 학생 방을 볼 때는 교사 책 나눔에서 학생을 고른 뒤 탭 줄의 **'아지트 보기'**(반 전체 목록 → 학생 방 · 읽기만).
 - **자료**: 방은 `users/{uid}/reading/hideout` 한 장(서버만 — `/api/reading/hideout`). **규칙 · 색인 · Realtime Database는 4단계에서 바뀌지 않습니다.** 학생 탈퇴 때는 `functions/index.js`가 `users/{uid}/reading` 아래를 통째로 지우므로 방도 함께 지워집니다(1단계에 넣은 그 정리).
-- **데모 자료**: 체험반에 `hideoutEnabled`를 켜 두었고(`lib/demoClassroom.js`), 선생님이 학생 방을 볼 때 학생을 찾는 자리는 책나눔의 `mock.demoUsers` 대신 체험반 명단(`DEMO_STUDENTS`)을 봅니다(`lib/data/readingHideout.js` — 배움나눔의 데모 자료에는 그 목록이 없어 '이 반의 학생이 아닙니다'로 막혔음).
-- **'아지트 보기' 목록은 반 전체를 한 번의 요청으로 받습니다**(선생님 신고 · 2026-12-01 "학생 수가 많으니 모든 아지트가 보이기까지 시간이 걸린다"). 책나눔은 학생마다 한 번씩(넷씩 나란히) 부르는데, 요청마다 토큰 · 반 · 소속 · 프로필을 다시 확인해 스물몇 명이면 한참 걸렸습니다. 배움나눔은 `/api/reading/hideout?classId=…&all=1`(`lib/server/readingService.js`의 `getClassHideouts`)이 담당 교사 · 관리자인지 **한 번** 확인하고 명단 · 프로필 · 서재 · 방을 묶어 읽어, 학생마다 받던 것과 **같은 모양**(`{ room, progress, petGrowthXp }`)으로 돌려줍니다 — 읽는 문서도 줄어듭니다(학생마다 7건쯤 → 3건). 화면(`components/reading/TeacherHideoutGallery.jsx` · `lib/data/readingHideout.js`의 `fetchClassHideouts`)은 그 응답에 없는 학생과 묶음 요청이 실패한 때만 예전처럼 학생마다 묻습니다('다시 불러오기'도 그 길). 학생 방 상세 · 이전 · 다음은 받아 둔 것을 그대로 씁니다. 서버는 트랜잭션 없이 읽습니다(권한 확인과 명단 질의를 나란히 → 학생 문서 한 묶음 — 왕복 두 번). 응답의 `Server-Timing` 헤더가 구간마다 걸린 시간(`auth` 토큰 확인 · `access` 권한과 명단 · `rooms` 학생 문서 · `shape` 셈 · `total` · `inst` 이 서버 인스턴스가 받은 요청 수 — 1이면 막 깨어남)을 적습니다 — 느리다는 신고가 오면 추측하지 말고 이 값부터 봅니다. **미리 깨우기**: 실측(미리 보기 · 28명)에서 서버 안은 0.41 ~ 0.49초인데 브라우저는 1.2 ~ 1.8초였고 두 번 모두 `inst` 1(막 깨어난 인스턴스)이라, 교사 책 봄 화면(`components/reading/TeacherReadingView.jsx`의 `warmGallery`)이 열릴 때와 '아지트 보기' 단추에 마우스 · 초점이 갈 때 목록의 코드를 미리 내려받고 서버를 깨웁니다(`warmClassHideouts` → `?warm=1` — 반 문서 한 장 · 반마다 45초에 한 번 · 돌려주는 것 없음). 미리 깨운 뒤의 실측(같은 반 28명 · 2026-12-01): 서버 안 0.16초 · 0.11초(`inst` 2 → 3 · `auth` 1ms 미만), 브라우저 0.21초 · 0.15초 — 처음(학생마다 넷씩)에는 다 보이기까지 여러 초였습니다. **학생마다 넷씩 부르는 길로 되돌리지 마세요.** 시험 `tests/server/hideout.test.mjs`('반 전체 아지트 한 번에').
-- **아지트 머리의 단추는 '나가기'이고 들어온 곳으로 돌아갑니다**(선생님 요청 · 2026-12-01 — 광장에서 왔으면 책 광장 · 교실에서 왔으면 교실, 방의 포털과 같은 곳). 책나눔(`HIDEOUT.md`)은 이 단추가 '광장으로'이고 어디서 왔든 책 광장으로 갑니다 — **배움나눔에서는 '광장으로'로 되돌리지 않습니다**. `components/reading/ReadingHideout.jsx`의 `requestExit()`(들어온 곳) · 저장 전의 꾸미기가 있으면 '저장하고 교실로 / 책 광장으로'를 되묻는 창은 그대로. 교사가 학생 방을 볼 때의 '광장으로 · 학생 서재로'는 다른 단추라 그대로입니다.
+- **데모 자료**: 체험반에 `hideoutEnabled`를 켜 두었고(`lib/demoClassroom.js`), 선생님이 학생 방을 볼 때 학생을 찾는 자리는 책이을의 `mock.demoUsers` 대신 체험반 명단(`DEMO_STUDENTS`)을 봅니다(`lib/data/readingHideout.js` — 배움나눔의 데모 자료에는 그 목록이 없어 '이 반의 학생이 아닙니다'로 막혔음).
+- **'아지트 보기' 목록은 반 전체를 한 번의 요청으로 받습니다**(선생님 신고 · 2026-12-01 "학생 수가 많으니 모든 아지트가 보이기까지 시간이 걸린다"). 책이을은 학생마다 한 번씩(넷씩 나란히) 부르는데, 요청마다 토큰 · 반 · 소속 · 프로필을 다시 확인해 스물몇 명이면 한참 걸렸습니다. 배움나눔은 `/api/reading/hideout?classId=…&all=1`(`lib/server/readingService.js`의 `getClassHideouts`)이 담당 교사 · 관리자인지 **한 번** 확인하고 명단 · 프로필 · 서재 · 방을 묶어 읽어, 학생마다 받던 것과 **같은 모양**(`{ room, progress, petGrowthXp }`)으로 돌려줍니다 — 읽는 문서도 줄어듭니다(학생마다 7건쯤 → 3건). 화면(`components/reading/TeacherHideoutGallery.jsx` · `lib/data/readingHideout.js`의 `fetchClassHideouts`)은 그 응답에 없는 학생과 묶음 요청이 실패한 때만 예전처럼 학생마다 묻습니다('다시 불러오기'도 그 길). 학생 방 상세 · 이전 · 다음은 받아 둔 것을 그대로 씁니다. 서버는 트랜잭션 없이 읽습니다(권한 확인과 명단 질의를 나란히 → 학생 문서 한 묶음 — 왕복 두 번). 응답의 `Server-Timing` 헤더가 구간마다 걸린 시간(`auth` 토큰 확인 · `access` 권한과 명단 · `rooms` 학생 문서 · `shape` 셈 · `total` · `inst` 이 서버 인스턴스가 받은 요청 수 — 1이면 막 깨어남)을 적습니다 — 느리다는 신고가 오면 추측하지 말고 이 값부터 봅니다. **미리 깨우기**: 실측(미리 보기 · 28명)에서 서버 안은 0.41 ~ 0.49초인데 브라우저는 1.2 ~ 1.8초였고 두 번 모두 `inst` 1(막 깨어난 인스턴스)이라, 교사 책 나눔 화면(`components/reading/TeacherReadingView.jsx`의 `warmGallery`)이 열릴 때와 '아지트 보기' 단추에 마우스 · 초점이 갈 때 목록의 코드를 미리 내려받고 서버를 깨웁니다(`warmClassHideouts` → `?warm=1` — 반 문서 한 장 · 반마다 45초에 한 번 · 돌려주는 것 없음). 미리 깨운 뒤의 실측(같은 반 28명 · 2026-12-01): 서버 안 0.16초 · 0.11초(`inst` 2 → 3 · `auth` 1ms 미만), 브라우저 0.21초 · 0.15초 — 처음(학생마다 넷씩)에는 다 보이기까지 여러 초였습니다. **학생마다 넷씩 부르는 길로 되돌리지 마세요.** 시험 `tests/server/hideout.test.mjs`('반 전체 아지트 한 번에').
+- **아지트 머리의 단추는 '나가기'이고 들어온 곳으로 돌아갑니다**(선생님 요청 · 2026-12-01 — 광장에서 왔으면 책 광장 · 교실에서 왔으면 교실, 방의 포털과 같은 곳). 책이을(`HIDEOUT.md`)은 이 단추가 '광장으로'이고 어디서 왔든 책 광장으로 갑니다 — **배움나눔에서는 '광장으로'로 되돌리지 않습니다**. `components/reading/ReadingHideout.jsx`의 `requestExit()`(들어온 곳) · 저장 전의 꾸미기가 있으면 '저장하고 교실로 / 책 광장으로'를 되묻는 창은 그대로. 교사가 학생 방을 볼 때의 '광장으로 · 학생 서재로'는 다른 단추라 그대로입니다.
 - **선생님의 아지트 보기 — '광장으로 · 교실로 · 학생 서재로'**(선생님 요청 · 2026-12-01): 목록과 학생 방 머리의 오른쪽 단추에 **'교실로'**를 더했습니다(교실을 켠 반 · 같은 크기 · 글자는 단추 한가운데 — 목록의 단추는 `.btn-ghost`가 글자를 왼쪽에 붙여 그렸음). '광장으로'는 책 광장, '교실로'는 교실에서 시작합니다(`TeacherReadingView`의 `openPlaza(room)` → `TeacherPlaza` · `ReadingPlaza`의 `startRoom` — 들어온 방을 '마지막 방'으로도 적음). 명단 위 '책 광장 들어가기'는 지금처럼 마지막에 있던 방입니다.
 - **선생님이 학생 방을 둘러볼 때는 소품 패널을 걷고 방 그림만 가운데에 크게**(선생님 요청 · 2026-12-01 "소품은 볼 필요가 없으니"): `ReadingHideout`의 `hidePanel`(읽기 전용일 때만) → `.hideout--solo`(`components/reading/hideout.css` — 한 칸 · 가운데 · 그림 폭은 화면 높이에 맞춤). 본인 방의 두 칸 배치는 그대로입니다. 실측(데모): 1440×900 그림 957×638(좌우 여백 36px씩 · 안내 한 줄까지 한 화면) · 1920×1080 1227×818 · 1280×720 687×458 · 420px 칸 폭 가득 · 가로 넘침 0.
 - **새로고침해도 책 광장 · 교실에 그대로**(선생님 요청 · 2026-12-01 — 한때 새로고침하면 책꽂이(선생님은 명단)로 돌아갔음): 보던 탭을 주소의 `?tab=`에 적습니다 — 책 광장 · 교실 · 아지트는 `plaza`(어느 방이었는지는 이 기기가 기억하는 '마지막 방'), 우리 반 랭킹은 `ranking`, 선생님의 아지트 보기는 `hideout`, 책꽂이 · 명단은 칸을 뺍니다. 학생은 `ReadingHub`의 `onTabChange`, 선생님은 `TeacherReadingView`의 `onTabChange`가 알리고 책방 페이지(`app/books/page.js`의 `syncReadingTab`)가 주소를 갈아 끼웁니다(`router.replace` — 뒤로 가기 기록을 쌓지 않음 · `?tab=growth`는 그대로 둠). 처음 여는 값은 지금까지의 `initialTab` 그대로라 '모두 이동'이 다른 화면의 학생을 `?tab=plaza`로 데려오는 길과 같습니다. 실측(데모): 선생님 — 교실에서 새로고침 → 교실 · 광장에서 → 광장 · 나간 뒤 → 명단 / 학생 — 광장 → 광장 · 포털로 교실에 간 뒤 → 교실 · 나간 뒤 → 책꽂이.
-- 실측(데모 1440px): 책 봄 설정에 '개인 아지트' · 교사 '아지트 보기' 16명 모두 불러옴 → 학생 방 읽기 전용('1 / 16' · 이전 · 다음) · 선생님 본인 방('모든 소품 사용 가능') · 학생이 포털로 들어가 러그를 바꿔 '꾸미기 완료' → 다시 열어도 그대로 · '광장으로'로 복귀 · 420px 가로 넘침 0 · 오류 0.
+- 실측(데모 1440px): 책 나눔 설정에 '개인 아지트' · 교사 '아지트 보기' 16명 모두 불러옴 → 학생 방 읽기 전용('1 / 16' · 이전 · 다음) · 선생님 본인 방('모든 소품 사용 가능') · 학생이 포털로 들어가 러그를 바꿔 '꾸미기 완료' → 다시 열어도 그대로 · '광장으로'로 복귀 · 420px 가로 넘침 0 · 오류 0.
 
 ## 화면 — 어디서 여나
 
-- **상단바**: 지금 반이 책 봄을 켰으면 '책방' 오른쪽에 **'책 봄'**(→ `/books?area=reading`)이 섭니다. 판정은 상단바가 이미 구독하는 반 문서 하나(`components/TopNav.jsx`의 `classDoc`)로 합니다 — 읽기가 늘지 않습니다. 2단계부터 '리더보드'도 같은 자리에 섭니다.
+- **상단바**: 지금 반이 책 나눔을 켰으면 '책방' 오른쪽에 **'책 나눔'**(→ `/books?area=reading`)이 섭니다. 판정은 상단바가 이미 구독하는 반 문서 하나(`components/TopNav.jsx`의 `classDoc`)로 합니다 — 읽기가 늘지 않습니다. 2단계부터 '리더보드'도 같은 자리에 섭니다.
 - **책방 페이지**(`app/books/page.js`)가 주소의 `?area=`로 세 화면을 엽니다(활동 주소 `?activity=`에서는 서지 않음).
   - `reading` — 학생은 `components/reading/ReadingHub.jsx`(제 책꽂이), 교사는 `components/reading/TeacherReadingView.jsx`(왼쪽 학생 명단 · 고른 학생의 책꽂이 — 읽기 전용, 책 정보 고치기만 예외).
   - `leaderboard` — `components/reading/ReadingLeaderboard.jsx`(독서 맵 · 독서 랭킹 — 리더보드를 끄지 않은 반).
   - `settings` — `components/AdminSettingsPanel.jsx`(교사만).
-  - 세 화면은 열 때만 내려받습니다(`dynamic`) — 책 봄을 안 쓰는 반의 책방 첫 화면이 무거워지지 않게.
+  - 세 화면은 열 때만 내려받습니다(`dynamic`) — 책 나눔을 안 쓰는 반의 책방 첫 화면이 무거워지지 않게.
   - 이 영역에서는 왼쪽 '오늘' 패널과 KWLS 칸을 접습니다. 오른쪽 '멋진 순간'은 그대로입니다.
-- **책 봄 설정**으로 가는 길: 교사 프로필 메뉴의 **'책 봄 설정'**(`components/UserProfile.jsx`의 `onOpenReadingSettings`). 책나눔에서는 상단바 단추('관리자 설정')였는데, 배움나눔 상단바에는 자리가 없고 같은 이름의 메뉴(역할 관리)가 이미 있어 이름과 자리를 바꿨습니다.
-- **성장·뱃지**: 책 봄 화면의 **'성장·뱃지' 단추**(`components/reading/ReadingBadgeButton.jsx`)가 화면 오른쪽 아래에 창을 엽니다. 책나눔에서는 떠 있는 동그라미의 행성이었는데, 배움나눔의 동그라미는 행성이 이미 여덟이라(하나 더하면 서로 겹침) 단추로 바꿨습니다. 창은 같은 것(`components/reading/ReadingBadgePanel.jsx` · 틀 `components/HubPanel.jsx`)이고, 자료는 책 봄이 들고 있는 뱃지를 `lib/readingBadgeBridge.js`로 받아 그립니다(읽기 0).
+- **책 나눔 설정**으로 가는 길: 교사 프로필 메뉴의 **'책 나눔 설정'**(`components/UserProfile.jsx`의 `onOpenReadingSettings`). 책이을에서는 상단바 단추('관리자 설정')였는데, 배움나눔 상단바에는 자리가 없고 같은 이름의 메뉴(역할 관리)가 이미 있어 이름과 자리를 바꿨습니다.
+- **성장·뱃지**: 책 나눔 화면의 **'성장·뱃지' 단추**(`components/reading/ReadingBadgeButton.jsx`)가 화면 오른쪽 아래에 창을 엽니다. 책이을에서는 떠 있는 동그라미의 행성이었는데, 배움나눔의 동그라미는 행성이 이미 여덟이라(하나 더하면 서로 겹침) 단추로 바꿨습니다. 창은 같은 것(`components/reading/ReadingBadgePanel.jsx` · 틀 `components/HubPanel.jsx`)이고, 자료는 책 나눔이 들고 있는 뱃지를 `lib/readingBadgeBridge.js`로 받아 그립니다(읽기 0).
 - **소개 카드의 대표 뱃지 · 펫은 누르면 상세 창이 뜹니다**(선생님 요청 · 2026-12 — 한때 교사 화면의 두 카드는 보기만 하는 칸이라 눌러도 아무 일이 없었음). 대표 뱃지 카드는 뱃지가 있을 때 단추(`.reading-featured--open` → '성장·뱃지' 창에서 뱃지를 눌렀을 때와 같은 뱃지 상세 창 — 학생은 '대표 뱃지로 선택'까지 · 선생님은 읽기만), 선생님이 보는 학생의 펫 카드(`components/reading/PetCard.jsx`의 `StudentPetSummary`)는 '나의 펫'과 같은 자세히 보기 창을 **읽기만**(먹이 주기 · 알 깨우기 · 다시 부르기 단추 없음 — `mine={false}`). 읽는 문서는 안 늡니다.
 - **새 반**은 선생님의 다른 반 설정을 따릅니다(`components/ClassManagerModal.jsx` → `addClass(user, name, featuresForNewClass(내 반))`).
 
 ## 서버 — Vercel API + Admin SDK
 
 - 경로: `app/api/reading/route.js`(서재 읽기 · 저장) · `app/api/reading/rankings/route.js` · `app/api/reading/top/route.js` · `app/api/reading/character/route.js` · `app/api/reading/pet/route.js` · `app/api/reading/plaza/route.js` · `app/api/reading/hideout/route.js` · `app/api/books/search/route.js`(카카오 도서 검색 — 로그인한 사용자만). 구현은 `lib/server/readingService.js` · `lib/server/readingPolicy.js`.
-- 화면은 로그인 토큰(ID 토큰)을 실어 부르고(`lib/data/reading.js`의 `request`), 서버가 토큰을 검증한 뒤 **반 문서 · 소속을 직접 읽어** 권한을 봅니다 — 책 봄이 켜진 반인가(`readingEnabled`), 보관되지 않았는가, 담당 교사(`classes.createdBy`)인가, 그 반 학생(`memberships/{uid}_{classId}`)인가. 역할은 토큰의 `role` 클레임을 먼저 봅니다(배움나눔의 역할 부여 방식 그대로).
-- Cloud Functions가 아니라 Vercel에 둔 것은 선생님 결정입니다(책나눔과 같은 코드를 그대로 씀). App Check는 이 길에 걸리지 않습니다(Admin SDK).
+- 화면은 로그인 토큰(ID 토큰)을 실어 부르고(`lib/data/reading.js`의 `request`), 서버가 토큰을 검증한 뒤 **반 문서 · 소속을 직접 읽어** 권한을 봅니다 — 책 나눔이 켜진 반인가(`readingEnabled`), 보관되지 않았는가, 담당 교사(`classes.createdBy`)인가, 그 반 학생(`memberships/{uid}_{classId}`)인가. 역할은 토큰의 `role` 클레임을 먼저 봅니다(배움나눔의 역할 부여 방식 그대로).
+- Cloud Functions가 아니라 Vercel에 둔 것은 선생님 결정입니다(책이을과 같은 코드를 그대로 씀). App Check는 이 길에 걸리지 않습니다(Admin SDK).
 - **환경 변수**(Vercel 프로젝트 — Production과 Preview 둘 다):
-  - `FIREBASE_ADMIN_PROJECT_ID` · `FIREBASE_ADMIN_CLIENT_EMAIL` · `FIREBASE_ADMIN_PRIVATE_KEY` — Firebase 서비스 계정 열쇠. 없으면 책 봄 API가 503(`reading/server-not-configured`)으로 답하고 화면은 '불러오지 못했어요'를 보입니다(다른 기능은 그대로).
+  - `FIREBASE_ADMIN_PROJECT_ID` · `FIREBASE_ADMIN_CLIENT_EMAIL` · `FIREBASE_ADMIN_PRIVATE_KEY` — Firebase 서비스 계정 열쇠. 없으면 책 나눔 API가 503(`reading/server-not-configured`)으로 답하고 화면은 '불러오지 못했어요'를 보입니다(다른 기능은 그대로).
   - `KAKAO_REST_API_KEY` — 도서 검색을 쓸 때만(없으면 직접 입력만).
   - `NEXT_PUBLIC_READING_STAGE` — 미리 보기에서만 다음 단계를 켜 볼 때(위 '단계').
   - 열쇠는 Vercel 환경 변수에만 넣습니다. 저장소 · 대화 · 문서에 적지 않습니다.
@@ -111,11 +112,11 @@
 
 - 규칙에 위 서버 전용 자리의 `match`를 두지 않습니다 — 없으면 아무도 못 읽고 못 씁니다. 시험 `tests/rules/readingProfile.test.mjs`.
 - 반 문서의 스위치는 반 문서 고치기 규칙 그대로입니다(담당 교사 · 관리자). 쓰는 함수는 `lib/data/classFeatures.js`(`setTeacherFeature` …) — 화면은 `lib/store.js`에서 가져갑니다.
-- **탈퇴**: `functions/index.js`의 `purgeStudentData`가 그 학생의 서재 · 영수증 · 반 집계를 지우고 순위 장을 지워 다시 세게 합니다. **반 삭제**: `functions/purgeClass.js`가 반 문서 아래를 통째로 지웁니다(책 봄 컬렉션 포함). 반에서 빼기만 한 학생의 서재는 남습니다(다시 들어오면 이어짐).
+- **탈퇴**: `functions/index.js`의 `purgeStudentData`가 그 학생의 서재 · 영수증 · 반 집계를 지우고 순위 장을 지워 다시 세게 합니다. **반 삭제**: `functions/purgeClass.js`가 반 문서 아래를 통째로 지웁니다(책 나눔 컬렉션 포함). 반에서 빼기만 한 학생의 서재는 남습니다(다시 들어오면 이어짐).
 
 ## 글냥 · 소품 상점 (책이을에서 옮겨 옴 · 2026-12)
 
-- **글냥**은 책 봄의 화폐이고, 학생이 그 글냥으로 개인 아지트의 **소품과 방 배경**을 삽니다. 사는 곳은 **책 광장의 소품 상점 하나**
+- **글냥**은 책 나눔의 화폐이고, 학생이 그 글냥으로 개인 아지트의 **소품과 방 배경**을 삽니다. 사는 곳은 **책 광장의 소품 상점 하나**
   (광장 왼쪽 — 보라색 가판대를 지운 자리의 건물을 누르거나 문 앞에서 A · 상인과 이야기하며 삼). 아지트의 '아지트 꾸미기'는 **가진 것을 놓고
   사기 전에 놓아 보기만** 합니다. 약속 · 숫자는 저장소 루트의 `GEULNYANG.md`가 기준입니다(책이을과 같은 문서 — 셈 `lib/geulnyang.js` ·
   `lib/readingShop.js` · 화면 `components/reading/ReadingShop.jsx` · 지갑 창 `components/reading/GeulnyangWalletPanel.jsx`).
@@ -124,7 +125,7 @@
 - **지갑은 서버만** 읽고 씁니다(`users/{uid}/reading/wallet` · `/api/reading/wallet`). 사기 · 과일 바꾸기 · 댓글 · TOP 3의 글냥은 모두
   서버 트랜잭션입니다. **규칙 · 색인 · Realtime Database는 바뀌지 않습니다 — 배포는 앱만.** 학생 탈퇴 때는 `functions/index.js`가
   `users/{uid}/reading`을 통째로 지우므로 지갑도 함께 지워집니다(책이을의 탈퇴 정리 파일 고침은 가져오지 않음).
-- **책이을과 다른 것 하나 — 글냥 지갑은 책 봄의 단추**입니다. 책이을은 떠 있는 동그라미의 행성인데, 배움나눔의 동그라미는 행성이
+- **책이을과 다른 것 하나 — 글냥 지갑은 책 나눔의 단추**입니다. 책이을은 떠 있는 동그라미의 행성인데, 배움나눔의 동그라미는 행성이
   가득해(하나 더하면 서로 겹침) '성장·뱃지'처럼 학생 소개 카드의 반 이름 줄, 성장·뱃지 단추 옆에 '글냥 지갑' 단추를 둡니다
   (`components/reading/GeulnyangWalletButton.jsx` — 학생만 · 개인 아지트를 켠 반만). 두 창은 같은 자리(오른쪽 아래)라 한 번에 하나만
   보입니다(`ReadingBadgeButton`의 `HUB_DOCK_OPEN_EVENT`). 그래서 `components/FloatingHub.jsx` · `TopNav.jsx` · `lib/hubPlace.js`는
@@ -132,33 +133,33 @@
 - 소품 상점 배경 고치기(`scripts/plaza-shop-site.mjs`)는 `public/reading-plaza/plaza.webp`를 제자리에서 고치는 한 번짜리 스크립트입니다 —
   배움나눔에는 도트 묶음을 다시 굽는 스크립트가 없어, 배경을 새로 받으면 이것을 한 번 다시 돌립니다.
 
-## 책나눔과 다른 곳
+## 책이을과 다른 곳
 
-- 옮겨 온 파일(`components/reading/` · `lib/reading*.js` · `lib/pet*.js` · `lib/plaza*.js` · `lib/server/` · `app/api/`)은 되도록 **그대로** 두었습니다 — 책나눔에서 고친 것을 다시 가져오기 쉽게. 배움나눔에서 손댄 곳:
+- 옮겨 온 파일(`components/reading/` · `lib/reading*.js` · `lib/pet*.js` · `lib/plaza*.js` · `lib/server/` · `app/api/`)은 되도록 **그대로** 두었습니다 — 책이을에서 고친 것을 다시 가져오기 쉽게. 배움나눔에서 손댄 곳:
   - `lib/reading.js` · `lib/readingPet.js` · `lib/readingCharacter.js` — 단계 잠금 한 줄씩.
-  - `components/AdminSettingsPanel.jsx` — 열린 단계의 스위치만 · 책방 · 과일 바구니 스위치는 없음(책나눔에만 있는 기능).
+  - `components/AdminSettingsPanel.jsx` — 열린 단계의 스위치만 · 책방 · 과일 바구니 스위치는 없음(책이을에만 있는 기능).
   - `components/reading/TeacherReadingView.jsx` — '프로필 편집' 단추와 창을 뺌(배움나눔은 기존 학생 관리 화면에서 고침) · 댓글 이력 · 광장 대화 단추는 3단계부터.
   - `components/reading/ReadingHub.jsx` — '우리 반 랭킹' 탭을 2단계 전에는 감추는 칸(`rankingTab`).
-  - `app/api/books/search/route.js` — 로그인 확인을 제 안에서(책나눔의 독서로 검색 파일을 안 가져옴).
+  - `app/api/books/search/route.js` — 로그인 확인을 제 안에서(책이을의 독서로 검색 파일을 안 가져옴).
   - `lib/data/plazaLiveDemo.js` — `callClassroomRoll`을 `lib/data/classFeatures.js`에서 가져옴.
   - `components/reading/ReadingHideout.jsx` · `hideout.css` · `TeacherHideoutBrowser.jsx` · `TeacherHideoutGallery.jsx` — 머리의 '나가기'(들어온 곳으로) · 아지트 보기의 '교실로' · 학생 방 둘러보기의 한 칸 배치(4단계 절). `ReadingHub.jsx` · `TeacherReadingView.jsx` — 보던 탭을 주소에 적음(`onTabChange`).
   - `components/reading/ReadingPlaza.jsx` · `plaza.css` — '모두 이동' 두 단추를 늘 함께 · 선생님의 '대화 목록' 단추(3단계 절). `components/reading/PlazaTalkHistory.jsx` — 학생 없이 열면 반 전체 목록.
   - `lib/data/readingHideout.js` — 데모에서 학생을 찾는 자리가 체험반 명단(`DEMO_STUDENTS`)도 봄 · `fetchClassHideouts`(4단계).
-  - `components/reading/TeacherHideoutGallery.jsx` · `lib/server/readingService.js` · `app/api/reading/hideout/route.js` — 반 전체 아지트를 한 번에 받는 길(4단계 — 책나눔에는 없음).
+  - `components/reading/TeacherHideoutGallery.jsx` · `lib/server/readingService.js` · `app/api/reading/hideout/route.js` — 반 전체 아지트를 한 번에 받는 길(4단계 — 책이을에는 없음).
 - 가져오지 않은 것: 독서로 검색(학교 도서관 소장 검색) · 공지 보내기 창 · 분석 리포트(`/dashboard`) · 학생 사용 중지 · 체험용 샘플 반 · 책방/과일 바구니 스위치.
-- 책 봄의 자세한 약속 · 경위 · 실측은 책나눔에서 옮겨 온 기준 문서 두 개(저장소 루트의 `READING_GROWTH.md` · `HIDEOUT.md`)에 있습니다. 그 문서와 이 문서가 어긋나면 이 문서와 코드를 따릅니다.
-- 데모 모드(Firebase 미설정)에는 가상의 '책 봄 체험반'과 학생 15명이 얹힙니다(`lib/demoClassroom.js` · `lib/demoReading.js` · `lib/demoPets.js` — `lib/data/shared.js`의 맨 아래). 실제 데이터베이스에는 만들지 않습니다.
+- 책 나눔의 자세한 약속 · 경위 · 실측은 책이을에서 옮겨 온 기준 문서 두 개(저장소 루트의 `READING_GROWTH.md` · `HIDEOUT.md`)에 있습니다. 그 문서와 이 문서가 어긋나면 이 문서와 코드를 따릅니다.
+- 데모 모드(Firebase 미설정)에는 가상의 '책 나눔 체험반'과 학생 15명이 얹힙니다(`lib/demoClassroom.js` · `lib/demoReading.js` · `lib/demoPets.js` — `lib/data/shared.js`의 맨 아래). 실제 데이터베이스에는 만들지 않습니다.
 
 ## 서버가 도는 곳 — 서울
 
-- `vercel.json`의 `"regions": ["icn1"]`이 Vercel 서버 함수(`app/api/` — 책 봄 · 도서 검색)를 **서울**에서 돌립니다(선생님 확인 · 2026-12-01 — Firestore가 서울 `asia-northeast3`). 따로 정하지 않으면 Vercel은 미국 동부에서 돌려, 서버가 데이터베이스에 한 번 물을 때마다 태평양을 오갔습니다(요청 하나에 서너 번).
+- `vercel.json`의 `"regions": ["icn1"]`이 Vercel 서버 함수(`app/api/` — 책 나눔 · 도서 검색)를 **서울**에서 돌립니다(선생님 확인 · 2026-12-01 — Firestore가 서울 `asia-northeast3`). 따로 정하지 않으면 Vercel은 미국 동부에서 돌려, 서버가 데이터베이스에 한 번 물을 때마다 태평양을 오갔습니다(요청 하나에 서너 번).
 - 화면(정적 페이지)은 이 설정과 무관합니다 — 지금까지처럼 가까운 곳에서 내려받습니다.
 - 지역은 **하나만** 적습니다(무료 요금제는 하나까지). 데이터베이스를 다른 곳으로 옮기지 않는 한 바꾸지 않습니다.
 
 ## 배포 차례
 
 1. **규칙**(Firestore) — 가입 규칙에 `readingPet` · `readingLevel` 막는 두 줄(1단계) · 책 광장 사본 읽기(3단계 — 이것이 없으면 광장에 친구의 책이 안 보임). **Realtime Database 규칙**(3단계 — 없으면 함께 있는 친구들 · 광장 대화가 안 됨).
-2. **함수** — `purgeStudentData`의 책 봄 기록 지우기. 안 올려도 앱은 돌지만, 탈퇴한 학생의 서재가 남습니다.
+2. **함수** — `purgeStudentData`의 책 나눔 기록 지우기. 안 올려도 앱은 돌지만, 탈퇴한 학생의 서재가 남습니다.
 3. **Vercel 환경 변수**(위 '서버') — Production · Preview.
 4. **앱** — 작업 브랜치의 미리 보기에서 확인한 뒤 main.
 
@@ -166,6 +167,6 @@
 
 ## 시험
 
-- `npm run test:unit` — 책 봄의 셈(경험치 · 레벨 · 뱃지 · 펫 · 광장 · 교실 · 아지트)을 책나눔에서 그대로 옮긴 시험이 함께 돕니다.
+- `npm run test:unit` — 책 나눔의 셈(경험치 · 레벨 · 뱃지 · 펫 · 광장 · 교실 · 아지트)을 책이을에서 그대로 옮긴 시험이 함께 돕니다.
 - `npm run test:rules` — `tests/rules/readingProfile.test.mjs`(서버만 쓰는 자리 · 가입 때 끼워 넣기 · 반 스위치).
 - `npm run test:reading-server` — 에뮬레이터(Auth · Firestore · Realtime Database)로 서버 함수를 직접 부릅니다(토큰 검증 · 기본 꺼짐 · 반 소속 · 중복 요청 · 순위 · 펫 · 광장 · 아지트). CI에는 아직 넣지 않았습니다.

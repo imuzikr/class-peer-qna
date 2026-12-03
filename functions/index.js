@@ -338,7 +338,7 @@ async function purgeStudentData(uid, warnings) {
     warnings.push(`알림함: ${e && e.message}`);
   }
 
-  // 6-b) 책 봄(독서 기록 · 성장 — docs/reading.md)
+  // 6-b) 책 나눔(독서 기록 · 성장 — docs/reading.md)
   //    개인 서재 · 펫의 비밀 문서(users/{uid}/reading)와 저장 영수증(users/{uid}/readingRequests)은
   //    서버만 읽고 쓰는 자리라 여기서만 지울 수 있습니다(규칙에 길이 없음).
   //    든 반마다 그 학생의 반 집계(readingMembers)를 지우고, 저장해 둔 순위 장(readingRank · readingTop)도
@@ -372,7 +372,7 @@ async function purgeStudentData(uid, warnings) {
     await db.recursiveDelete(db.collection(`users/${uid}/reading`));
     await db.recursiveDelete(db.collection(`users/${uid}/readingRequests`));
   } catch (e) {
-    warnings.push(`책 봄 기록: ${e && e.message}`);
+    warnings.push(`책 나눔 기록: ${e && e.message}`);
   }
 
   // 7) 소속 → 프로필 순서로 마지막에. 소속을 먼저 지우면 재시도할 때

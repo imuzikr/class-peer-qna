@@ -1,12 +1,12 @@
 // =============================================================
-// 책 봄(독서 기록 · 성장) — 화면이 직접 건드릴 수 없는 것들
+// 책 나눔(독서 기록 · 성장) — 화면이 직접 건드릴 수 없는 것들
 //
-// 책 봄의 자료는 서버(Vercel의 /api/reading/* — Admin SDK)만 읽고 씁니다.
+// 책 나눔의 자료는 서버(Vercel의 /api/reading/* — Admin SDK)만 읽고 씁니다.
 // 여기서는 '화면을 거치지 않고 직접 써도 안 된다'를 봅니다.
 //  · 가입할 때 프로필에 독서 펫 · 독서 레벨을 끼워 넣기
 //  · 학생 · 교사가 프로필의 독서 펫 · 독서 레벨 · 캐릭터를 고치기
 //  · 개인 서재(users/{uid}/reading) · 반 집계(readingMembers · readingRank · readingTop) 읽고 쓰기
-//  · 반 설정(책 봄 스위치)은 담당 교사만
+//  · 반 설정(책 나눔 스위치)은 담당 교사만
 // =============================================================
 import { describe, it, before, after, beforeEach } from "node:test";
 import { assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
@@ -29,7 +29,7 @@ const profile = (extra) => ({
   ...extra,
 });
 
-describe("책 봄 — 서버만 쓰는 자리", () => {
+describe("책 나눔 — 서버만 쓰는 자리", () => {
   let env;
 
   before(async () => {
@@ -109,7 +109,7 @@ describe("책 봄 — 서버만 쓰는 자리", () => {
     });
   });
 
-  describe("반 설정(책 봄 스위치)", () => {
+  describe("반 설정(책 나눔 스위치)", () => {
     it("담당 교사는 제 반의 스위치를 켠다", async () => {
       const db = asTeacher(env, "teacherA").firestore();
       await assertSucceeds(updateDoc(doc(db, "classes", "c1"), { readingEnabled: true }));

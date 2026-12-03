@@ -1,6 +1,6 @@
 "use client";
 // =============================================================
-// 책 광장 — 책 봄의 셋째 탭(광장을 켠 반에서 '우리 반 랭킹' 자리에 섬 · 선생님 요청)
+// 책 광장 — 책 나눔의 셋째 탭(광장을 켠 반에서 '우리 반 랭킹' 자리에 섬 · 선생님 요청)
 // -------------------------------------------------------------
 // 광장 그림 위를 내 캐릭터(와 펫)가 걸어 다닙니다 — 누른 곳으로 걸어가고, **방향키**로도 걷습니다.
 //   · 가판대(셋) = 반 친구들의 독서 발자국(완독한 책도 남음)
@@ -213,7 +213,7 @@ function routeAroundPeople(from, goal, people, room, { seat = null, portal = fal
 }
 
 // initialBook — 책꽂이에서 '광장에서 보기'로 넘어올 때 곧바로 열 책({ uid, bookId, place })
-// onExit — 맵 위의 '나가기'(광장에서 나가 책 봄의 첫 탭 '책꽂이'로 — 광장 탭에서는 탭 줄을 가리므로 나가는 길은 이 단추)
+// onExit — 맵 위의 '나가기'(광장에서 나가 책 나눔의 첫 탭 '책꽂이'로 — 광장 탭에서는 탭 줄을 가리므로 나가는 길은 이 단추)
 // classroom — 교실(관리자 설정의 '교실'을 켠 반 · 책방 페이지가 넘김):
 //   { on, openToday(오늘 출석이 열려 있나), attended([학생] 오늘 출석했나), presentUids([선생님] 오늘 출석한 uid들),
 //     rollCall(반 문서의 classroomCallAt — 선생님이 출석을 확인한 때), roster([선생님] 명단), seatLayout([선생님] 자리표),
@@ -223,7 +223,7 @@ function routeAroundPeople(from, goal, people, room, { seat = null, portal = fal
 //     onAttend([학생] 출석 남기기) · onRollCall([선생님] 출석시작) · onStop([선생님] 출석종료) · onSeatSetup([선생님] 자리 배정하기 열기) ·
 //     onMoveAll([선생님] 모두 이동 — 방 id를 받아 신호를 적음) }
 // talkOn — 광장 대화(관리자 설정의 '광장 대화' — lib/reading.js의 plazaTalkOn · 책 광장이 켜져 있어야 켬)
-// level — 내 독서 레벨(레벨 옷 · 책 봄이 넘김). 선생님은 무엇을 받든 늘 Lv.10 옷(선생님 결정).
+// level — 내 독서 레벨(레벨 옷 · 책 나눔이 넘김). 선생님은 무엇을 받든 늘 Lv.10 옷(선생님 결정).
 export default function ReadingPlaza({ classId, user, isTeacher = false, characterOn = true, petOn = false, petFeed = null, growthXp = null, level = null, fruits = 0, initialBook = null, onExit = null, classroom = null, hideoutOn = false, onEnterHideout = null, initialRoom = null, startRoom = null, talkOn = false, shopOn = false, onEnterShop = null, arriveFrom = null }) {
   const myUid = user?.uid;
   // 광장 대화 — 반 설정을 켰고, 이 배포가 함께 보기(실시간)를 쓸 때만(대화는 같은 연결로 오감)
@@ -1187,13 +1187,13 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
 
   // 무대의 크기 — 탭 바로 아래부터 화면 바닥까지를 맵이 채웁니다(선생님 요청).
   // 책방 본문은 제 안에서 구르는 칸(.books-main)이라 CSS만으로는 '남은 높이'를 모릅니다. 그 칸의 높이에서 무대 위쪽까지의
-  // 거리와 무대 아래에 남는 것(책 봄 틀 · 본문 칸의 아래 여백 — 무대 크기와 무관한 값)을 빼서 정합니다.
+  // 거리와 무대 아래에 남는 것(책 나눔 틀 · 본문 칸의 아래 여백 — 무대 크기와 무관한 값)을 빼서 정합니다.
   // 창이 아주 낮으면 STAGE_MIN_H까지만 줄고 나머지는 구릅니다. 그리기 전에 재야 처음부터 제 크기로 섭니다(useLayoutEffect).
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return undefined;
     const scroller = plazaScroller(wrap);
-    // 구르는 칸(없으면 본문 main)의 바로 아래 자식 가운데 무대를 품은 것 — 책 봄 틀(교사 화면은 명단까지 품은 틀)
+    // 구르는 칸(없으면 본문 main)의 바로 아래 자식 가운데 무대를 품은 것 — 책 나눔 틀(교사 화면은 명단까지 품은 틀)
     const frame = scroller ?? wrap.closest("main") ?? document.body;
     let top = wrap;
     while (top.parentElement && top.parentElement !== frame && top.parentElement !== document.body) top = top.parentElement;
@@ -1610,7 +1610,7 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
   const incomingFrom = incoming ? friendMap.get(incoming.from) ?? null : null;
   // [선생님] 모두 이동 단추가 서는가 · 옮길 저쪽 방 · 지금 세는 중인가(그동안 단추가 쉼)
   const canGather = isTeacher && classroomOn && !!classroom?.onMoveAll;
-  // [선생님] 맵 위의 '대화 목록' — 광장 대화를 켠 반에서(꺼 둔 반의 지난 대화는 교사 책 봄의 학생 화면 '광장 대화'에서)
+  // [선생님] 맵 위의 '대화 목록' — 광장 대화를 켠 반에서(꺼 둔 반의 지난 대화는 교사 책 나눔의 학생 화면 '광장 대화'에서)
   const canTalkList = isTeacher && talkOn === true && !!classId;
   const gathering = canGather && !!classroom?.moveWaiting;
   const roster = isTeacher ? classroom?.roster ?? null : null;
@@ -1818,7 +1818,7 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
       {talkListOpen && canTalkList && (
         <PlazaTalkHistory classId={classId} viewerUid={myUid} onClose={() => { setTalkListOpen(false); stageRef.current?.focus({ preventScroll: true }); }} />
       )}
-      {/* 펫 정보 창 — 펫을 누르면(내 펫 · 친구의 펫). 책 봄 '나의 펫'의 자세히 보기와 같은 창 */}
+      {/* 펫 정보 창 — 펫을 누르면(내 펫 · 친구의 펫). 책 나눔 '나의 펫'의 자세히 보기와 같은 창 */}
       {petInfo && petInfoProgress && (
         <PetInfoModal classId={classId} own={!!petInfo.own} owner={petInfo.name} progress={petInfoProgress}
           care={petInfoCare} read={petFeed?.read} fruits={fruits} onClose={closePetInfo} />

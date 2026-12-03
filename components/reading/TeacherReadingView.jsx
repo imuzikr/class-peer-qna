@@ -1,6 +1,6 @@
 "use client";
 // =============================================================
-// 교사의 책 봄 — 왼쪽 반 학생 명단 · 오른쪽 고른 학생의 책 봄(읽기 전용)
+// 교사의 책 나눔 — 왼쪽 반 학생 명단 · 오른쪽 고른 학생의 책 나눔(읽기 전용)
 // 선생님 결정: 책꽂이(한때 이름이 '서재') · 독서 발자국 · 한 권의 책(감상)까지 전부 보입니다.
 // 읽기는 /api/reading?uid= — 서버가 담당 교사 · 관리자이고 그 학생이 이 반
 // 소속인지 확인합니다(lib/server/readingService.js의 getReading).
@@ -25,7 +25,7 @@
 // 책방 첫 화면 묶음이 그만큼 커집니다(광장의 코드는 쓸 때만 — CLAUDE.md). 내려받는 동안에도 같은 자리에 창이 서고 닫힙니다.
 // **광장 대화**(선생님 결정 — 대화 기록을 남기고 담당 교사 · 관리자가 봄): 같은 머리에 '광장 대화' — 그 학생이 책 광장 · 교실에서
 // 든 대화의 말 전체(PlazaTalkHistory · 서버가 담당 교사인지 확인). 댓글 이력과 같은 약속으로 광장 대화를 꺼 둔 반에서도 섭니다.
-// (책나눔의 '프로필 편집' 단추는 배움나눔에 옮기지 않았습니다 — 학생 프로필은 배움나눔의 기존 화면에서 고칩니다.
+// (책이을의 '프로필 편집' 단추는 배움나눔에 옮기지 않았습니다 — 학생 프로필은 배움나눔의 기존 화면에서 고칩니다.
 //  댓글 이력 · 광장 대화 단추는 책 광장이 열리는 단계부터 섭니다 — lib/readingRollout.js.)
 //
 // **학교 도서관 소장 검색**은 한때 명단 위의 작은 칸이었습니다 — 모든 사용자의 떠 있는 동그라미 '독서로 검색'으로
@@ -134,20 +134,20 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
     if (!galleryAvailable || !classId || !user?.uid) return;
     import("./TeacherHideoutBrowser").catch(() => {});
     import("./TeacherHideoutGallery").catch(() => {});
-    // 자료 함수도 그때 내려받습니다(아지트의 소품 목록이 딸려 와 교사 책 봄의 첫 묶음에 싣지 않음)
+    // 자료 함수도 그때 내려받습니다(아지트의 소품 목록이 딸려 와 교사 책 나눔의 첫 묶음에 싣지 않음)
     import("@/lib/data/readingHideout").then((mod) => mod.warmClassHideouts(classId)).catch(() => {});
   }, [galleryAvailable, classId, user?.uid]);
   useEffect(() => { warmGallery(); }, [warmGallery]);
   const warmOnIntent = useCallback((e) => {
     if (e.target?.closest?.("[data-reading-hideout-gallery]")) warmGallery();
   }, [warmGallery]);
-  // 책 봄 머리말(반 고르개 줄) 오른쪽 끝 빈자리 — 학생 아지트 보기가 그 학생의 캐릭터 카드를 여기에 띄웁니다(선생님 요청 ·
-  // 2026년 11월 · createPortal). 아지트를 보는 동안은 '책 봄' 줄이 없어 반 고르개 줄 오른쪽입니다. 늘 그려 두고 비어 있으면 자리를
+  // 책 나눔 머리말(반 고르개 줄) 오른쪽 끝 빈자리 — 학생 아지트 보기가 그 학생의 캐릭터 카드를 여기에 띄웁니다(선생님 요청 ·
+  // 2026년 11월 · createPortal). 아지트를 보는 동안은 '책 나눔' 줄이 없어 반 고르개 줄 오른쪽입니다. 늘 그려 두고 비어 있으면 자리를
   // 차지하지 않습니다(reading.css의 .books-head-aside).
   const [headAside, setHeadAside] = useState(null);
   // 고른 학생의 소개 카드(통계 · 대표 뱃지 · 캐릭터 · 펫) 자리 — 명단 칸까지 가로를 다 쓰는 맨 윗줄(선생님 요청 · 2026년 11월 —
   // 명단 오른쪽 칸에만 서서 좁았음). ReadingHub가 카드를 여기에 띄우고(createPortal), 명단 · 탭 줄은 그 아래에서 같은 높이로 시작합니다.
-  // 학생을 고른 동안은 '책 봄 · 반 이름' 머리말이 어디에도 서지 않습니다 — 카드 안의 제목 덩이도 걷어 카드가 낮아졌습니다(선생님 요청).
+  // 학생을 고른 동안은 '책 나눔 · 반 이름' 머리말이 어디에도 서지 않습니다 — 카드 안의 제목 덩이도 걷어 카드가 낮아졌습니다(선생님 요청).
   const [introSlot, setIntroSlot] = useState(null);
   const mainRef = useRef(null);
   const restoreGalleryFocus = useRef(false);
@@ -202,7 +202,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
   const hubTab = (plazaOn && initialTab === "plaza") || initialTab === "hideout" ? "library" : initialTab;
   return (
     <>
-    {/* '책 봄 · 반 이름' 머리줄은 학생을 아직 고르지 않은 명단 화면에만 섭니다 — 학생을 고른 동안(소개 카드가 대신함)과 학생 아지트를
+    {/* '책 나눔 · 반 이름' 머리줄은 학생을 아직 고르지 않은 명단 화면에만 섭니다 — 학생을 고른 동안(소개 카드가 대신함)과 학생 아지트를
         보는 동안(목록 · 상세 — 선생님 요청 · 2026년 11월, 반 고르개 줄 오른쪽의 캐릭터 카드와 아지트 제목 줄이면 충분)에는 걷습니다. */}
     {introHeading && !galleryActive && !student && <div className="books-head">{introHeading}</div>}
     <div className="books-head-aside" ref={setHeadAside} />
@@ -263,7 +263,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
               </button>
             </div>
           )} />
-          : <div className="reading-empty"><h3>학생을 기다리고 있어요.</h3><p>학생이 참여 코드로 들어오면 이곳에서 학생마다의 책 봄을 볼 수 있어요.{plazaOn ? " 책 광장은 지금도 ‘책 광장 들어가기’로 둘러볼 수 있어요." : ""}</p></div>}
+          : <div className="reading-empty"><h3>학생을 기다리고 있어요.</h3><p>학생이 참여 코드로 들어오면 이곳에서 학생마다의 책 나눔을 볼 수 있어요.{plazaOn ? " 책 광장은 지금도 ‘책 광장 들어가기’로 둘러볼 수 있어요." : ""}</p></div>}
       </div>
       {historyFor && (
         <HistoryCloseContext.Provider value={{ onClose: closeHistory, title: historyFor.kind === "talk" ? "광장 대화" : "댓글 이력" }}>

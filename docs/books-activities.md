@@ -85,7 +85,7 @@
     - **왜 서버인가** — 낱말 만들기 규칙이 `authorId == 본인`이라 교사 화면이 옮기면 쓴 사람이
       교사로 바뀝니다. 규칙을 풀면 교사가 언제든 학생 이름으로 낱말을 만들 수 있게 되므로
       **규칙은 그대로 두고** 서버(Admin SDK)가 원본 칸(쓴 사람 · 시각)을 그대로 옮깁니다
-      (`POST /api/books/regroup` → `lib/server/consonantRegroup.js` · 로그인 확인은 책 봄 서버와
+      (`POST /api/books/regroup` → `lib/server/consonantRegroup.js` · 로그인 확인은 책 나눔 서버와
       같은 ID 토큰 · 담당 교사(그 반을 만든 선생님) · 관리자만 · 보관된 반 · 휴지통의 활동은 거절).
       **규칙 · 색인 · Cloud Functions는 건드리지 않습니다 — 배포는 앱만.**
     - 셈은 `lib/consonantRegroup.js`(순수 함수 — 무엇을 어디로 · 시험

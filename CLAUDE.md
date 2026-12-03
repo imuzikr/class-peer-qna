@@ -1,7 +1,7 @@
 # class-peer-qna (배움나눔) — 핵심 규칙과 길 안내
 
 수업 중 학생의 질문·답변과 학습 기록을 실시간으로 나누는 교실용 웹앱입니다.
-질문방 · 공부방 · 책방(독서 활동) · 책 봄(독서 기록 · 성장) · 수업 모드 · 학습 리포트로 이루어집니다.
+질문방 · 공부방 · 책방(독서 활동) · 책 나눔(독서 기록 · 성장) · 수업 모드 · 학습 리포트로 이루어집니다.
 
 **이 문서는 매 세션 처음에 읽히는 핵심 규칙과 안내만 둡니다(300줄 천장).**
 기능마다의 자세한 약속 · 경위 · 실측은 `docs/`의 주제 문서에 있습니다.
@@ -18,7 +18,7 @@
 - **DB**: Firebase Firestore(실서비스) / 브라우저 인메모리 Mock(데모 모드 —
   `lib/firebase.js`의 `isFirebaseConfigured`가 거짓이면 저절로, 새로고침하면 초기화)
 - **파일**: Cloud Storage — 게이트웨이 함수를 거치는 보호된 첨부([docs/attachments.md](docs/attachments.md))
-- **서버**: Cloud Functions(`functions/`, 서울 리전, `maxInstances: 10`) · 책 봄과 닿소리의 모둠 ↔ 개별 바꾸기는 Vercel API(`app/api/reading/` · `app/api/books/regroup/` — `firebase-admin` 13.x, [docs/reading.md](docs/reading.md) · [docs/books-activities.md](docs/books-activities.md))
+- **서버**: Cloud Functions(`functions/`, 서울 리전, `maxInstances: 10`) · 책 나눔과 닿소리의 모둠 ↔ 개별 바꾸기는 Vercel API(`app/api/reading/` · `app/api/books/regroup/` — `firebase-admin` 13.x, [docs/reading.md](docs/reading.md) · [docs/books-activities.md](docs/books-activities.md))
 - **스타일**: `app/globals.css`(입구) → `app/styles/NN-*.css` 63개를 **차례대로** `@import` (CSS 변수는 `01-base.css`)
 - **배포**: 앱은 `main` 푸시 때 Vercel이 자동 배포 · 규칙과 함수는 `npm run deploy`
 
@@ -31,7 +31,7 @@ npm run test:unit  # tests/unit · tests/ui — 설치 없이 node --test
 npm run test:rules # Firestore·Storage 규칙 시험 (에뮬레이터, Java 필요, 최초 1회 cd tests/rules && npm install)
 npm run lint       # ESLint (보고만, 최초 1회 npm ci --prefix tools/lint) — 지금 경고 0개
 npm run test:attachments:pilot  # 보호된 첨부 에뮬레이터 검증 (demo- 프로젝트만)
-npm run test:reading-server     # 책 봄 서버 함수 에뮬레이터 검증 (demo- 프로젝트만)
+npm run test:reading-server     # 책 나눔 서버 함수 에뮬레이터 검증 (demo- 프로젝트만)
 ```
 
 - **CI**(`.github/workflows/ci.yml`)가 main · `claude/**` 푸시와 PR에서 위 셋과 빌드를
@@ -134,8 +134,10 @@ npm run test:reading-server     # 책 봄 서버 함수 에뮬레이터 검증 (
   겹치는지 봅니다(`.memo-*` · `.paratext-progress` · `.book-progress` 충돌을 실제로 겪음).
 - pdf.js는 **`legacy` 빌드만**(`pdfjs-dist/legacy/build/…`), 워커는 `public/`에 복사해 씁니다.
 
-### 책 봄 (책나눔에서 옮겨 온 독서 기록 · 성장)
+### 책 나눔 (책이을에서 옮겨 온 독서 기록 · 성장)
 
+- **메뉴 이름은 '책 나눔'**(띄어 씀 · 선생님 요청 · 2026년 12월 — 한때 '책 봄'). 옛 이름을 화면 · 문서에 다시 쓰지 않고, 공백을 없애지
+  않습니다('책나눔'은 원래 앱의 옛 이름 — 그 앱은 지금 **책이을**). 저장 경로 · 기술 식별자(`bookbom` 등)는 그대로 둡니다.
 - 자료는 **서버만** 읽고 씁니다(Vercel API + Admin SDK). `firebase-admin`을 14로 올리지 않고, 서버 쪽을
   고치면 main 전에 **Vercel 미리 보기**에서 확인합니다.
 - 기능은 **단계별로** 엽니다(`lib/readingRollout.js`) · 반마다 기본 꺼짐 · 이름은 실명. 자세한 것은
@@ -165,7 +167,7 @@ npm run test:reading-server     # 책 봄 서버 함수 에뮬레이터 검증 (
 | `/` | 랜딩 — 수업 코드 입력 |
 | `/board` | 질문방 (키워드 · 피드 · 공지 3단) |
 | `/study` | 공부방 (프로젝트 대시보드 → 프로젝트 → 개인 카드) · 많은 창이 `?open=` · `?panel=`로 열림 |
-| `/books` | 책방 (활동 목록 → 활동, `?activity=`) · 책 봄(`?area=reading` · `leaderboard` · `settings`) |
+| `/books` | 책방 (활동 목록 → 활동, `?activity=`) · 책 나눔(`?area=reading` · `leaderboard` · `settings`) |
 | `/admin` | 교사 대시보드 (학생 분석) |
 | `/report` | 학생 학습 리포트 |
 
@@ -183,7 +185,7 @@ npm run test:reading-server     # 책 봄 서버 함수 에뮬레이터 검증 (
 | `functions/index.js` · `functions/attachmentGateway.js` | Cloud Functions · 첨부 게이트웨이 |
 | `firestore.rules` · `storage.rules` · `firestore.indexes.json` | 규칙(시험은 `tests/rules/`) · 색인 |
 | `lib/dates.js` · `lib/roster.js` · `lib/mockDocs.js` · `lib/modal.js` · `lib/popover.js` | 위 '두루 걸리는 규칙'의 한 곳들 |
-| `components/TopNav.jsx` | 상단바 — 수업 노트 서랍 · 축포 · 손들기 · 독서 TOP 3(책 봄을 켠 반 — 전광판은 내림) · 떠 있는 동그라미를 다는 자리 |
+| `components/TopNav.jsx` | 상단바 — 수업 노트 서랍 · 축포 · 손들기 · 독서 TOP 3(책 나눔을 켠 반 — 전광판은 내림) · 떠 있는 동그라미를 다는 자리 |
 | `components/RichTextEditor.jsx` | 서식 에디터 (variant: full/chat) |
 | `app/globals.css` · `app/styles/` | 스타일 입구 · 기능별 CSS 파일(원래 한 파일을 차례 그대로 자른 것) |
 
@@ -202,7 +204,7 @@ npm run test:reading-server     # 책 봄 서버 함수 에뮬레이터 검증 (
 | 독서 활동별(닿소리 · RAFT · 마인드맵 · 내 생각은요 · 물음표 · 해시태그 · 가로세로 · 브레인 라이팅 · 낱말 빙고) | [docs/books-activities.md](docs/books-activities.md) |
 | 출석 · 자리표 · 반 관리 · 모둠 · 과일 · 과일 바구니 | [docs/classroom.md](docs/classroom.md) |
 | 손들기 · 돌발 퀴즈 · 떠 있는 동그라미 · 메신저 · 투표 | [docs/realtime.md](docs/realtime.md) |
-| 책 봄(책꽂이 · 경험치 · 뱃지 · 리더보드 · 캐릭터 · 펫 · 책 광장 · 교실 · 아지트 · 글냥과 소품 상점) · 단계별 열기 · Vercel 서버 | [docs/reading.md](docs/reading.md) · `GEULNYANG.md` |
+| 책 나눔(책꽂이 · 경험치 · 뱃지 · 리더보드 · 캐릭터 · 펫 · 책 광장 · 교실 · 아지트 · 글냥과 소품 상점) · 단계별 열기 · Vercel 서버 | [docs/reading.md](docs/reading.md) · `GEULNYANG.md` |
 | CSS 파일 구조(`app/styles/`) · 상단바 · 서식 에디터 · 모달 · 팝오버 · 아이콘 · CSS 함정 · 시각화 · 엑셀 | [docs/ui.md](docs/ui.md) |
 
 컬렉션별로 어느 문서에 있는지는 [docs/README.md](docs/README.md)의 두 번째 표에 있습니다.

@@ -1,6 +1,6 @@
 .reading-hub { --reading-ink:#20364a; --reading-teal:#24786f; --reading-line:#dde5df; --reading-paper:#fffefa; color:var(--reading-ink); width:100%; min-width:0; padding:8px 0 28px; }
 .reading-hub *, .reading-modal * { box-sizing:border-box; }
-/* 학생 책 봄에는 머리말 줄이 없어(반 이름 · '출석하기'는 소개 카드 안 — 선생님 요청 · 2026년 11월) 책 봄이 본문 맨 위에 섭니다 —
+/* 학생 책 나눔에는 머리말 줄이 없어(반 이름 · '출석하기'는 소개 카드 안 — 선생님 요청 · 2026년 11월) 책 나눔이 본문 맨 위에 섭니다 —
    다른 화면의 머리말처럼 본문 여백(24px)에서 곧바로 시작하게 위 여백을 걷습니다. */
 .books-main > .reading-hub:first-child { padding-top:0; }
 .reading-intro { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:24px 28px; border:1px solid #d9e6dc; border-radius:18px; background:linear-gradient(110deg,#eef5ec 0%,#f7f7ed 65%,#edf3ef 100%); }
@@ -41,7 +41,7 @@
 .reading-summary--compact strong { font-size:27px; }
 .reading-intro-loading { flex:2 1 460px; color:#657d70; }
 /* 소개 카드 — 학생 본인 · 교사가 학생을 볼 때 같은 모양입니다(선생님 요청 · 2026년 11월). 작은 통계는 왼쪽, 대표 뱃지 · 캐릭터 · 펫
-   카드는 같은 줄 오른쪽. 제목 덩이('책 봄 · 반 이름' · '한 페이지씩…' · 안내 한 줄)는 없습니다 — 한때 그 덩이가 카드 높이를 정해
+   카드는 같은 줄 오른쪽. 제목 덩이('책 나눔 · 반 이름' · '한 페이지씩…' · 안내 한 줄)는 없습니다 — 한때 그 덩이가 카드 높이를 정해
    캐릭터 · 펫 카드 아래위가 비었습니다(교사 쪽을 먼저, 학생 쪽도 걷음 · 되살리지 마세요). 카드 높이는 가장 긴 카드가 정하고(아래
    카드들에 바닥 높이를 두지 않음), 통계는 그 높이의 가운데에 섭니다. */
 .reading-intro--profile { display:flex; flex-wrap:wrap; align-items:stretch; gap:18px 22px; }
@@ -49,10 +49,10 @@
 .reading-intro--profile > .reading-intro-main { display:flex; flex:1 1 300px; min-width:0; flex-direction:column; justify-content:center; gap:10px; container:readingstats / inline-size; }
 .reading-intro--profile .reading-intro-main > .reading-summary--compact { flex:none; width:100%; max-width:500px; align-self:flex-start; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .reading-intro--profile .reading-intro-main > .reading-intro-loading { flex:none; margin:0; }
-/* 학생 본인 — 통계 위의 반 이름 줄(반 이름 알약 · 여러 반이면 반 고르개 · '출석하기'). 책 봄에는 머리말 줄이 없어 이 줄이 반을 말합니다
+/* 학생 본인 — 통계 위의 반 이름 줄(반 이름 알약 · 여러 반이면 반 고르개 · '출석하기'). 책 나눔에는 머리말 줄이 없어 이 줄이 반을 말합니다
    (선생님 요청 · 2026년 11월). 넓은 화면에서는 통계 칸의 남는 높이 안에 서서 카드를 높이지 않습니다(카드 높이는 세 카드가 정함). */
 .reading-intro-class { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; }
-/* 가진 글냥(책 봄의 화폐 — lib/geulnyang.js) — 카드를 높이지 않는 자리에: 학생 본인은 이 줄(반 이름 · 출석하기)의 오른쪽 끝 알약,
+/* 가진 글냥(책 나눔의 화폐 — lib/geulnyang.js) — 카드를 높이지 않는 자리에: 학생 본인은 이 줄(반 이름 · 출석하기)의 오른쪽 끝 알약,
    선생님이 학생을 볼 때는 '누적 독서량' 칸의 딸림글 자리. 개인 아지트를 켠 반에서만 서고, 학생 본인과 선생님만 봅니다. */
 .reading-intro-geulnyang { display:inline-flex; align-items:center; gap:5px; margin-left:auto; padding:0 10px; line-height:21px; border-radius:20px; background:#fbf1d6; color:#7a5a1e; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .reading-intro-geulnyang img { width:16px; height:16px; image-rendering:pixelated; }
@@ -513,7 +513,7 @@
 .rlb-cols { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:20px; align-items:start; }
 .rlb-cols > .rlb-card { margin-bottom:0; }
 /* 선생님 화면 오른쪽 '우리 반 여정 요약'(ClassSummary)도 순위와 함께 구릅니다(선생님 요청 · 2026년 11월 — 한때 sticky로
-   화면에 붙어 페이지를 내려도 혼자 따라 내려왔습니다. 다시 붙이지 마세요 · 교사 책 봄의 학생 명단 칸과 같은 까닭). */
+   화면에 붙어 페이지를 내려도 혼자 따라 내려왔습니다. 다시 붙이지 마세요 · 교사 책 나눔의 학생 명단 칸과 같은 까닭). */
 .rlb-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
 .rlb-row { width:100%; display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:12px 14px; border:1.5px solid #e3e8df; border-radius:12px; background:#fff; cursor:pointer; text-align:left; font:inherit; color:inherit; }
 .rlb-row:hover { border-color:#f3c9a6; }
@@ -595,7 +595,7 @@
   display:flex; align-items:center; justify-content:center; text-align:center; white-space:normal; text-wrap:balance; word-break:keep-all; box-sizing:border-box; }
 @media (max-width:640px) { .reading-detail-tools { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 
-/* 교사의 책 봄 — 왼쪽 학생 명단 · 오른쪽 고른 학생의 책 봄(TeacherReadingView) */
+/* 교사의 책 나눔 — 왼쪽 학생 명단 · 오른쪽 고른 학생의 책 나눔(TeacherReadingView) */
 .reading-teacher { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; align-items: start; }
 /* 명단 칸은 화면과 함께 구릅니다(선생님 요청 · 2026년 11월 — 한때 sticky로 화면에 붙어, 페이지를 내려도 혼자 제자리에
    떠 있었습니다. 다시 붙이지 마세요). 키도 명단만큼이고 칸 안에 따로 구르는 막대를 두지 않습니다 — 칸 안에서만 구르면
@@ -614,17 +614,17 @@
 .reading-teacher--hideouts > .reading-teacher-rail { display:none; }
 /* 고른 학생의 소개 카드(통계 · 대표 뱃지 · 캐릭터 · 펫 — ReadingHub가 TeacherReadingView의 introSlot에 띄움)는 명단 칸까지
    가로를 다 쓰는 맨 윗줄입니다(선생님 요청 · 2026년 11월 — 한때 명단 오른쪽 칸 안에만 서서 좁았고, 명단이 카드 옆에서 시작했음).
-   명단과 책꽂이 카드는 그 아래 줄에서 같은 높이로 시작합니다 — 이 화면만 책 봄의 위 여백을 걷어(.reading-hub--intro-apart) 명단 칸의
+   명단과 책꽂이 카드는 그 아래 줄에서 같은 높이로 시작합니다 — 이 화면만 책 나눔의 위 여백을 걷어(.reading-hub--intro-apart) 명단 칸의
    위 테두리와 책꽂이 카드(탭 줄이 그 안 맨 위 — 위 .reading-library-tabsrow)의 위 테두리가 한 줄에 섭니다(소개 카드와의 사이는 격자 틈
    18px). 학생을 고르기 전 · 아지트 보기에서는 비어 있어 자리도 없습니다. 900px 아래(한 칸)에서는 예전처럼 명단 → 소개 카드 → 책꽂이
    카드 차례입니다(아래 order). */
 .reading-teacher-intro { grid-column: 1 / -1; min-width: 0; }
 .reading-teacher-intro:empty { display: none; }
 .reading-hub--intro-apart { padding-top: 0; }
-/* 책 봄 머리말 오른쪽 끝 빈자리(.books-head-aside — TeacherReadingView가 늘 그려 둠) — 학생 아지트 보기가 그 학생의 캐릭터 카드를
-   띄웁니다(선생님 요청 · 2026년 11월 — 반 고르개 줄 · '책 봄' 줄 오른쪽이 비어 있었고, 카드가 아지트 제목 줄에 서서 그 줄이 높아졌음).
+/* 책 나눔 머리말 오른쪽 끝 빈자리(.books-head-aside — TeacherReadingView가 늘 그려 둠) — 학생 아지트 보기가 그 학생의 캐릭터 카드를
+   띄웁니다(선생님 요청 · 2026년 11월 — 반 고르개 줄 · '책 나눔' 줄 오른쪽이 비어 있었고, 카드가 아지트 제목 줄에 서서 그 줄이 높아졌음).
    카드가 들어오면 책방 본문(.books-main)이 두 칸 격자가 되어 왼쪽 칸에 머리말, 오른쪽 칸에 카드가 섭니다. 아지트를 보는 동안에는
-   '책 봄' 줄을 걷어(선생님 요청 · 2026년 11월) 왼쪽은 반 고르개 줄 하나 — 카드는 두 줄 몫(span 2)을 그대로 잡아, 반 고르개 줄은 제
+   '책 나눔' 줄을 걷어(선생님 요청 · 2026년 11월) 왼쪽은 반 고르개 줄 하나 — 카드는 두 줄 몫(span 2)을 그대로 잡아, 반 고르개 줄은 제
    높이로 위에 붙고 그 아래 빈 줄을 지나 아지트 제목 줄이 카드 바로 아래에서 시작합니다.
    비어 있으면 자리도 없고 격자도 아닙니다(다른 화면은 그대로). 두 줄이 좁아지면 그 줄 안에서 접히고, 카드를 옆에 둘 폭이 모자라는
    화면('멋진 순간'을 펼친 1015px 이하 · 627px 이하)에서는 카드가 두 줄 아래 오른쪽으로 내려갑니다. */
@@ -635,7 +635,7 @@
 .books-main:has(> .books-head-aside:not(:empty)) > .books-head > .books-head-main { flex-wrap:wrap; }
 .books-main:has(> .books-head-aside:not(:empty)) > .books-head .study-class-select { min-width:0; max-width:100%; }
 /* 카드 아래 8px — 아지트 제목 줄 오른쪽 끝의 '광장으로 · 학생 서재로'가 카드 바로 아래에 서므로 둘이 붙지 않게(학생 본인 아지트의 카드와
-   단추 사이와 같은 틈). 한때 '책 봄' 줄 · '이야기가 머무는 작은 방' 줄이 그 사이를 벌려 주었습니다. */
+   단추 사이와 같은 틈). 한때 '책 나눔' 줄 · '이야기가 머무는 작은 방' 줄이 그 사이를 벌려 주었습니다. */
 .books-main:has(> .books-head-aside:not(:empty)) > .books-head-aside { grid-column:2; grid-row:1 / span 2; align-self:start; display:flex; justify-content:flex-end; margin-bottom:8px; }
 @media (min-width:769px) and (max-width:1015px) {
   .books-body:has(> .reward-panel:not(.reward-panel--collapsed)) > .books-main:has(> .books-head-aside:not(:empty)) { grid-template-columns:minmax(0, 1fr); }

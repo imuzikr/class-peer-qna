@@ -1,9 +1,9 @@
 "use client";
 // =============================================================
-// 상단바가 책 봄에서 쓰는 것들 — 독서 TOP 3 · 내 캐릭터 · 알 받기 · 펫 먹이 알림 (배움나눔)
+// 상단바가 책 나눔에서 쓰는 것들 — 독서 TOP 3 · 내 캐릭터 · 알 받기 · 펫 먹이 알림 (배움나눔)
 // -------------------------------------------------------------
-// 책나눔에서는 상단바(TopNav)가 이 일을 곧바로 했습니다. 배움나눔의 상단바는 질문방 · 공부방 · 리포트에도
-// 떠 있고 대부분의 반은 책 봄을 켜지 않으므로, **책 봄을 켠 반에서만** 책 봄의 자료 함수를 내려받습니다
+// 책이을에서는 상단바(TopNav)가 이 일을 곧바로 했습니다. 배움나눔의 상단바는 질문방 · 공부방 · 리포트에도
+// 떠 있고 대부분의 반은 책 나눔을 켜지 않으므로, **책 나눔을 켠 반에서만** 책 나눔의 자료 함수를 내려받습니다
 // (아래 import() — 안 켠 반의 화면은 지금까지와 같은 무게).
 //
 // 받는 것: 상단바가 이미 구독하는 반 문서 하나(classDoc — 읽기가 늘지 않음) · 내 소속(memberships).
@@ -13,7 +13,7 @@
 //   characterLevel          레벨 옷을 고르는 내 독서 레벨(선생님은 늘 마스터 옷)
 //   saveCharacter           '내 캐릭터' 창의 저장(캐릭터를 끈 반은 null)
 //   toast · clearToast      '알을 받았어요' · 펫이 배고플 때의 알림 한 줄
-// 책나눔의 '첫 만남'(반에 막 들어온 학생의 큰 알 화면)은 옮기지 않았습니다 — 알은 여기서 무작위로 받습니다.
+// 책이을의 '첫 만남'(반에 막 들어온 학생의 큰 알 화면)은 옮기지 않았습니다 — 알은 여기서 무작위로 받습니다.
 // 기준 문서는 docs/reading.md, 펫과 캐릭터의 자세한 약속은 READING_GROWTH.md.
 // =============================================================
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -36,7 +36,7 @@ export function useTopbarReading({ classId, classDoc, user, admin, memberships }
   const petOn = !admin && live && petEnabled(classDoc);
   const petFeedKey = petOn ? JSON.stringify(petCareRules(classDoc)) : "";
 
-  // 책 봄의 자료 함수 — 캐릭터나 펫을 쓰는 반에서만 내려받습니다
+  // 책 나눔의 자료 함수 — 캐릭터나 펫을 쓰는 반에서만 내려받습니다
   const [api, setApi] = useState(null);
   const needApi = !!myUid && (characterOn || petOn);
   useEffect(() => {
@@ -91,7 +91,7 @@ export function useTopbarReading({ classId, classDoc, user, admin, memberships }
     if (!api || admin || !myUid) return undefined;
     const onAdopted = (e) => {
       if (e.detail?.uid !== myUid) return;
-      setToast("🥚 책 친구 알을 받았어요! 책 봄에서 만나 보세요.");
+      setToast("🥚 책 친구 알을 받았어요! 책 나눔에서 만나 보세요.");
     };
     window.addEventListener(api.READING_PET_EVENT, onAdopted);
     return () => window.removeEventListener(api.READING_PET_EVENT, onAdopted);

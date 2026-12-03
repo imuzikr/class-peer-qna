@@ -5,7 +5,7 @@ import { regroupConsonant } from "@/lib/server/consonantRegroup";
 
 // [교사] 닿소리 채우기 — 모둠 활동 ↔ 개별 활동 바꾸기(lib/server/consonantRegroup.js).
 // 낱말을 넣은 사람을 따라 새 판으로 옮깁니다. 담당 교사 · 관리자만.
-// 로그인 확인은 책 봄 서버와 같은 길(ID 토큰 — readingPrincipal)입니다.
+// 로그인 확인은 책 나눔 서버와 같은 길(ID 토큰 — readingPrincipal)입니다.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 // 낱말이 수백 개면 몇 초가 걸립니다 — 기본 제한(10초)에 걸려 중간에 끊기지 않게

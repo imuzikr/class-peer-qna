@@ -10,11 +10,11 @@ const badgeTier = (badge) => Number(badge.tier) || ({ beginner: 1, intermediate:
 const number = (value) => Number(value || 0).toLocaleString("ko-KR");
 const seriesName = (badges, key) => badges[0]?.seriesName || badges[0]?.name?.replace(/\s*(초급|중급|고급)$/, "") || key;
 
-// 성장·뱃지 — 여섯 묶음 · 18개 뱃지와 묶음마다 다음 목표. 책 봄이 이미 셈해 둔 뱃지(stats)를 그리기만 하고,
-// 뱃지를 누르면 책 봄의 뱃지 상세 창을 엽니다(onInspect) — 기록을 따로 구독하거나 뱃지를 바꾸지 않습니다.
+// 성장·뱃지 — 여섯 묶음 · 18개 뱃지와 묶음마다 다음 목표. 책 나눔이 이미 셈해 둔 뱃지(stats)를 그리기만 하고,
+// 뱃지를 누르면 책 나눔의 뱃지 상세 창을 엽니다(onInspect) — 기록을 따로 구독하거나 뱃지를 바꾸지 않습니다.
 // 떠 있는 동그라미의 '성장·뱃지' 창(ReadingBadgePanel) 안에서만 그립니다 — 머리줄(제목 · n개 중 m개)은 창 머리가 말하고,
-// 창 몸통이 구릅니다. 한때 책 봄 왼쪽에 늘 서던 칸(ReadingGrowthSidebar)이었는데 선생님 요청(2026년 11월)으로 동그라미의
-// 창으로 옮겼습니다 — 책 봄에 그 칸을 되살리지 마세요(책꽂이가 가로를 다 씁니다).
+// 창 몸통이 구릅니다. 한때 책 나눔 왼쪽에 늘 서던 칸(ReadingGrowthSidebar)이었는데 선생님 요청(2026년 11월)으로 동그라미의
+// 창으로 옮겼습니다 — 책 나눔에 그 칸을 되살리지 마세요(책꽂이가 가로를 다 씁니다).
 export default function ReadingGrowthBadges({ stats, onInspect }) {
   const badges = stats?.badges;
   const series = useMemo(() => {

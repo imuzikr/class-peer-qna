@@ -14,7 +14,7 @@ export async function GET(request) {
   try {
     const principal = await readingPrincipal(request);
     const params = request.nextUrl.searchParams;
-    // brief=1 — 책 봄 소개 카드의 '가진 글냥'에 쓰는 두 수만(uid가 있으면 [선생님] 그 반 학생의 것)
+    // brief=1 — 책 나눔 소개 카드의 '가진 글냥'에 쓰는 두 수만(uid가 있으면 [선생님] 그 반 학생의 것)
     if (params.get("brief") === "1") return NextResponse.json(await getReadingWalletBrief(principal, params.get("classId"), params.get("uid") || null), { headers });
     return NextResponse.json(await getReadingWallet(principal, params.get("classId")), { headers });
   } catch (error) {

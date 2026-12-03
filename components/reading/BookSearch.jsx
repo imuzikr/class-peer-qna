@@ -45,7 +45,7 @@ export default function BookSearch({ busy = false, autoFocus = false, onSelect, 
     const generation = ++generationRef.current;
     setLoading(true); setError(""); setData(null);
     try {
-      // 서버가 로그인한 사용자만 받습니다(app/api/books/search) — 책 봄 API처럼 토큰을 함께 보냅니다.
+      // 서버가 로그인한 사용자만 받습니다(app/api/books/search) — 책 나눔 API처럼 토큰을 함께 보냅니다.
       const current = isFirebaseConfigured ? auth?.currentUser : null;
       const headers = current ? { Authorization: `Bearer ${await current.getIdToken()}` } : {};
       const response = await fetch(`/api/books/search?q=${encodeURIComponent(term)}&start=${start}`, {

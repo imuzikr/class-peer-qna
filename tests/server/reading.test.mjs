@@ -112,7 +112,7 @@ test("idempotent retry returns current state after later edits", async () => {
   assert.equal(retried.state.logs[0].endPage, 20);
 });
 
-// 리더보드 스위치(관리자 설정)는 상단바 리더보드 화면만 켜고 끕니다 — 순위는 책 봄과 함께 늘 돌아, 꺼도 책 봄의
+// 리더보드 스위치(관리자 설정)는 상단바 리더보드 화면만 켜고 끕니다 — 순위는 책 나눔과 함께 늘 돌아, 꺼도 책 나눔의
 // '우리 반 랭킹' 탭이 같은 순위를 받고, 독서 TOP 3는 제 스위치(readingTopEnabled)를 따릅니다(선생님 요청).
 test("leaderboard switch off keeps rankings and TOP 3; the TOP 3 switch blocks only TOP 3 (admin settings)", async () => {
   const on = (await rankingsNow(principal("student"), "api-class", "weekly")).rankings;
@@ -399,9 +399,9 @@ test("독서 TOP 3 — 하루에 한 번 셈해 적어 두고, 그날에는 같�
   await assert.rejects(() => getReadingTop(principal("teacher"), "api-top", { refresh: true }), (e) => e.code === "reading/top-disabled");
 });
 
-// 책 봄 상태 — 서재(독서 기록) 한 장으로만 셉니다. 반 집계 · 과일 지급 이력을 읽지도 고쳐 적지도 않습니다
+// 책 나눔 상태 — 서재(독서 기록) 한 장으로만 셉니다. 반 집계 · 과일 지급 이력을 읽지도 고쳐 적지도 않습니다
 // (한때 과일 경험치 때문에 둘 다 읽고, 다르면 집계를 고쳐 적었습니다).
-test("책 봄 상태 — 서재만으로 셈하고 반 집계는 건드리지 않음 · 교사가 보는 학생 책 봄도 같은 값", async () => {
+test("책 나눔 상태 — 서재만으로 셈하고 반 집계는 건드리지 않음 · 교사가 보는 학생 책 나눔도 같은 값", async () => {
   const memberRef = db.doc(`classes/api-class/readingMembers/${ids.student}`);
   const kept = (await memberRef.get()).data();
   await memberRef.set({ ...kept, sentinel: "그대로" });
@@ -465,7 +465,7 @@ test("사용 중지 — 리더보드 · TOP 3에서 빠지고, 옛 TOP 3 장은 
   await assert.rejects(() => getReadingTop(studentC, "api-susp", { refresh: true }), (e) => e.status === 403 && e.code === "reading/forbidden");
   await assert.rejects(() => getReadingTop(principal("other"), "api-susp", { refresh: true }), (e) => e.status === 403);
   assert.deepEqual(uids((await getReadingTop(principal("admin"), "api-susp", { refresh: true })).rows), ["su-a", "su-c", "su-d"]);
-  // 사용 중지된 학생 본인은 책 봄 API를 못 씀(그대로)
+  // 사용 중지된 학생 본인은 책 나눔 API를 못 씀(그대로)
   await assert.rejects(() => getReadingTop({ uid: "su-b", roleClaim: null, db }, "api-susp"), (e) => e.status === 403 && e.code === "reading/suspended");
 });
 
@@ -805,7 +805,7 @@ test("선생님의 책 정보 고치기 — 담당 교사만 · 그 반 학생�
   assert.equal((await getReading(student, cls)).state.logs.length, 1);
 });
 
-test("레벨 옷 — 프로필의 독서 레벨(readingLevel)은 서버가 맞춤: 책 봄을 열 때 한 번 · 저장해 바뀌면 · 선생님이 책 정보를 고쳐 바뀌면, 선생님은 안 적음", async () => {
+test("레벨 옷 — 프로필의 독서 레벨(readingLevel)은 서버가 맞춤: 책 나눔을 열 때 한 번 · 저장해 바뀌면 · 선생님이 책 정보를 고쳐 바뀌면, 선생님은 안 적음", async () => {
   const cls = "api-level-class";
   const pupil = "api-level-student";
   const seed = db.batch();
@@ -815,7 +815,7 @@ test("레벨 옷 — 프로필의 독서 레벨(readingLevel)은 서버가 맞�
   await seed.commit();
   const student = { uid: pupil, roleClaim: null, db };
   const level = async () => (await db.doc(`users/${pupil}`).get()).data().readingLevel;
-  // 이 칸이 생기기 전의 학생 — 책 봄을 처음 열 때 한 번 적음
+  // 이 칸이 생기기 전의 학생 — 책 나눔을 처음 열 때 한 번 적음
   assert.equal(await level(), undefined);
   await getReading(student, cls);
   assert.equal(await level(), 1);
@@ -828,7 +828,7 @@ test("레벨 옷 — 프로필의 독서 레벨(readingLevel)은 서버가 맞�
   const fixed = await mutateReading(principal("teacher"), { classId: cls, requestId: "level-teacher-0001", uid: pupil, action: { type: "updateBook", bookId: "level-book-0001", totalPages: 300 } });
   assert.equal(fixed.summary.level, 2);
   assert.equal(await level(), 2);
-  // 어긋난 값(손으로 바꿈 · 셈이 바뀜)은 책 봄을 열 때 다시 맞춤 · 같으면 다시 쓰지 않음
+  // 어긋난 값(손으로 바꿈 · 셈이 바뀜)은 책 나눔을 열 때 다시 맞춤 · 같으면 다시 쓰지 않음
   await db.doc(`users/${pupil}`).update({ readingLevel: 9 });
   await getReading(student, cls);
   assert.equal(await level(), 2);

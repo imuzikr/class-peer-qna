@@ -1,4 +1,4 @@
-/* 책 봄 설정 — /books?area=settings (components/AdminSettingsPanel.jsx · 책나눔의 '관리자 설정' 화면을 옮겨 옴 — docs/reading.md) */
+/* 책 나눔 설정 — /books?area=settings (components/AdminSettingsPanel.jsx · 책이을의 '관리자 설정' 화면을 옮겨 옴 — docs/reading.md) */
 .adm-settings { container: admset / inline-size; width: 100%; max-width: 1040px; display: flex; flex-direction: column; gap: 12px; }
 .adm-settings-lead, .adm-settings-foot { margin: 0; color: var(--text-sub); font-size: 13.5px; }
 .adm-settings-foot { color: var(--text-faint); font-size: 12.5px; }
@@ -42,7 +42,7 @@
 .adm-switch.on .adm-switch-text { color: var(--primary-dark); font-weight: 600; }
 /* 반마다 따로인 스위치(책방 — lib/reading.js의 PER_CLASS_FEATURES · 선생님 요청 2026년 11월). 카드 안에 운영 중인 반마다 한 칸 —
    반 이름과 스위치. 칸은 모두 같은 폭(auto-fill 격자)이라 반이 늘면 줄이 늘고, 좁으면 한 줄에 하나.
-   이름은 두 줄까지 접고 그래도 넘치면 말줄임(전체는 툴팁) — 한 줄로 자르면 1100px에서 '책나눔 체험…'처럼 반을 못 알아봄(실측).
+   이름은 두 줄까지 접고 그래도 넘치면 말줄임(전체는 툴팁) — 한 줄로 자르면 1100px에서 '책이을 체험…'처럼 반을 못 알아봄(실측).
    스위치는 칸 가운데 높이에(카드의 스위치처럼 왼쪽 위로 당기지 않음 — .adm-feature .adm-switch를 이김). */
 .adm-feature-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .adm-feature-count { font-size: 12px; font-weight: 600; color: var(--text-sub); white-space: nowrap; }

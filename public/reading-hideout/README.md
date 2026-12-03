@@ -26,7 +26,7 @@ PNG 원본을 `scripts/import-pixel-art.mjs`로 **같은 이름 · 같은 크기
 
 ## 스킨(방 배경) · 글냥 아이콘 (2026년 12월)
 
-선생님이 인공지능으로 만들어 주신 그림입니다. 글냥(책 봄의 화폐) · 아지트 가게 · 지갑이 씁니다(`GEULNYANG.md`).
+선생님이 인공지능으로 만들어 주신 그림입니다. 글냥(책 나눔의 화폐) · 아지트 가게 · 지갑이 씁니다(`GEULNYANG.md`).
 
 - `skins/forest.webp`(숲속 오두막) · `starlight.webp`(우주 정거장) · `coastal.webp`(바닷속 방) · `explorer.webp`(탐험가의 동굴)
   — 모두 1536×1024, `background.webp`와 벽 · 바닥 경계 · 양옆 사선 · 창문 범위가 같습니다(1~4px 안 — 좌표를 다시 재지 않고 얹음).

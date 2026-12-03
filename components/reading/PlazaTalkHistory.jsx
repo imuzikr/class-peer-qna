@@ -2,7 +2,7 @@
 // =============================================================
 // [교사] 학생 한 명의 광장 대화 기록 — 책 광장 · 교실에서 나눈 대화(선생님 결정 — 대화 기록을 남기고 선생님이 봄)
 // -------------------------------------------------------------
-// 교사 책 봄의 '○○의 독서 여정' 머리에 있는 '광장 대화' 단추가 엽니다(TeacherReadingView — 댓글 이력 옆).
+// 교사 책 나눔의 '○○의 독서 여정' 머리에 있는 '광장 대화' 단추가 엽니다(TeacherReadingView — 댓글 이력 옆).
 //   · 그 학생이 든 대화(최근 40개)를 최근 것부터 — 대화마다 함께한 사람 · 말 수, 펴면 말 전체(들어옴 · 나감 줄까지).
 //     그 학생이 들어오기 전의 말도 보입니다(선생님은 대화 전체를 봄 — 학생은 제가 들어온 뒤의 말만 봄).
 //   · 자료는 Realtime Database(plazaTalk · plazaTalkBy)이고 서버가 담당 교사 · 관리자인지 본 뒤 내려 줍니다
@@ -47,7 +47,7 @@ function DeleteConfirm({ text, yes, busy, onYes, onNo }) {
 }
 
 export default function PlazaTalkHistory({ classId, student = null, viewerUid = null, onClose }) {
-  // 누구의 기록인가 — 학생 한 명(교사 책 봄) 또는 반 전체(맵 위의 '대화 목록' — whole)
+  // 누구의 기록인가 — 학생 한 명(교사 책 나눔) 또는 반 전체(맵 위의 '대화 목록' — whole)
   const whole = !student;
   const focusUid = student?.uid ?? viewerUid ?? null;
   const [data, setData] = useState(null);       // null 불러오는 중 · { talks, live }

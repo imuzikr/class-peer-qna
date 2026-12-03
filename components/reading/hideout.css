@@ -39,8 +39,8 @@
 .hideout .hideout-to-plaza { background: var(--primary-light, #f8ece5); border-color: #eccbbb; color: color-mix(in srgb, var(--primary-dark, #b85c3f) 86%, #000); font-weight: 650; }
 .hideout .hideout-to-plaza:hover:not(:disabled) { background: #f4ddd0; border-color: #e3b49f; }
 /* ── 머리 오른쪽 위의 캐릭터 카드(선생님 요청 · 2026년 11월) ──
-   독서 레벨 알약 대신 책 봄 프로필의 그 카드입니다(ReadingCharacterSummary — 캐릭터 · 독서 레벨 · 경험치 막대, 누르면 캐릭터
-   정보 창). 본인 방(머리 오른쪽 끝)과 선생님의 학생 아지트 보기(책 봄 머리말 오른쪽 끝 빈자리 — TeacherHideoutBrowser가
+   독서 레벨 알약 대신 책 나눔 프로필의 그 카드입니다(ReadingCharacterSummary — 캐릭터 · 독서 레벨 · 경험치 막대, 누르면 캐릭터
+   정보 창). 본인 방(머리 오른쪽 끝)과 선생님의 학생 아지트 보기(책 나눔 머리말 오른쪽 끝 빈자리 — TeacherHideoutBrowser가
    reading.css의 .books-head-aside에 띄움)가 같은 규칙을 씁니다. 머리줄이 크게
    높아지지 않게 그림을 줄이고 레벨과 경험치를 한 줄에, 막대를 그 아래에 둡니다(내용과 차례는 프로필 카드 그대로). */
 .hideout-character { display: flex; min-width: 0; }

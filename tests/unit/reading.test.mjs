@@ -17,7 +17,7 @@ const review = (state, bookId = "book1", extra = {}) => applyReadingAction(state
 }, context(`review-${bookId}`));
 
 // UI gating must be strict even before settings arrive.
-test("책 봄은 명시적으로 켠 운영 반에서만 활성화", () => {
+test("책 나눔은 명시적으로 켠 운영 반에서만 활성화", () => {
   for (const value of [undefined, null, {}, { readingEnabled: "true" }, { readingEnabled: false }, { readingEnabled: true, archived: true }]) assert.equal(readingEnabled(value), false);
   assert.equal(readingEnabled({ readingEnabled: true }), true);
 });
@@ -63,7 +63,7 @@ test("최고 레벨이면 다음 레벨까지 0 · 진행 100이고 경험치는
   assert.equal(top.progress, 100);
 });
 
-test("누적 경험치만으로 레벨 · 다음 레벨 · 진행을 셈 — 책 봄 요약과 같은 값(아지트 머리의 캐릭터 카드)", () => {
+test("누적 경험치만으로 레벨 · 다음 레벨 · 진행을 셈 — 책 나눔 요약과 같은 값(아지트 머리의 캐릭터 카드)", () => {
   // 선생님이 보신 카드: Lv.3 · 325 / 500 EXP
   assert.deepEqual(readingLevelProgress(325), { xp: 325, exp: 325, level: 3, maxLevel: false, nextXp: 500, expToNextLevel: 175, progress: 30 });
   assert.deepEqual(readingLevelProgress(0), { xp: 0, exp: 0, level: 1, maxLevel: false, nextXp: 100, expToNextLevel: 100, progress: 0 });
@@ -74,7 +74,7 @@ test("누적 경험치만으로 레벨 · 다음 레벨 · 진행을 셈 — 책
     { level: 10, maxLevel: true, nextXp: 7595, expToNextLevel: 0, progress: 100 });
   // 값이 아니면 0으로(아지트 응답에 경험치가 빠진 때)
   for (const bad of [undefined, null, "", "x", NaN, Infinity]) assert.equal(readingLevelProgress(bad).level, 1, String(bad));
-  // 실제 독서 기록으로 셈한 책 봄 요약과 같은 값 — 레벨 · 다음 레벨 · 남은 경험치 · 진행
+  // 실제 독서 기록으로 셈한 책 나눔 요약과 같은 값 — 레벨 · 다음 레벨 · 남은 경험치 · 진행
   let state = book(initialReadingState(), "book1", 9000);
   for (const [id, from, to, date] of [["a", 1, 20, "2026-10-26"], ["b", 21, 140, "2026-10-27"], ["c", 141, 2600, "2026-10-28"], ["d", 2601, 9000, "2026-10-29"]]) {
     state = log(state, id, from, to, date);
@@ -499,7 +499,7 @@ test("관리자 설정은 선생님의 모든 반에 한 값 — 도서 검색 �
   const { bookSearchEnabled, teacherFeatureSettings, featuresForNewClass } = await import("@/lib/reading");
   assert.equal(bookSearchEnabled({ readingEnabled: true, bookSearchEnabled: true }), true);
   assert.equal(bookSearchEnabled({ readingEnabled: true }), false); // 기본 꺼짐
-  assert.equal(bookSearchEnabled({ readingEnabled: false, bookSearchEnabled: true }), false); // 책 봄이 꺼지면 함께
+  assert.equal(bookSearchEnabled({ readingEnabled: false, bookSearchEnabled: true }), false); // 책 나눔이 꺼지면 함께
   assert.equal(bookSearchEnabled({ readingEnabled: true, bookSearchEnabled: true, archived: true }), false);
   const classes = [
     { id: "a", readingEnabled: true, bookSearchEnabled: true },
@@ -594,7 +594,7 @@ test("책 등록 창 — 제목이 검색한 책과 다른 책이 되었나(book
   assert.equal(bookTitleDrifted("어린 왕자", null), false);
 });
 
-test("책방 스위치(bookActivitiesOn) — 값이 없으면 켜짐 · 끈 것만 꺼짐 · 책 봄과 무관(선생님 요청)", async () => {
+test("책방 스위치(bookActivitiesOn) — 값이 없으면 켜짐 · 끈 것만 꺼짐 · 책 나눔과 무관(선생님 요청)", async () => {
   const { bookActivitiesOn, teacherFeatureSettings, featuresForNewClass, TEACHER_FEATURES } = await import("@/lib/reading");
   assert.equal(TEACHER_FEATURES[0], "bookActivitiesEnabled"); // 관리자 설정의 맨 앞 스위치
   assert.equal(bookActivitiesOn(null), true); // 반을 아직 모를 때도 켜짐(이미 쓰던 반 그대로)
@@ -603,7 +603,7 @@ test("책방 스위치(bookActivitiesOn) — 값이 없으면 켜짐 · 끈 것�
   assert.equal(bookActivitiesOn({ bookActivitiesEnabled: false }), false);
   // 참 · 거짓이 아닌 값은 켜짐으로 봅니다(규칙이 참 · 거짓만 받음 — 끈 것은 false 하나)
   assert.equal(bookActivitiesOn({ bookActivitiesEnabled: "false" }), true);
-  // 책 봄 성장 기능과는 따로
+  // 책 나눔 성장 기능과는 따로
   assert.equal(bookActivitiesOn({ readingEnabled: false }), true);
   assert.equal(bookActivitiesOn({ readingEnabled: true, bookActivitiesEnabled: false }), false);
 });
@@ -641,11 +641,11 @@ test("책방 · 펫 미리보기만 반마다 따로(선생님 요청 · 2026년
   }
 });
 
-test("독서 TOP 3 스위치(readingTopOn) — 책 봄이 켜지고 끄지 않았을 때만 · 리더보드 스위치와는 따로(선생님 요청)", async () => {
+test("독서 TOP 3 스위치(readingTopOn) — 책 나눔이 켜지고 끄지 않았을 때만 · 리더보드 스위치와는 따로(선생님 요청)", async () => {
   const { readingTopOn, rankingEnabled } = await import("@/lib/reading");
   assert.equal(readingTopOn({ readingEnabled: true }), true); // 값이 없으면 켜짐
   assert.equal(readingTopOn({ readingEnabled: true, readingTopEnabled: false }), false);
-  assert.equal(readingTopOn({ readingEnabled: false, readingTopEnabled: true }), false); // 책 봄이 꺼지면 함께
+  assert.equal(readingTopOn({ readingEnabled: false, readingTopEnabled: true }), false); // 책 나눔이 꺼지면 함께
   assert.equal(readingTopOn({ readingEnabled: true, archived: true }), false);
   assert.equal(readingTopOn(null), false);
   // 리더보드를 꺼도 TOP 3는 그대로, TOP 3를 꺼도 리더보드는 그대로

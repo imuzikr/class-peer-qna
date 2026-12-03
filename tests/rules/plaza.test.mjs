@@ -1,11 +1,11 @@
 // =============================================================
-// 책 광장 — 공유 사본과 댓글 (책 봄 3단계 · docs/reading.md)
+// 책 광장 — 공유 사본과 댓글 (책 나눔 3단계 · docs/reading.md)
 //   classes/{cId}/plazaShelves/{학생 uid} · plazaBooks/{학생uid_책id} · plazaComments/{id} · plazaCommentLog/{id}
 // -------------------------------------------------------------
 // 넷 다 서버(Vercel API · Admin SDK)만 씁니다. 규칙은 읽기만 엽니다.
 //
 // 여기서 지키려는 것:
-//  · 같은 반 학생은 **그 반이 책 봄과 책 광장을 켰을 때만** 읽는다(목록 · 책 한 권 · 댓글 질의)
+//  · 같은 반 학생은 **그 반이 책 나눔과 책 광장을 켰을 때만** 읽는다(목록 · 책 한 권 · 댓글 질의)
 //  · 광장을 끈 반 · 보관된 반의 학생, 다른 반 학생, 로그인 안 한 사람은 못 읽는다
 //  · 담당 교사 · 관리자는 꺼 둔 동안에도 읽는다 — 남의 반 교사는 못 읽는다
 //  · **아무도 앱에서 직접 쓰지 못한다** — 학생 본인도, 담당 교사도(글 · 댓글 · 댓글 수를 꾸며 넣지 못하게)
@@ -32,7 +32,7 @@ describe("책 광장 규칙", () => {
     await seed(env, async (db) => {
       await setDoc(doc(db, "classes", "cOn"), { name: "광장 켠 반", createdBy: "teacherA", archived: false, readingEnabled: true, plazaEnabled: true });
       await setDoc(doc(db, "classes", "cOff"), { name: "광장 끈 반", createdBy: "teacherA", archived: false, readingEnabled: true });
-      await setDoc(doc(db, "classes", "cNoReading"), { name: "책 봄 끈 반", createdBy: "teacherA", archived: false, plazaEnabled: true });
+      await setDoc(doc(db, "classes", "cNoReading"), { name: "책 나눔 끈 반", createdBy: "teacherA", archived: false, plazaEnabled: true });
       await setDoc(doc(db, "classes", "cOld"), { name: "보관된 반", createdBy: "teacherA", archived: true, readingEnabled: true, plazaEnabled: true });
       for (const [uid, cId] of [["s1", "cOn"], ["s2", "cOn"], ["s1", "cOff"], ["s1", "cNoReading"], ["s1", "cOld"]]) {
         await setDoc(doc(db, "memberships", `${uid}_${cId}`), { uid, classId: cId });
@@ -56,7 +56,7 @@ describe("책 광장 규칙", () => {
     await assertSucceeds(getDoc(book(db, "cOn", "s2_none")));
   });
 
-  it("광장을 끈 반 · 책 봄을 끈 반 · 보관된 반의 학생, 다른 반 학생, 로그인 안 한 사람은 못 읽는다", async () => {
+  it("광장을 끈 반 · 책 나눔을 끈 반 · 보관된 반의 학생, 다른 반 학생, 로그인 안 한 사람은 못 읽는다", async () => {
     const mine = asStudent(env, "s1").firestore();
     for (const cId of ["cOff", "cNoReading", "cOld"]) {
       await assertFails(getDoc(shelf(mine, cId, "s1")));

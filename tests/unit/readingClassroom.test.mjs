@@ -35,7 +35,7 @@ test("스위치 — 교실은 책 광장이 켜진 반에서 교사가 켰을 �
   assert.equal(featureValue({}, "classroomEnabled"), false);
   assert.equal(classroomOn({ readingEnabled: true, plazaEnabled: true, classroomEnabled: true }), true);
   assert.equal(classroomOn({ readingEnabled: true, plazaEnabled: true }), false);
-  // 광장을 끄면(또는 책 봄을 끄면 · 보관하면) 교실도 꺼진 것 — 교실은 광장의 포털로만 들어갑니다
+  // 광장을 끄면(또는 책 나눔을 끄면 · 보관하면) 교실도 꺼진 것 — 교실은 광장의 포털로만 들어갑니다
   assert.equal(classroomOn({ readingEnabled: true, plazaEnabled: false, classroomEnabled: true }), false);
   assert.equal(classroomOn({ readingEnabled: false, plazaEnabled: true, classroomEnabled: true }), false);
   assert.equal(classroomOn({ readingEnabled: true, plazaEnabled: true, classroomEnabled: true, archived: true }), false);
@@ -61,7 +61,7 @@ test("칠판에서 출석을 확인한 날 — 그날에만 교실 밖의 '출�
   // 칠판에서 확인한 적이 없음('출석 관리' 창의 '출석 시작'은 이 값을 적지 않음) → 지금까지처럼 단추
   assert.equal(classroomRollToday({ ...on, attendanceOpen: true, attendanceOpenDate: today }, today), false);
   assert.equal(classroomRollToday({ ...on, classroomCallAt: 0 }, today), false);
-  // 교실을 끈 반(광장 · 책 봄을 끈 반 · 보관한 반 포함)은 앉을 자리가 없으니 늘 단추
+  // 교실을 끈 반(광장 · 책 나눔을 끈 반 · 보관한 반 포함)은 앉을 자리가 없으니 늘 단추
   assert.equal(classroomRollToday({ ...on, classroomEnabled: false, classroomCallAt: noon.getTime() }, today), false);
   assert.equal(classroomRollToday({ ...on, plazaEnabled: false, classroomCallAt: noon.getTime() }, today), false);
   assert.equal(classroomRollToday({ ...on, archived: true, classroomCallAt: noon.getTime() }, today), false);

@@ -254,7 +254,7 @@ test("스위치 — 책 광장이 켜진 반에서 선생님이 켰을 때만(�
   assert.equal(plazaTalkOn({ readingEnabled: true, plazaEnabled: true, plazaTalkEnabled: true }), true);
   assert.equal(plazaTalkOn({ readingEnabled: true, plazaEnabled: true }), false, "값이 없으면 꺼짐");
   assert.equal(plazaTalkOn({ readingEnabled: true, plazaEnabled: false, plazaTalkEnabled: true }), false, "책 광장을 끈 반");
-  assert.equal(plazaTalkOn({ readingEnabled: false, plazaEnabled: true, plazaTalkEnabled: true }), false, "책 봄을 끈 반");
+  assert.equal(plazaTalkOn({ readingEnabled: false, plazaEnabled: true, plazaTalkEnabled: true }), false, "책 나눔을 끈 반");
   assert.equal(TEACHER_FEATURES.includes("plazaTalkEnabled"), true);
   const both = teacherFeatureSettings([{ plazaTalkEnabled: true }, { plazaTalkEnabled: false }]);
   assert.deepEqual(both.plazaTalkEnabled, { on: false, mixed: true });

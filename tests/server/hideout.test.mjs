@@ -277,7 +277,7 @@ test("방 주인의 누적 경험치가 방과 함께 옵니다 — 선생님이
   await mainRef.set({ state: highState() });
   const expected = Math.round(deriveReading(highState(), new Date()).xp);
   assert.ok(expected > 0);
-  // 선생님이 학생의 방을 볼 때 — 화면에 그 학생의 책 봄 요약이 없어 이 값이 펫의 단계 · 경험치의 바탕입니다
+  // 선생님이 학생의 방을 볼 때 — 화면에 그 학생의 책 나눔 요약이 없어 이 값이 펫의 단계 · 경험치의 바탕입니다
   const studentView = await getReadingHideout(who("teacher"), classId, ids.student);
   assert.equal(studentView.petGrowthXp, expected);
   assert.equal((await getReadingHideout(who("admin"), classId, ids.student)).petGrowthXp, expected);

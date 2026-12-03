@@ -1,5 +1,5 @@
-/* 책 봄의 성장·뱃지 창 — 화면 오른쪽 아래, 떠 있는 동그라미 바로 위에 섭니다(ReadingBadgeButton).
-   창의 틀(.hub-panel)은 책나눔의 것 그대로입니다 — 메신저 창(.msgr)과 같은 자리 · 같은 크기.
+/* 책 나눔의 성장·뱃지 창 — 화면 오른쪽 아래, 떠 있는 동그라미 바로 위에 섭니다(ReadingBadgeButton).
+   창의 틀(.hub-panel)은 책이을의 것 그대로입니다 — 메신저 창(.msgr)과 같은 자리 · 같은 크기.
    모달이 아니라 뒤 화면을 막지 않습니다(z 94 — 모달 배경 100 아래). */
 .reading-badge-dock { --hub-right: 20px; --hub-bottom: 20px; }
 .reading-badge-open { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }

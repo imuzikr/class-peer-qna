@@ -39,7 +39,7 @@ export default function ReadingCharacterSummary({ uid, summary = null, active = 
 
   const open = active && loaded && openUid === uid;
   // 레벨 옷(Lv.7 탐험가 옷 · Lv.10 마스터 옷 — lib/readingCharacter.js) — 그림은 레벨을 안 뒤에 그립니다(기본 옷이 한 박자
-  // 보였다가 바뀌지 않게 · 그동안은 자리만). 레벨은 이 카드가 받은 요약(책 봄의 그 학생 · 아지트의 방 주인)의 것입니다.
+  // 보였다가 바뀌지 않게 · 그동안은 자리만). 레벨은 이 카드가 받은 요약(책 나눔의 그 학생 · 아지트의 방 주인)의 것입니다.
   const pictured = loaded && hasGrowth;
   const ownerLabel = readOnly ? "학생의 캐릭터" : "나의 캐릭터";
   return <>

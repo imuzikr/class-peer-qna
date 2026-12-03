@@ -24,7 +24,7 @@ import { IconTeacher, IconLogout, IconBook } from "@/components/StatusIcons";
 import ProfileModal from "./ProfileModal";
 import dynamic from "next/dynamic";
 
-// 책 봄의 캐릭터 고르기 창 — 누를 때만 내려받습니다(캐릭터 그림 목록과 CSS가 함께 옴)
+// 책 나눔의 캐릭터 고르기 창 — 누를 때만 내려받습니다(캐릭터 그림 목록과 CSS가 함께 옴)
 const CharacterChooser = dynamic(() => import("./reading/CharacterChooser"), { ssr: false, loading: () => null });
 
 export default function UserProfile({
@@ -37,10 +37,10 @@ export default function UserProfile({
   // 자리는 메뉴 맨 위 — 여기서 유일하게 **화면을 옮기는** 항목이라, 아래
   // 둘(창을 여는 것)과 섞이지 않게 앞에 세웁니다.
   onOpenAdmin = null,
-  // 책 봄 설정(책 봄 성장 기능을 켜고 끄는 화면 — /books?area=settings) — 교사만. 대시보드처럼 화면을 옮기는
-  // 항목이라 그 바로 아래에 둡니다. 아래 '관리자 설정'(역할 관리 — 최고 관리자)과 이름이 겹치지 않게 '책 봄 설정'.
+  // 책 나눔 설정(책 나눔 성장 기능을 켜고 끄는 화면 — /books?area=settings) — 교사만. 대시보드처럼 화면을 옮기는
+  // 항목이라 그 바로 아래에 둡니다. 아래 '관리자 설정'(역할 관리 — 최고 관리자)과 이름이 겹치지 않게 '책 나눔 설정'.
   onOpenReadingSettings = null,
-  // 책 봄의 내 캐릭터(리더보드 · 독서 맵 · 책 광장에서 보이는 모습) — 책 봄과 학생 캐릭터를 켠 반에서만 넘어옵니다
+  // 책 나눔의 내 캐릭터(리더보드 · 독서 맵 · 책 광장에서 보이는 모습) — 책 나눔과 학생 캐릭터를 켠 반에서만 넘어옵니다
   // (TopNav의 useTopbarReading). character = { uid, character } · characterLevel = 레벨 옷을 고르는 레벨.
   // 동그라미의 얼굴은 지금까지처럼 이모지입니다 — 캐릭터는 '내 캐릭터' 창에서 고르고 봅니다.
   character = null,
@@ -53,7 +53,7 @@ export default function UserProfile({
   const teacherRole = isTeacher(user);
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [choosing, setChoosing] = useState(false); // 책 봄의 '내 캐릭터' 고르기 창
+  const [choosing, setChoosing] = useState(false); // 책 나눔의 '내 캐릭터' 고르기 창
   const wrapRef = useRef(null);
 
   // 메뉴 바깥 클릭/터치 시 닫기 (pointerdown — 마우스·터치 모두 처리)
@@ -122,7 +122,7 @@ export default function UserProfile({
                 onOpenReadingSettings();
               }}
             >
-              <IconBook size={17} /> 책 봄 설정
+              <IconBook size={17} /> 책 나눔 설정
             </button>
           )}
           <button

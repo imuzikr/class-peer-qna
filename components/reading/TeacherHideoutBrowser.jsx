@@ -13,7 +13,7 @@ import "./teacher-hideout-browser.css";
 // Local browsing only: changing rooms does not move a teacher's plaza avatar,
 // change the selected library student, or subscribe to each student's ledger.
 // onPlaza — 아지트를 보다가 곧바로 책 광장으로(선생님 요청 · 2026년 11월). 광장을 끈 반에서는 없음.
-// cardSlot — 책 봄 머리말 오른쪽 끝 빈자리(TeacherReadingView의 .books-head-aside). 고른 학생의 캐릭터 카드를 거기에 띄웁니다
+// cardSlot — 책 나눔 머리말 오른쪽 끝 빈자리(TeacherReadingView의 .books-head-aside). 고른 학생의 캐릭터 카드를 거기에 띄웁니다
 // (선생님 요청 · 2026년 11월 — 아지트 제목 줄이 카드 높이만큼 높아져 그림까지 여백이 컸음). 없으면 제목 줄 오른쪽 끝에.
 export default function TeacherHideoutBrowser({ classId, user, roster = [], characterOn = true, petOn = false, petFeed = null, onClose, onPlaza = null, onClassroom = null, cardSlot = null }) {
   const [viewingUid, setViewingUid] = useState(null);
@@ -70,7 +70,7 @@ export default function TeacherHideoutBrowser({ classId, user, roster = [], char
     {student && <div className="teacher-hideout-view">
       {/* 머리 한 줄(선생님 요청 · 2026년 11월) — 제목 바로 오른쪽에 이전 · 다음, 같은 줄 오른쪽 끝에 광장으로 · 학생 서재로.
           '전체 아지트'는 걷었습니다(선생님 요청 — 학생 아지트를 보는 동안에는 필요 없음 · 목록은 학생 서재로 → '아지트 보기').
-          캐릭터 카드는 이 줄이 아니라 책 봄 머리말 오른쪽 끝 빈자리(cardSlot)에 섭니다 — 줄이 카드 높이만큼 높아지지 않게.
+          캐릭터 카드는 이 줄이 아니라 책 나눔 머리말 오른쪽 끝 빈자리(cardSlot)에 섭니다 — 줄이 카드 높이만큼 높아지지 않게.
           제목 위의 '이야기가 머무는 작은 방 · 학번' 줄은 걷었습니다(선생님 요청 · 2026년 11월 — 되살리지 마세요). */}
       <header className="teacher-hideout-heading">
         <div className="teacher-hideout-title">

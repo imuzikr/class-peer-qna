@@ -47,10 +47,10 @@ import { useTopbarReading } from "./reading/useTopbarReading";
 import Toast from "./Toast";
 import dynamic from "next/dynamic";
 
-// 독서 TOP 3 — 책 봄을 켜고 TOP 3를 끄지 않은 반에서만 섭니다. 그런 반에서만 내려받습니다.
+// 독서 TOP 3 — 책 나눔을 켜고 TOP 3를 끄지 않은 반에서만 섭니다. 그런 반에서만 내려받습니다.
 const ClassTopReaders = dynamic(() => import("./ClassTopReaders"), { ssr: false, loading: () => null });
 
-// readingOpen · leaderboardOpen · settingsOpen — 책방 페이지가 지금 책 봄 · 리더보드 · 책 봄 설정을 보여 주는 중인가
+// readingOpen · leaderboardOpen · settingsOpen — 책방 페이지가 지금 책 나눔 · 리더보드 · 책 나눔 설정을 보여 주는 중인가
 // (그 단추를 켜진 모양으로 그리고, '책방' 단추는 끕니다). 다른 페이지는 넘기지 않습니다.
 export default function TopNav({ active, onPython, pyActive = false, onStudyExport = null, readingOpen = false, leaderboardOpen = false, settingsOpen = false }) {
   const router = useRouter();
@@ -172,8 +172,8 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
   //
   // 전광판은 상단바에서 내렸습니다(그 자리는 독서 TOP 3 — 아래 .topbar-mq-slot).
   //
-  // 책 봄(독서 기록 · 성장 — docs/reading.md)의 단추도 이 문서를 봅니다 — 선생님이 그 반에서 켰을 때만
-  // '책 봄'(과 리더보드)이 이동 메뉴에 섭니다. 반은 떠 있는 동그라미와 같은 값(quizClassId — 실서비스에서는
+  // 책 나눔(독서 기록 · 성장 — docs/reading.md)의 단추도 이 문서를 봅니다 — 선생님이 그 반에서 켰을 때만
+  // '책 나눔'(과 리더보드)이 이동 메뉴에 섭니다. 반은 떠 있는 동그라미와 같은 값(quizClassId — 실서비스에서는
   // broadcastClassId와 같고, 데모 학생만 고른 반으로 메움)입니다.
   const [classDoc, setClassDoc] = useState(null);
   useEffect(() => {
@@ -182,7 +182,7 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
   }, [quizClassId]);
   const growthEnabled = readingEnabled(classDoc);
   const rankingOn = rankingEnabled(classDoc);
-  // 독서 TOP 3 · 내 캐릭터 · 알 받기 · 펫 먹이 알림 — 책 봄을 켠 반에서만 움직입니다(components/reading/useTopbarReading.js)
+  // 독서 TOP 3 · 내 캐릭터 · 알 받기 · 펫 먹이 알림 — 책 나눔을 켠 반에서만 움직입니다(components/reading/useTopbarReading.js)
   const reading = useTopbarReading({ classId: quizClassId, classDoc, user, admin, memberships });
 
   const [noticeClassName, setNoticeClassName] = useState("");
@@ -319,17 +319,17 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
         >
           <IconBook size={20} /> <span className="nav-label">책방</span>
         </button>
-        {/* 책 봄 — 선생님이 이 반에서 '책 봄 성장 기능'을 켰을 때만 섭니다(기본 꺼짐 · 책 봄 설정) */}
+        {/* 책 나눔 — 선생님이 이 반에서 '책 나눔 성장 기능'을 켰을 때만 섭니다(기본 꺼짐 · 책 나눔 설정) */}
         {growthEnabled && (
           <button
             className={`btn-ghost ${readingOpen ? "nav-active" : ""}`}
             onClick={() => go("/books?area=reading")}
-            title="책 봄 — 나의 책꽂이와 독서 기록"
+            title="책 나눔 — 나의 책꽂이와 독서 기록"
           >
-            <IconBook size={20} /> <span className="nav-label">책 봄</span>
+            <IconBook size={20} /> <span className="nav-label">책 나눔</span>
           </button>
         )}
-        {/* 리더보드 — 책 봄이 켜지고 리더보드를 끄지 않은 반에만(아직 열지 않은 단계에서는 늘 꺼짐) */}
+        {/* 리더보드 — 책 나눔이 켜지고 리더보드를 끄지 않은 반에만(아직 열지 않은 단계에서는 늘 꺼짐) */}
         {rankingOn && (
           <button
             className={`btn-ghost ${leaderboardOpen ? "nav-active" : ""}`}
@@ -418,7 +418,7 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
           반과 무관하므로 `broadcastClassId`에 걸지 않습니다 — 반을 아직 안
           고른 교사, 질문방·리포트처럼 반이 없는 화면에도 그대로 섭니다. */}
       {/* 이 자리는 **우리 반 독서 TOP 3**입니다(선생님 결정 · 2026-12-01 "독서 TOP 3를 기본값으로" — docs/reading.md).
-          책 봄을 켜고 '독서 TOP 3'를 끄지 않은 반에서 서고, 그 밖의 반 · 반이 없는 화면에서는 비어 있습니다.
+          책 나눔을 켜고 '독서 TOP 3'를 끄지 않은 반에서 서고, 그 밖의 반 · 반이 없는 화면에서는 비어 있습니다.
           한때 여기 서던 전광판(AppMarquee — meta/marquee)은 상단바에서 내렸습니다. 되살리려면 선생님께 먼저 여쭙니다.
           칸(.topbar-mq-slot)은 비어 있어도 남깁니다 — 좌우 묶음 사이의 남는 가로를 받는 자리입니다. */}
       <div className="topbar-mq-slot">
@@ -539,7 +539,7 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
       />
     )}
 
-    {/* 책 봄 — '알을 받았어요' · 펫이 배고플 때의 알림 한 줄 */}
+    {/* 책 나눔 — '알을 받았어요' · 펫이 배고플 때의 알림 한 줄 */}
     <Toast message={reading.toast} duration={4200} onDone={reading.clearToast} />
 
     {/* 과일을 받은 순간 — 학생 화면 어디서든(위 훅 참고) */}

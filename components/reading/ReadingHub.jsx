@@ -75,7 +75,7 @@ function ShopLoading() {
 }
 const ReadingShop = dynamic(() => import("./ReadingShop"), { ssr: false, loading: ShopLoading });
 
-// 선생님의 책 광장 — **반 전체의 자리**라 '고른 학생'의 책 봄(아래 ReadingHub) 밖에 따로 섭니다
+// 선생님의 책 광장 — **반 전체의 자리**라 '고른 학생'의 책 나눔(아래 ReadingHub) 밖에 따로 섭니다
 // (TeacherReadingView의 '책 광장 들어가기'). 한때 선생님이 들어가는 길이 고른 학생 화면의 셋째 탭 하나뿐이라,
 // 학생이 한 명도 없는 반에서는 탭 줄 자체가 없어 들어갈 길이 없었고(주소에 ?tab=plaza를 붙여도), 학생이 있는
 // 반에서도 '○○의 독서 여정' 안에 섞여 입구로 보이지 않았습니다(선생님 신고). 틀의 클래스(.reading-hub--plaza)가
@@ -150,7 +150,7 @@ function Modal({ title, onClose, children, wide = false, busy = false }) {
   const error = useContext(ReadingErrorContext);
   const ref = useRef(null);
   const backdropRef = useRef(null);
-  // onClose는 부르는 쪽이 렌더마다 새로 만듭니다. 한때 아래 효과가 그것에 걸려 있어, 책 봄이 다시
+  // onClose는 부르는 쪽이 렌더마다 새로 만듭니다. 한때 아래 효과가 그것에 걸려 있어, 책 나눔이 다시
   // 그려질 때마다(알림 줄이 뜨고 5초 뒤 사라질 때 등) 다시 돌며 초점을 창의 첫 칸으로 끌어왔습니다 —
   // 감상을 쓰던 커서가 날짜 칸으로 튀고, 그때 위에 뜨던 펫 '자랐어요!' 창(지금은 창이 아닌 폭죽)의 초점을
   // 빼앗아 Esc가 밑의 책 상세 창부터 닫았습니다. 그래서 최신 값은 ref로 들고, 초점 · 키 처리는 창이
@@ -210,10 +210,10 @@ function Modal({ title, onClose, children, wide = false, busy = false }) {
 // activitiesOn — 이 반의 책방이 학생에게 열려 있는가(관리자 설정 · lib/reading.js의 bookActivitiesOn). 끈 반의 학생에게는 책 등록 창의
 // '함께할 독서 활동' 칸을 세우지 않습니다(책 상세의 '활동 열기'는 부르는 쪽이 onOpenActivity를 넘기지 않아 사라짐). 이미 이어 둔
 // 활동은 지우지 않습니다 — 칸만 감추고 값은 그대로 저장됩니다(다시 켜면 그대로).
-// introApart · introSlot — 교사 책 봄(TeacherReadingView)이 소개 카드를 명단 위 맨 윗줄(introSlot)에 띄우게 합니다(선생님 요청 ·
+// introApart · introSlot — 교사 책 나눔(TeacherReadingView)이 소개 카드를 명단 위 맨 윗줄(introSlot)에 띄우게 합니다(선생님 요청 ·
 //   2026년 11월). introApart인데 자리가 아직 없으면 카드를 그리지 않습니다(한 번 그렸다가 옮겨 가며 깜빡이지 않게).
 export default function ReadingHub({ classId, user, isTeacher = false, bookSearchOn = false, petOn = false, plazaOn = false, hideoutOn = false, talkOn = false, characterOn = true, rankingTab = true, onDisabled, activities = [], onOpenActivity, activitiesOn = true, initialBookId = null, initialTab = "library", student = null, classroom = null, plazaCall = 0, petFeed = null, myFruit = 0, petPreview = false, teacherTools = null, onOpenOwnHideout = null, onOpenHideoutGallery = null, onTabChange = null, introApart = false, introSlot = null, classControls = null, purseSlot = null }) {
-  // student가 있으면 교사가 그 학생의 책 봄을 보는 읽기 전용 화면입니다(선생님 결정 — 감상·발자국까지 전부 보임).
+  // student가 있으면 교사가 그 학생의 책 나눔을 보는 읽기 전용 화면입니다(선생님 결정 — 감상·발자국까지 전부 보임).
   const readOnly = !!student?.uid;
   const viewUid = readOnly ? student.uid : user?.uid;
   // [교사] 읽기 전용 화면에서 하나만 고칩니다 — 학생 책의 정보(제목 · 지은이 · 쪽수 · 출판사 · ISBN · 표지 · 도서 정보 주소,
@@ -224,8 +224,8 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  // '우리 반 랭킹' 탭은 책 봄이 켜져 있으면 늘 섭니다 — 관리자 설정의 '리더보드'를 꺼도 그대로(선생님 요청:
-  // 순위 셈은 책 봄과 함께 늘 돌고, 리더보드 스위치는 상단바 리더보드 화면 · 독서 TOP 3만 켜고 끔).
+  // '우리 반 랭킹' 탭은 책 나눔이 켜져 있으면 늘 섭니다 — 관리자 설정의 '리더보드'를 꺼도 그대로(선생님 요청:
+  // 순위 셈은 책 나눔과 함께 늘 돌고, 리더보드 스위치는 상단바 리더보드 화면 · 독서 TOP 3만 켜고 끔).
   // 책 광장을 켠 반은 그 자리에 '책 광장'이 섭니다(선생님 요청 — 순위는 상단바 리더보드에서 봄). 끈 반은 지금처럼 '우리 반 랭킹'.
   const thirdTab = plazaOn ? "plaza" : "ranking";
   const canHideout = hideoutOn && (readOnly || (!isTeacher && !!user?.uid));
@@ -303,12 +303,12 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   const [confirm, setConfirm] = useState(null);
   // 선생님의 '모두 이동'(모두 교실로 · 모두 광장으로 — 선생님 요청) — 알림과 10초 카운트다운이 끝나면, 책꽂이 · 성장 탭에
   // 있던 학생도 책 광장 탭으로 넘어갑니다(그 방으로 옮기는 것은 무대가 맡음 — ReadingPlaza).
-  //   · **처음 받은 값은 기준일 뿐**입니다 — 떠 있는 동안 값이 바뀔 때만 넘어갑니다(한참 전의 신호로 책 봄을 열 때마다
+  //   · **처음 받은 값은 기준일 뿐**입니다 — 떠 있는 동안 값이 바뀔 때만 넘어갑니다(한참 전의 신호로 책 나눔을 열 때마다
   //     광장으로 끌려가지 않게. 다른 화면에서 막 데려온 학생은 주소의 ?tab=plaza로 처음부터 광장 탭입니다).
   //   · **쓰던 입력 창(책 등록 · 독서 발자국 · 한 권의 책)은 닫지 않습니다** — 창은 그대로 뜬 채 뒤의 화면만 광장이
   //     됩니다(저장하거나 닫으면 광장이 보임 · 쓰던 글이 날아가지 않게). 읽기만 하는 책 상세 창은 닫습니다.
   //   · 이미 광장 탭이면 아무것도 건드리지 않습니다('광장에서 보기'로 연 책 창이 다시 서지 않게).
-  //   · 선생님이 학생의 책 봄을 읽는 화면(readOnly)은 넘어가지 않습니다 — 선생님의 광장은 따로 섭니다(TeacherReadingView).
+  //   · 선생님이 학생의 책 나눔을 읽는 화면(readOnly)은 넘어가지 않습니다 — 선생님의 광장은 따로 섭니다(TeacherReadingView).
   const tabNow = useRef(tab);
   tabNow.current = tab;
   const seenCall = useRef(plazaCall);
@@ -338,10 +338,10 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
     }
   }, [raw, initialBookId]);
 
-  // 가진 글냥(책 봄의 화폐 — lib/geulnyang.js) — 개인 아지트를 켠 반의 학생 화면(본인 · 선생님이 고른 학생)에만.
+  // 가진 글냥(책 나눔의 화폐 — lib/geulnyang.js) — 개인 아지트를 켠 반의 학생 화면(본인 · 선생님이 고른 학생)에만.
   // 독서로 번 글냥은 이미 받은 서재 요약으로 세고, 따로 받은 것 − 쓴 것(net)만 서버에 한 번 묻습니다(접근 확인 + 지갑 1건).
   // 다시 묻는 때 — 학생이 바뀔 때 · 책꽂이 탭으로 돌아올 때(광장의 댓글 · 아지트의 구입 뒤) · 지갑이 바뀌었다는 알림(구입 · 과일 바꾸기).
-  // 주기적으로 묻지 않습니다. 못 받으면 그 줄을 그리지 않습니다(책 봄은 그대로).
+  // 주기적으로 묻지 않습니다. 못 받으면 그 줄을 그리지 않습니다(책 나눔은 그대로).
   const [purse, setPurse] = useState(null);
   const [purseTick, setPurseTick] = useState(0);
   const purseOn = !!hideoutOn && !!classId && !!viewUid && (readOnly || ownStudent);
@@ -499,9 +499,9 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   });
 
   // 소개 카드(통계 · 대표 뱃지 · 캐릭터 · 펫). 교사 화면은 명단 위 맨 윗줄(introSlot)에, 학생 화면은 탭 줄 위 그대로.
-  // 학생 본인 화면도 교사가 학생을 볼 때와 같은 모양 — 제목 덩이('책 봄 · 반 이름' 머리줄 · '한 페이지씩…' 문구 · 안내 한 줄)를
+  // 학생 본인 화면도 교사가 학생을 볼 때와 같은 모양 — 제목 덩이('책 나눔 · 반 이름' 머리줄 · '한 페이지씩…' 문구 · 안내 한 줄)를
   // 그리지 않습니다(선생님 요청 · 2026년 11월 — 교사 쪽을 먼저 걷었고 학생 쪽도 같게. 한때 그 덩이가 카드 높이를 정해 캐릭터 · 펫 카드
-  // 아래위가 비었음 · 되살리지 마세요). 학생 책 봄에는 머리말 줄이 없습니다 — '책 봄' 제목은 걷었고(상단바의 '책 봄'이 말함), 반 이름
+  // 아래위가 비었음 · 되살리지 마세요). 학생 책 나눔에는 머리말 줄이 없습니다 — '책 나눔' 제목은 걷었고(상단바의 '책 나눔'이 말함), 반 이름
   // (반 고르개) · '출석하기'만 이 카드의 통계 위 한 줄(classControls)로 섭니다(선생님 요청 · 2026년 11월).
   // 지금 가진 글냥 — 독서로 번 글냥(서재 요약) + 따로 받은 것 − 쓴 것. 아직 못 받았으면 null(그리지 않음)
   const geulnyangNow = purseOn && raw && !loading && purse?.uid === viewUid ? Math.max(0, geulnyangEarned(stats).total + purse.net) : null;
@@ -509,7 +509,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
     <div className={`reading-intro reading-intro--profile ${readOnly ? "reading-intro--teacher" : "reading-intro--student"}${ownStudent ? " has-profile" : ""}${showPet ? " has-pet" : ""}`}>
       <div className="reading-intro-main">
       {/* 학생 본인 — 반 이름(여러 반이면 반 고르개) · '출석하기'가 통계(독서 레벨) 위에 섭니다(책방 페이지가 넘김 · 선생님 요청 · 2026년 11월).
-          머리말 줄의 '책 봄' 제목은 걷었습니다. 통계 칸의 남는 높이 안에 서서 카드를 높이지 않습니다(넓은 화면 — 높이는 세 카드가 정함). */}
+          머리말 줄의 '책 나눔' 제목은 걷었습니다. 통계 칸의 남는 높이 안에 서서 카드를 높이지 않습니다(넓은 화면 — 높이는 세 카드가 정함). */}
       {/* 가진 글냥(선생님 요청 · 2026년 12월) — **카드를 높이지 않는 자리**에 섭니다: 학생 본인은 반 이름 · '출석하기' 줄의 오른쪽 끝,
           선생님이 학생을 볼 때는 '누적 독서량' 칸의 딸림글 자리(ReadingSummary의 geulnyang). 한때 통계 아래 제 줄에 두었더니 카드가
           26px 높아져 캐릭터 · 펫 카드 아래위가 비었습니다(실측) — 제 줄을 만들지 마세요. 반 친구에게는 보이지 않는 값입니다. */}
@@ -546,7 +546,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
     </div>
   );
   // 탭 줄 — 학생 화면은 소개 카드 아래 맨 위에, 교사 화면(readOnly)은 책꽂이 카드 맨 위에서 카드 제목 자리를 대신합니다(아래 teacherShelf).
-  const tabNav = !ownPlaza && <nav className="reading-tabs" aria-label="책 봄 메뉴" ref={tabsRef}>
+  const tabNav = !ownPlaza && <nav className="reading-tabs" aria-label="책 나눔 메뉴" ref={tabsRef}>
     {[["library", "책꽂이"], ...((!readOnly || !plazaOn) && (plazaOn || rankingTab) ? [[thirdTab, plazaOn ? "책 광장" : "우리 반 랭킹"]] : []), ...(readOnly && canHideout ? [["hideout", "아지트 보기"]] : [])].map(([key, label]) => <button type="button" key={key} className={tab === key ? "active" : ""} aria-current={tab === key ? "page" : undefined} data-reading-hideout-gallery={key === "hideout" && onOpenHideoutGallery ? "true" : undefined} onClick={() => { if (key === "hideout" && readOnly && onOpenHideoutGallery) { onOpenHideoutGallery(); return; } setTab(key); setDialog(null); setError(""); setPlazaJump(null); setPlazaReturn(null); }}>{label}</button>)}
   </nav>;
   const loadingBox = <div className="reading-loading" role="status"><span className="reading-loader" />독서 기록을 불러오고 있어요.</div>;
@@ -570,7 +570,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
       {loading ? loadingBox : !raw ? failedBox : tab === "ranking" ? rankings : libraryBooks}
     </div>
   </div></div></div>;
-  return <ReadingErrorContext.Provider value={error}><section className={`reading-hub${ownPlaza ? " reading-hub--no-tabs" : ""}${introApart ? " reading-hub--intro-apart" : ""}${tab === "plaza" || tab === "hideout" || tab === "shop" ? " reading-hub--plaza" : ""}`} aria-label={readOnly ? `${student.name || "학생"}의 책 봄` : "책 봄 성장 기능"} aria-busy={tab === "hideout" || tab === "shop" ? false : loading || busy}>
+  return <ReadingErrorContext.Provider value={error}><section className={`reading-hub${ownPlaza ? " reading-hub--no-tabs" : ""}${introApart ? " reading-hub--intro-apart" : ""}${tab === "plaza" || tab === "hideout" || tab === "shop" ? " reading-hub--plaza" : ""}`} aria-label={readOnly ? `${student.name || "학생"}의 책 나눔` : "책 나눔 성장 기능"} aria-busy={tab === "hideout" || tab === "shop" ? false : loading || busy}>
     {introApart ? (introSlot && onShelf ? createPortal(intro, introSlot) : null) : intro}
     {!readOnly && tabNav}
     {error && !dialog && !confirm && <div className="reading-error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="오류 안내 닫기">×</button></div>}

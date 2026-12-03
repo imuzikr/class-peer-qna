@@ -66,7 +66,7 @@ import { isGroupedActivity } from "@/lib/bookGroups";
 import KwlPanel from "@/components/KwlPanel";
 import TeacherKwlPanel from "@/components/TeacherKwlPanel";
 import StudyRewardPanel from "@/components/StudyRewardPanel";
-// 책 봄(독서 기록 · 성장 — 책나눔에서 옮겨 옴 · docs/reading.md). 주소 ?area=reading | leaderboard | settings
+// 책 나눔(독서 기록 · 성장 — 책이을에서 옮겨 옴 · docs/reading.md). 주소 ?area=reading | leaderboard | settings
 import { readingEnabled, rankingEnabled, bookSearchEnabled, plazaOn, plazaNeedsSync, classroomOn, hideoutOn, plazaTalkOn } from "@/lib/reading";
 import { classroomMoveShown } from "@/lib/classroomMove";
 import { abandonClassroomMove, feedClassroomMove, useClassroomMove, watchClassroomMove } from "@/lib/classroomMoveStore";
@@ -100,8 +100,8 @@ import BrainWriteForm from "@/components/BrainWriteForm";
 import { IconBook, IconTrash, IconLockState, IconTrophy } from "@/components/StatusIcons";
 import PageTagline from "@/components/PageTagline";
 
-// 화면은 그 영역을 열 때만 내려받습니다 — 책 봄을 켜지 않은 반의 책방 첫 화면이 무거워지지 않게.
-const readingLoading = () => <div className="empty-note" role="status">책 봄을 여는 중이에요…</div>;
+// 화면은 그 영역을 열 때만 내려받습니다 — 책 나눔을 켜지 않은 반의 책방 첫 화면이 무거워지지 않게.
+const readingLoading = () => <div className="empty-note" role="status">책 나눔을 여는 중이에요…</div>;
 const ReadingHub = dynamic(() => import("@/components/reading/ReadingHub"), { ssr: false, loading: readingLoading });
 const TeacherReadingView = dynamic(() => import("@/components/reading/TeacherReadingView"), { ssr: false, loading: readingLoading });
 const ReadingLeaderboard = dynamic(() => import("@/components/reading/ReadingLeaderboard"), { ssr: false, loading: readingLoading });
@@ -109,7 +109,7 @@ const ReadingBadgeButton = dynamic(() => import("@/components/reading/ReadingBad
 // 글냥 지갑 — 개인 아지트를 켠 반의 학생에게만, 성장·뱃지 단추 옆에(배움나눔의 동그라미는 행성이 가득 — GEULNYANG.md)
 const GeulnyangWalletButton = dynamic(() => import("@/components/reading/GeulnyangWalletButton"), { ssr: false, loading: () => null });
 const AdminSettingsPanel = dynamic(() => import("@/components/AdminSettingsPanel"), { ssr: false, loading: readingLoading });
-// 선생님의 '모두 교실로 · 모두 광장으로' 알림 띠 — 교실을 켠 반의 책 봄 · 리더보드에서만 답니다
+// 선생님의 '모두 교실로 · 모두 광장으로' 알림 띠 — 교실을 켠 반의 책 나눔 · 리더보드에서만 답니다
 const ClassMoveBanner = dynamic(() => import("@/components/reading/ClassMoveBanner"), { ssr: false, loading: () => null });
 // 책 광장의 공유 사본을 반 전체에 한 번 맞춰 달라고 서버에 부탁하는 횟수 · 다시 부탁하는 간격
 const PLAZA_SYNC_TRIES = 3;
@@ -244,7 +244,7 @@ function BooksPageInner() {
     if (replace) router.replace(url, { scroll: false });
     else router.push(url);
   }
-  // 책 봄이 보던 탭을 주소에 적습니다(책 광장 · 교실에서 새로고침해도 그 자리 — 선생님 요청). 같은 값이면 건드리지 않고,
+  // 책 나눔이 보던 탭을 주소에 적습니다(책 광장 · 교실에서 새로고침해도 그 자리 — 선생님 요청). 같은 값이면 건드리지 않고,
   // ?tab=growth(다른 화면이 성장·뱃지 창을 열어 달라고 붙인 값)는 책꽂이에 있는 동안 그대로 둡니다.
   function syncReadingTab(tab) {
     const now = searchParams.get("tab") || null;
@@ -288,7 +288,7 @@ function BooksPageInner() {
     return () => window.removeEventListener("class-change", sync);
   }, []);
 
-  // 반 목록을 받는 그 자리에서 '모두 이동' 신호를 먼저 먹입니다(아래 moveWatch — 교실을 켠 반의 책 봄을 보는 동안).
+  // 반 목록을 받는 그 자리에서 '모두 이동' 신호를 먼저 먹입니다(아래 moveWatch — 교실을 켠 반의 책 나눔을 보는 동안).
   // 화면이 다시 그려지기 **전에** 먹여야 합니다 — 그린 뒤(effect)에만 먹이면, 그리는 순간에는 아직 못 본 새 신호가
   // '이미 있던 신호'로 읽혀 10초를 세지 않고 곧바로 옮겨 갑니다(lib/classroomMove.js의 classroomMoveShown).
   const moveWatchRef = useRef(null);
@@ -350,8 +350,8 @@ function BooksPageInner() {
 
   useEffect(() => subscribeBookActivities(classId, setActivities), [classId]);
 
-  // ── 책 봄(독서 기록 · 성장) — 선생님이 이 반에서 켰을 때만(기본 꺼짐 · 책 봄 설정) ──
-  // 주소의 ?area= 가 정합니다: reading(책 봄) · leaderboard(리더보드) · settings(책 봄 설정 — 교사만).
+  // ── 책 나눔(독서 기록 · 성장) — 선생님이 이 반에서 켰을 때만(기본 꺼짐 · 책 나눔 설정) ──
+  // 주소의 ?area= 가 정합니다: reading(책 나눔) · leaderboard(리더보드) · settings(책 나눔 설정 — 교사만).
   // 활동을 연 주소(?activity=)에서는 서지 않습니다. 아직 열지 않은 단계의 기능(리더보드 · 캐릭터 · 펫 · 책 광장 …)은
   // 판정 함수가 반 설정과 상관없이 꺼진 것으로 돌려줍니다(lib/readingRollout.js).
   const areaParam = searchParams.get("area");
@@ -369,21 +369,21 @@ function BooksPageInner() {
   const myJoinedAt = admin ? null : memberships.find((m) => m.classId === classId)?.joinedAt ?? null;
   const petFeedKey = JSON.stringify(petCareRules(currentClass, myJoinedAt));
   const petFeed = useMemo(() => JSON.parse(petFeedKey), [petFeedKey]);
-  // 학생: 내 과일 수 — 펫 먹이를 켠 반의 책 봄을 연 동안만(펫에게 줄 과일 — 문서 1건)
+  // 학생: 내 과일 수 — 펫 먹이를 켠 반의 책 나눔을 연 동안만(펫에게 줄 과일 — 문서 1건)
   const [myFruit, setMyFruit] = useState(0);
   const needMyFruit = readingOpen && petFeed.on;
   useEffect(() => {
     if (admin || !needMyFruit || !classId || !myUid) return undefined;
     return subscribeMyClassRewardCount(classId, myUid, (n) => setMyFruit(n ?? 0));
   }, [admin, needMyFruit, classId, myUid]);
-  // 교사: 학생마다 이 반에 들어온 날 — 펫 먹이를 켠 반의 책 봄을 연 동안만 받습니다(명단의 배부름 · 떠남 셈)
+  // 교사: 학생마다 이 반에 들어온 날 — 펫 먹이를 켠 반의 책 나눔을 연 동안만 받습니다(명단의 배부름 · 떠남 셈)
   const [joinDates, setJoinDates] = useState(null);
   const needJoinDates = admin && readingOpen && petFeed.on;
   useEffect(() => {
     if (!needJoinDates || !classId) { setJoinDates(null); return undefined; }
     return subscribeClassJoinDates(classId, setJoinDates);
   }, [needJoinDates, classId]);
-  // 책 봄 설정이 적용되는 반 — **내가 만든 반만**입니다. 최고 관리자는 다른 선생님의 반도 목록에 보이지만,
+  // 책 나눔 설정이 적용되는 반 — **내가 만든 반만**입니다. 최고 관리자는 다른 선생님의 반도 목록에 보이지만,
   // 스위치 하나가 '선생님의 모든 반'에 한꺼번에 적히므로 남의 반까지 켜고 끄지 않게 제 반으로 좁힙니다.
   // (데모 모드는 접속마다 uid가 새로 나와 '내가 만든 반'이 없으므로 보이는 반 전부.)
   const settingsClasses = useMemo(
@@ -456,11 +456,11 @@ function BooksPageInner() {
     return new Set(todays.map((r) => r.uid).filter(Boolean));
   }, [admin, attendanceRecords, todayKey, attendanceOpenToday]);
 
-  // ── 책 광장 · 교실(책 봄 3단계 — docs/reading.md) ──
+  // ── 책 광장 · 교실(책 나눔 3단계 — docs/reading.md) ──
   const plazaOpenHere = plazaOn(currentClass);
   const classroomHere = classroomOn(currentClass);
   // 선생님의 '모두 교실로 · 모두 광장으로' 신호 — 반 문서의 값을 한 곳(lib/classroomMoveStore.js)에 먹이고,
-  // 무대 · 책 봄 틀에는 **다 센 뒤의 신호**만 넘깁니다. 교실을 켠 반의 책 봄 · 리더보드를 보는 동안에만 지켜봅니다 —
+  // 무대 · 책 나눔 틀에는 **다 센 뒤의 신호**만 넘깁니다. 교실을 켠 반의 책 나눔 · 리더보드를 보는 동안에만 지켜봅니다 —
   // 배움나눔은 공부방 · 질문방 · 독서 활동처럼 글을 쓰는 화면이 많아, 그 화면에 있는 학생은 데려오지 않습니다.
   const moveWatch = classroomHere && (readingOpen || leaderboardOpen) ? classId : null;
   useEffect(() => {
@@ -471,7 +471,7 @@ function BooksPageInner() {
   useEffect(() => { if (moveWatch) feedClassroomMove(moveWatch, currentClass); }, [moveWatch, currentClass]);
   const classMove = useClassroomMove(moveWatch);
   const moveShown = moveWatch ? classroomMoveShown(classMove, currentClass) : null;
-  // 다 세고 모두를 데려오는 신호의 '보낸 때' — 책 봄의 다른 탭에 있던 화면이 이 값이 바뀌는 것을 보고 광장 탭으로 넘어갑니다
+  // 다 세고 모두를 데려오는 신호의 '보낸 때' — 책 나눔의 다른 탭에 있던 화면이 이 값이 바뀌는 것을 보고 광장 탭으로 넘어갑니다
   const plazaCall = moveShown?.pull ? moveShown.at : 0;
 
   // 책 광장의 '모두 공개' — 광장을 켜기 전에 쓴 글도 반 친구에게 보이게, 그 반의 공유 사본이 아직 통째로 맞춰지지
@@ -498,7 +498,7 @@ function BooksPageInner() {
     return () => { alive = false; clearTimeout(timer); };
   }, [plazaStale, classId, myUid]);
 
-  // [학생] 오늘 내 출석 — 교실을 켠 반의 책 봄을 연 동안만(그날 제 기록 한 건). 교실에서 제자리에 앉아 있다가
+  // [학생] 오늘 내 출석 — 교실을 켠 반의 책 나눔을 연 동안만(그날 제 기록 한 건). 교실에서 제자리에 앉아 있다가
   // 선생님이 출석을 확인하면 이 화면이 스스로 출석을 남깁니다(공부방의 '출석하기'와 같은 기록).
   const [myTodayAttendance, setMyTodayAttendance] = useState([]);
   const needMyAttendance = !admin && classroomHere && readingOpen;
@@ -773,13 +773,13 @@ function BooksPageInner() {
       <span className="book-group-class">{activeClassName}</span>
     ) : null;
 
-  // 교사 책 봄의 명단 — 펫 먹이를 켠 반에서는 학생마다 이 반에 들어온 날을 붙입니다(그날부터 배부름을 셈).
+  // 교사 책 나눔의 명단 — 펫 먹이를 켠 반에서는 학생마다 이 반에 들어온 날을 붙입니다(그날부터 배부름을 셈).
   const readingRoster = useMemo(
     () => (joinDates ? roster.map((s) => (joinDates[s.uid] ? { ...s, joinedAt: joinDates[s.uid] } : s)) : roster),
     [roster, joinDates]
   );
 
-  // 책 봄 · 리더보드 · 책 봄 설정의 반 고르개(교사는 내 반, 학생은 든 반이 여럿일 때 · 하나면 이름만)
+  // 책 나눔 · 리더보드 · 책 나눔 설정의 반 고르개(교사는 내 반, 학생은 든 반이 여럿일 때 · 하나면 이름만)
   const readingClassControls = admin ? (
     myClasses.length > 0 && (
       <select
@@ -882,7 +882,7 @@ function BooksPageInner() {
           </div>
         )}
 
-        {/* 책 봄 · 리더보드 · 책 봄 설정에서는 접습니다 — 그 화면이 가로를 넓게 씁니다(교사 책 봄은 왼쪽에 학생 명단) */}
+        {/* 책 나눔 · 리더보드 · 책 나눔 설정에서는 접습니다 — 그 화면이 가로를 넓게 씁니다(교사 책 나눔은 왼쪽에 학생 명단) */}
         {admin && classId && !readingArea && (
           <StudyActivityPanel
             board={null}
@@ -1154,14 +1154,14 @@ function BooksPageInner() {
         />
       ) : readingArea ? (
         <main className="books-main">
-          {/* 책 봄 · 리더보드 · 책 봄 설정. 학생 책 봄에는 머리말 줄이 없습니다 — 반 이름과 '성장·뱃지' 단추가
+          {/* 책 나눔 · 리더보드 · 책 나눔 설정. 학생 책 나눔에는 머리말 줄이 없습니다 — 반 이름과 '성장·뱃지' 단추가
               소개 카드 안 통계 위 한 줄에 섭니다(ReadingHub의 classControls). */}
           {readingOpen && !admin ? null : (
             <div className="books-head">
               <div className="books-head-main">
                 {!readingOpen && (
                   <h1>
-                    {leaderboardOpen ? <IconTrophy size={26} /> : <IconBook size={26} />} {settingsOpen ? "책 봄 설정" : "리더보드"}
+                    {leaderboardOpen ? <IconTrophy size={26} /> : <IconBook size={26} />} {settingsOpen ? "책 나눔 설정" : "리더보드"}
                   </h1>
                 )}
                 {readingClassControls}
@@ -1179,7 +1179,7 @@ function BooksPageInner() {
             <TeacherReadingView classId={classId} user={user} roster={readingRoster} ownClasses={myClasses}
               introHeading={(
                 <div className="books-head-main">
-                  <h1><IconBook size={26} /> 책 봄</h1>
+                  <h1><IconBook size={26} /> 책 나눔</h1>
                   {currentClass && <span className="books-class-name">{currentClass.name}</span>}
                 </div>
               )}

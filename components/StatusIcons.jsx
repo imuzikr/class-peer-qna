@@ -681,7 +681,7 @@ export function IconQuizMemo({ size = 20, className = "" }) {
   );
 }
 
-// 책 봄 — '우리 반 랭킹' 탭의 트로피
+// 책 나눔 — '우리 반 랭킹' 탭의 트로피
 export function IconTrophy({ size = 20, className = "" }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
