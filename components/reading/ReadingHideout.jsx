@@ -8,7 +8,6 @@ import {
   isHideoutItemUnlocked, isHideoutSkinUnlocked, normalizeHideoutRoom, sameHideoutArrange,
 } from "@/lib/readingHideout";
 import { GEULNYANG_ICONS, geulnyangText } from "@/lib/geulnyang";
-import { buyGeulnyangItem } from "@/lib/data/geulnyang";
 import { hideoutFloorPerspective, hideoutPerspectiveStyle, hideoutQuadHit } from "@/lib/readingHideoutPerspective";
 import {
   createHideoutWalkMap, hideoutAtReturnPortal, hideoutReturnPortal,
@@ -60,9 +59,11 @@ const placeLabel = (target) => target === "floor" ? "바닥" : HIDEOUT_SURFACE_L
 const place = (x, y, width) => ({ left: `${x / HIDEOUT_SCENE.width * 100}%`, top: `${y / HIDEOUT_SCENE.height * 100}%`, width: `${width / HIDEOUT_SCENE.width * 100}%` });
 const disabledError = (error) => /disabled|reading-off/.test(String(error?.code || ""));
 const themeName = (item) => ({ forest: "숲속", starlight: "별빛", explorer: "탐험", coastal: "바닷가" }[item.theme] || "기본");
-// 글냥 가게(선생님 요청 · 2026년 12월 — lib/geulnyang.js): 소품과 방 배경은 글냥으로 사고, **산 것만** 방에 놓아 저장합니다.
-// 사기 전에 방에 놓아 볼 수는 있습니다 — 꾸미는 동안의 미리보기는 모든 소품을 받고(PREVIEW), '꾸미기 완료'에서 아직 사지 않은
-// 것이 있으면 저장하지 않고 알려 줍니다(서버도 저장할 때 지갑을 다시 읽어 거절). 선생님 본인의 방은 모두 그냥 씁니다.
+// 글냥(선생님 요청 · 2026년 12월 — lib/geulnyang.js): 소품과 방 배경은 글냥으로 사고, **산 것만** 방에 놓아 저장합니다.
+// **사는 곳은 책 광장의 소품 상점 하나입니다**(선생님 결정 — components/reading/ReadingShop.jsx). 한때 이 패널에 '글냥으로 사기'
+// 단추가 있었는데 걷었습니다 — 가게가 두 곳이면 헷갈립니다(되살리지 마세요). 여기서는 가진 소품을 놓고, 사기 전에 방에 놓아 보기만 합니다:
+// 꾸미는 동안의 미리보기는 모든 소품을 받고(PREVIEW), '꾸미기 완료'에서 아직 사지 않은 것이 있으면 저장하지 않고 알려 줍니다
+// (서버도 저장할 때 지갑을 다시 읽어 거절). 선생님 본인의 방은 모두 그냥 씁니다.
 const PREVIEW = Object.freeze({ teacher: true });
 const SKIN_CATEGORY = "skin";
 function Geulnyang({ amount, className = "" }) {
@@ -112,8 +113,6 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   const [skinDraft, setSkinDraft] = useState(null);
   const [skinDetail, setSkinDetail] = useState(null);
   const [wallet, setWallet] = useState(null);
-  const [buying, setBuying] = useState(false);
-  const [shopError, setShopError] = useState("");
   const [ledge, setLedge] = useState("ledge-left");
   const [drag, setDrag] = useState(null);
   const dragRef = useRef(null);
@@ -158,7 +157,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
     let current = true;
-    setLoading(true); setRoom(null); setDraft(null); setArrange(null); setSkinDraft(null); setSkinDetail(null); setWallet(null); setShopError(""); setDrag(null); setProgress(null); setOwnerGrowth(null); setError(""); setNotice(""); setEditing(false); setDetail(null);
+    setLoading(true); setRoom(null); setDraft(null); setArrange(null); setSkinDraft(null); setSkinDetail(null); setWallet(null); setDrag(null); setProgress(null); setOwnerGrowth(null); setError(""); setNotice(""); setEditing(false); setDetail(null);
     if (!classId || !viewUid) { setLoading(false); return undefined; }
     const initial = initialViewRef.current;
     const cached = readOnly && reload === 0 && initial?.classId === classId && initial?.uid === viewUid && initial?.value?.room && initial?.value?.progress ? initial.value : null;
@@ -319,25 +318,6 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   function chooseCategory(id) {
     if (saving) return;
     movement.stop(); setCategory(id);
-  }
-  // 글냥으로 사기 — 서버가 지갑에서 값을 빼고 가진 물건에 더합니다(환불 없음 · lib/geulnyang.js). 사면 곧바로 놓을 수 있습니다.
-  async function buy(entry) {
-    if (readOnly || teacherOwn || buying || saving) return false;
-    setBuying(true); setShopError("");
-    try {
-      const result = await buyGeulnyangItem(classId, entry.id);
-      if (!alive.current) return false;
-      setWallet(result.wallet);
-      setProgress((current) => current ? { ...current, owned: result.wallet.owned } : current);
-      setError("");
-      setNotice(`${eulReul(entry.name)} 샀어요. 남은 글냥은 ${geulnyangText(Math.max(0, result.wallet.balance))}이에요.`);
-      return true;
-    } catch (e) {
-      if (!alive.current) return false;
-      setShopError(e?.message || "사지 못했어요. 잠시 뒤 다시 눌러 주세요.");
-      if (disabledError(e)) disabledRef.current?.();
-      return false;
-    } finally { if (alive.current) setBuying(false); }
   }
   function applySkin(skin) {
     if (readOnly || saving) return;
@@ -510,7 +490,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
     // 놓아 보기만 하고 아직 사지 않은 것이 있으면 저장하지 않습니다(서버도 거절) — 무엇을 사야 하는지 알려 줍니다
     if (unbought.length) {
       setExitPending(null);
-      setError(`아직 사지 않은 것이 있어요 — ${unbought.map((entry) => `${entry.name}(${geulnyangText(entry.price)})`).join(" · ")}. 가게에서 사거나 다른 것으로 바꾼 뒤 ‘꾸미기 완료’를 눌러 주세요.`);
+      setError(`아직 사지 않은 것이 있어요 — ${unbought.map((entry) => `${entry.name}(${geulnyangText(entry.price)})`).join(" · ")}. 책 광장의 소품 상점에서 사거나 다른 것으로 바꾼 뒤 ‘꾸미기 완료’를 눌러 주세요.`);
       return false;
     }
     saveLock.current = true; setSaving(true); setError(""); setNotice("");
@@ -554,7 +534,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
           한때 단추 다음 오른쪽 끝에 카드가 서서 단추가 가운데로 밀려 있었음 · hideout.css의 .hideout-heading 격자). 읽는 차례도
           보이는 차례대로 제목 → 카드 → 단추입니다. 카드가 없으면(선생님 본인 방 · 캐릭터를 끈 반) 알약 다음 오른쪽 끝에 단추 — 한 줄. */}
       {showCard
-        ? <div className="hideout-character"><ReadingCharacterSummary uid={viewUid} summary={cardSummary} readOnly={readOnly} /></div>
+        ? <div className="hideout-character"><ReadingCharacterSummary uid={viewUid} summary={cardSummary} readOnly={readOnly} geulnyang={wallet && !readOnly ? wallet.balance : null} /></div>
         : <span className="hideout-level">{teacherOwn ? "모든 소품 사용 가능" : <>독서 레벨 <strong>{eligibility.level}</strong></>}</span>}
       {/* 꾸미기를 시작한 그 자리에 마치는 단추가 섭니다(선생님 신고 — 한때 '꾸미기 취소 · 꾸미기 완료'가 오른쪽 패널의 소품 카드
           맨 아래에 있어, 패널을 끝까지 굴려야 보였고 꾸미기를 켜면 저장 · 끝내기가 없는 것처럼 보였음). 그 자리로 되돌리지 마세요. */}
@@ -652,8 +632,8 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
     </div>
 
     {!solo && <section className="hideout-editor" aria-label="아지트 소품">
-      <div className="hideout-editor-heading"><div><h3>{readOnly ? "소품 살펴보기" : teacherOwn ? "아이템 고르기" : "글냥 가게"}</h3>
-        <p>{readOnly ? "종류를 고르면 소품을 크게 볼 수 있어요." : teacherOwn ? "종류를 고르면 아래에 소품이 보여요." : "책을 읽어 모은 글냥으로 소품과 방 배경을 사요. 사기 전에 방에 놓아 볼 수 있어요."}</p></div>
+      <div className="hideout-editor-heading"><div><h3>{readOnly ? "소품 살펴보기" : "아이템 고르기"}</h3>
+        <p>{readOnly ? "종류를 고르면 소품을 크게 볼 수 있어요." : teacherOwn ? "종류를 고르면 아래에 소품이 보여요." : "가진 소품을 놓아요. 새 소품과 방 배경은 책 광장의 소품 상점에서 글냥으로 사요(사기 전에 놓아 볼 수 있어요)."}</p></div>
         {wallet && !readOnly && <p className="hideout-purse" aria-label={`가진 글냥 ${geulnyangText(Math.max(0, wallet.balance))}`}><span>가진 글냥</span><Geulnyang amount={Math.max(0, wallet.balance)} /></p>}
       </div>
       <div className="hideout-item-groups" role="group" aria-label="아이템 그룹">
@@ -676,7 +656,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
         <div className="hideout-choices hideout-choices--skins">{HIDEOUT_SKINS.map((skin) => {
           const chosen = shownRoom.skin === skin.id, mine = isHideoutSkinUnlocked(skin.id, eligibility);
           return <button type="button" key={skin.id} data-hideout-skin-choice={skin.id} className={`hideout-choice hideout-choice--skin${chosen ? " is-chosen" : ""}${!mine ? " is-unowned" : ""}`}
-            aria-haspopup="dialog" aria-label={`${skin.name} 크게 보기${chosen ? " · 지금 방 배경" : ""}`} onClick={() => { movement.stop(); setShopError(""); setSkinDetail(skin); }} disabled={saving}>
+            aria-haspopup="dialog" aria-label={`${skin.name} 크게 보기${chosen ? " · 지금 방 배경" : ""}`} onClick={() => { movement.stop(); setSkinDetail(skin); }} disabled={saving}>
             <img src={skin.src} alt="" width={120} height={80} loading="lazy" draggable={false} />
             <strong>{skin.name}</strong>
             <small>{chosen ? (mine ? "지금 방 배경" : "바꿔 보는 중") : teacherOwn ? "사용 가능" : !skin.price ? "기본 방" : mine ? "보유" : <Geulnyang amount={skin.price} />}</small>
@@ -705,7 +685,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
         // 지금 방 배경과 같은 묶음의 소품 — '이 방과 어울려요'
         const matches = !!item.price && !!shownSkin.theme && item.theme === shownSkin.theme;
         return <button type="button" key={item.id} data-hideout-item={item.id} className={`hideout-choice${chosen ? " is-chosen" : ""}${!unlocked ? " is-unowned" : ""}${matches ? " is-match" : ""}`}
-          aria-haspopup="dialog" aria-label={`${item.name} 크게 보기${!unlocked ? ` · ${geulnyangText(item.price)}` : ""}${chosen ? " · 현재 배치" : ""}${matches ? " · 지금 방 배경과 어울려요" : ""}`} onClick={() => { setShopError(""); showDetail(item); }} disabled={saving}>
+          aria-haspopup="dialog" aria-label={`${item.name} 크게 보기${!unlocked ? ` · ${geulnyangText(item.price)}` : ""}${chosen ? " · 현재 배치" : ""}${matches ? " · 지금 방 배경과 어울려요" : ""}`} onClick={() => showDetail(item)} disabled={saving}>
           <img src={item.src} alt="" width={80} height={64} loading="lazy" draggable={false} />
           <strong>{item.name}</strong><span>{matches ? "★ " : ""}{themeName(item)}</span>
           <small>{chosen ? (unlocked ? "현재 배치" : "놓아 보는 중") : teacherOwn ? "사용 가능" : !item.price ? "기본 소품" : unlocked ? "보유" : <Geulnyang amount={item.price} />}</small>
@@ -717,11 +697,11 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
     </div>
 
     {detail && <ItemDetail item={detail} unlocked={isHideoutItemUnlocked(detail, eligibility)} teacherOwn={teacherOwn} readOnly={readOnly} saving={saving} selected={shownRoom.layout[detail.slot] === detail.id}
-      categoryLabel={selectedSlot.label} position={detailIndex + 1} count={detailChoices.length} onBrowse={(direction) => { setShopError(""); browseDetail(direction); }}
-      level={eligibility.level} balance={wallet?.balance ?? 0} buying={buying} shopError={shopError} onBuy={() => buy(detail)}
+      categoryLabel={selectedSlot.label} position={detailIndex + 1} count={detailChoices.length} onBrowse={browseDetail}
+      level={eligibility.level} balance={wallet?.balance ?? 0}
       onClose={() => setDetail(null)} onApply={() => applyItem(detail)} />}
     {skinDetail && <SkinDetail skin={skinDetail} unlocked={isHideoutSkinUnlocked(skinDetail.id, eligibility)} teacherOwn={teacherOwn} readOnly={readOnly} saving={saving} selected={shownRoom.skin === skinDetail.id}
-      level={eligibility.level} balance={wallet?.balance ?? 0} buying={buying} shopError={shopError} onBuy={() => buy({ id: skinDetail.shopId, name: skinDetail.name })}
+      level={eligibility.level} balance={wallet?.balance ?? 0}
       onClose={() => setSkinDetail(null)} onApply={() => applySkin(skinDetail)} />}
     {exitPending && <HideoutDialog title="꾸미던 아지트를 저장할까요?" onClose={() => { if (!saving) setExitPending(null); }} busy={saving} alert>
       <p>고른 소품을 저장하고 {exitPending === "plaza" ? "책 광장으로" : returnTo} 돌아갈 수 있어요.</p><div className="hideout-dialog-actions">
@@ -784,63 +764,51 @@ function ArrangeTools({ category, unit, itemId, placement, moved, ledge, onLedge
   </div>;
 }
 
-// 가게의 사기 칸 — 값 · 가진 글냥 · '사기'(한 번 더 눌러 확정 — 환불이 없어서). 레벨이 낮거나 글냥이 모자라면 단추가 꺼지고 까닭을 적습니다.
+// 아직 사지 않은 소품 · 방 배경의 안내 — 값 · 가진 글냥 · 어디서 사나(책 광장의 소품 상점). 여기서는 사지 않습니다(위 머리말).
 // 선생님 본인의 방 · 이미 가진 것 · 값이 없는 기본형에는 그리지 않습니다.
-function BuyBox({ name, price, buyLevel = 0, level = 1, balance = 0, buying = false, error = "", onBuy }) {
-  const [asking, setAsking] = useState(false);
-  useEffect(() => { setAsking(false); }, [name]);
+function ShopNote({ price, buyLevel = 0, level = 1, balance = 0 }) {
   const lowLevel = buyLevel > 0 && level < buyLevel;
   const have = Math.max(0, balance), short = Math.max(0, price - have);
-  const blocked = lowLevel ? `독서 레벨 ${buyLevel}부터 살 수 있어요(지금 레벨 ${level}).` : short ? `글냥이 ${geulnyangText(short)} 모자라요.` : "";
   return <div className="hideout-buy" data-hideout-buy>
     <p className="hideout-buy-line"><span>값 <Geulnyang amount={price} /></span><span>가진 글냥 <Geulnyang amount={have} /></span></p>
-    {blocked ? <p className="hideout-buy-note">{blocked}</p>
-      : asking ? <div className="hideout-buy-ask" role="group" aria-label={`${name} 사기 확인`}>
-        <p>{geulnyangText(price)}을 내고 살까요? 산 뒤에는 되돌릴 수 없어요.</p>
-        <div className="hideout-buy-buttons">
-          <button type="button" onClick={() => setAsking(false)} disabled={buying}>취소</button>
-          <button type="button" className="hideout-primary" onClick={async () => { if (await onBuy()) setAsking(false); }} disabled={buying}>{buying ? "사는 중…" : "사기"}</button>
-        </div>
-      </div>
-      : <button type="button" className="hideout-buy-start" onClick={() => setAsking(true)} disabled={buying}>글냥으로 사기 · {geulnyangText(price)}</button>}
-    {error && <p className="hideout-buy-error" role="alert">{error}</p>}
+    <p className="hideout-buy-note">{lowLevel ? `독서 레벨 ${buyLevel}부터 살 수 있어요(지금 레벨 ${level}).` : short ? `글냥이 ${geulnyangText(short)} 모자라요. 더 읽어서 모아 봐요.` : "책 광장의 소품 상점에서 살 수 있어요. 먼저 방에 놓아 보고 마음에 들면 사러 가요."}</p>
   </div>;
 }
 
 function ItemDetail({ item, unlocked, teacherOwn = false, readOnly, saving, selected, categoryLabel, position, count, onBrowse, onApply, onClose,
-  level = 1, balance = 0, buying = false, shopError = "", onBuy }) {
+  level = 1, balance = 0 }) {
   function browse(direction) {
-    if (saving || buying || count < 2) return;
+    if (saving || count < 2) return;
     onBrowse(direction);
   }
   const shop = !readOnly && !teacherOwn && !!item.price && !unlocked;
-  return <HideoutDialog title={item.name} onClose={onClose} busy={saving || buying}>
+  return <HideoutDialog title={item.name} onClose={onClose} busy={saving}>
     <p className="hideout-item-tag">{themeName(item)} · {teacherOwn ? "제한 없이 사용 가능" : !item.price ? "기본 소품" : unlocked ? "보유" : <Geulnyang amount={item.price} />}</p>
     <nav className="hideout-detail-nav" aria-label={`${categoryLabel} 소품 둘러보기`}>
-      <button type="button" onClick={() => browse(-1)} disabled={saving || buying || count < 2} aria-label={`이전 ${categoryLabel} 보기`}>이전</button>
+      <button type="button" onClick={() => browse(-1)} disabled={saving || count < 2} aria-label={`이전 ${categoryLabel} 보기`}>이전</button>
       <span role="status" aria-live="polite" aria-atomic="true">{categoryLabel} · {position} / {count}</span>
-      <button type="button" onClick={() => browse(1)} disabled={saving || buying || count < 2} aria-label={`다음 ${categoryLabel} 보기`}>다음</button>
+      <button type="button" onClick={() => browse(1)} disabled={saving || count < 2} aria-label={`다음 ${categoryLabel} 보기`}>다음</button>
     </nav>
     <img className="hideout-detail-image" src={item.src} alt={item.name} width={360} height={280} />
     <p>{item.description || "좋아하는 테마를 골라 나만의 독서방을 꾸며 보세요."}</p>
-    {shop && <BuyBox name={item.name} price={item.price} buyLevel={item.buyLevel} level={level} balance={balance} buying={buying} error={shopError} onBuy={onBuy} />}
+    {shop && <ShopNote price={item.price} buyLevel={item.buyLevel} level={level} balance={balance} />}
     <div className="hideout-dialog-actions">
-      {!readOnly && <button type="button" className={shop ? "" : "hideout-primary"} onClick={onApply} disabled={saving || buying}>{selected ? "현재 소품으로 꾸미기" : shop ? "방에 놓아 보기" : "방에 놓기"}</button>}
+      {!readOnly && <button type="button" className={shop ? "" : "hideout-primary"} onClick={onApply} disabled={saving}>{selected ? "현재 소품으로 꾸미기" : shop ? "방에 놓아 보기" : "방에 놓기"}</button>}
     </div>
   </HideoutDialog>;
 }
 
 // 방 배경 상세 — 큰 그림 · 어울리는 소품 묶음 · 사기 · 바꿔 보기
-function SkinDetail({ skin, unlocked, teacherOwn = false, readOnly, saving, selected, level = 1, balance = 0, buying = false, shopError = "", onBuy, onApply, onClose }) {
+function SkinDetail({ skin, unlocked, teacherOwn = false, readOnly, saving, selected, level = 1, balance = 0, onApply, onClose }) {
   const shop = !readOnly && !teacherOwn && !!skin.price && !unlocked;
   const theme = { forest: "숲속", starlight: "별빛", explorer: "탐험", coastal: "바닷가" }[skin.theme];
-  return <HideoutDialog title={skin.name} onClose={onClose} busy={saving || buying}>
+  return <HideoutDialog title={skin.name} onClose={onClose} busy={saving}>
     <p className="hideout-item-tag">방 배경 · {teacherOwn ? "제한 없이 사용 가능" : !skin.price ? "기본 방" : unlocked ? "보유" : <Geulnyang amount={skin.price} />}</p>
     <img className="hideout-detail-image hideout-detail-image--skin" src={skin.src} alt={skin.name} width={480} height={320} />
     <p>{skin.description}{theme ? ` ‘${theme}’ 소품과 잘 어울려요(다른 소품도 섞어 놓을 수 있어요).` : ""}</p>
-    {shop && <BuyBox name={skin.name} price={skin.price} buyLevel={skin.buyLevel} level={level} balance={balance} buying={buying} error={shopError} onBuy={onBuy} />}
+    {shop && <ShopNote price={skin.price} buyLevel={skin.buyLevel} level={level} balance={balance} />}
     <div className="hideout-dialog-actions">
-      {!readOnly && <button type="button" className={shop ? "" : "hideout-primary"} onClick={onApply} disabled={saving || buying || selected}>{selected ? "지금 방 배경이에요" : shop ? "방에 바꿔 보기" : "이 배경으로 바꾸기"}</button>}
+      {!readOnly && <button type="button" className={shop ? "" : "hideout-primary"} onClick={onApply} disabled={saving || selected}>{selected ? "지금 방 배경이에요" : shop ? "방에 바꿔 보기" : "이 배경으로 바꾸기"}</button>}
     </div>
   </HideoutDialog>;
 }

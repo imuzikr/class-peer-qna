@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { characterCatalog, characterImage, characterName, characterOf, styleLabel } from "@/lib/readingCharacterCatalog";
 import { outfitWardrobe } from "@/lib/readingCharacter";
+import { GEULNYANG_ICONS, geulnyangText } from "@/lib/geulnyang";
 
 const number = (value) => value.toLocaleString("ko-KR");
 const nonnegative = (value) => Number.isFinite(value) && value >= 0;
@@ -15,7 +16,8 @@ function onBackdrop(event) {
 
 // Uses the already loaded appearance and reading summary. The native dialog
 // keeps keyboard focus inside, including when the card sits in a clipped rail.
-export default function ReadingCharacterInfoModal({ uid, character, isDefault = false, summary = null, readOnly = false, onClose }) {
+// geulnyang — 가진 글냥(선생님 요청 · 2026년 12월 · 숫자 · 모르면 null — 그 줄을 그리지 않음). 본인과 선생님만 보는 값입니다.
+export default function ReadingCharacterInfoModal({ uid, character, isDefault = false, summary = null, geulnyang = null, readOnly = false, onClose }) {
   const dialogRef = useRef(null);
   const backdropDown = useRef(false);
   const titleId = useId();
@@ -30,6 +32,7 @@ export default function ReadingCharacterInfoModal({ uid, character, isDefault = 
   // 그 옷까지 남은 경험치를 적습니다(선생님 결정 — 무엇이 나올지 궁금하게). 누적 경험치를 모르면 옷장을 그리지 않습니다.
   const wardrobe = hasXp ? outfitWardrobe(xp) : null;
   const outfitLevel = hasLevel ? summary.level : null;
+  const hasPurse = Number.isFinite(geulnyang);
 
   useEffect(() => {
     const previous = document.activeElement;
@@ -78,11 +81,13 @@ export default function ReadingCharacterInfoModal({ uid, character, isDefault = 
         })}
       </ul>
     </section>}
-    {(hasLevel || hasXp || hasProgress) && <section className="reading-character-dialog-stats" aria-label="독서 성장 정보">
+    {(hasLevel || hasXp || hasProgress || hasPurse) && <section className="reading-character-dialog-stats" aria-label="독서 성장 정보">
       <h3>{readOnly ? "학생의 독서 성장" : "나의 독서 성장"}</h3>
-      <dl>
+      <dl className={hasPurse ? "has-purse" : undefined}>
         {hasLevel && <div><dt>독서 레벨</dt><dd>Lv. {number(summary.level)}</dd></div>}
         {hasXp && <div><dt>누적 경험치</dt><dd>{number(xp)} EXP</dd></div>}
+        {hasPurse && <div className="reading-character-dialog-purse"><dt>가진 글냥</dt>
+          <dd><img src={GEULNYANG_ICONS.coin} alt="" width={18} height={18} draggable={false} />{geulnyangText(Math.max(0, geulnyang))}</dd></div>}
       </dl>
       {hasProgress && <div className="reading-character-dialog-progress">
         <p><span>{summary.maxLevel ? "최고 레벨" : "다음 레벨 진도"}</span><strong>{progress}%</strong></p>

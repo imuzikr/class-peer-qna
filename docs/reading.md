@@ -113,6 +113,25 @@
 - 반 문서의 스위치는 반 문서 고치기 규칙 그대로입니다(담당 교사 · 관리자). 쓰는 함수는 `lib/data/classFeatures.js`(`setTeacherFeature` …) — 화면은 `lib/store.js`에서 가져갑니다.
 - **탈퇴**: `functions/index.js`의 `purgeStudentData`가 그 학생의 서재 · 영수증 · 반 집계를 지우고 순위 장을 지워 다시 세게 합니다. **반 삭제**: `functions/purgeClass.js`가 반 문서 아래를 통째로 지웁니다(책 봄 컬렉션 포함). 반에서 빼기만 한 학생의 서재는 남습니다(다시 들어오면 이어짐).
 
+## 글냥 · 소품 상점 (책이을에서 옮겨 옴 · 2026-12)
+
+- **글냥**은 책 봄의 화폐이고, 학생이 그 글냥으로 개인 아지트의 **소품과 방 배경**을 삽니다. 사는 곳은 **책 광장의 소품 상점 하나**
+  (광장 왼쪽 — 보라색 가판대를 지운 자리의 건물을 누르거나 문 앞에서 A · 상인과 이야기하며 삼). 아지트의 '아지트 꾸미기'는 **가진 것을 놓고
+  사기 전에 놓아 보기만** 합니다. 약속 · 숫자는 저장소 루트의 `GEULNYANG.md`가 기준입니다(책이을과 같은 문서 — 셈 `lib/geulnyang.js` ·
+  `lib/readingShop.js` · 화면 `components/reading/ReadingShop.jsx` · 지갑 창 `components/reading/GeulnyangWalletPanel.jsx`).
+- **레벨로 열리던 소품은 걷었습니다** — 이제 산 것만 방에 놓습니다. 이미 꾸민 방은 읽을 때 가진 소품만 남고(문서는 그대로), 처음 저장할 때
+  옛 배치를 `legacy`에 옮겨 둡니다. 지금까지 읽은 것은 글냥으로 소급됩니다(독서로 번 글냥은 서재에서 그때그때 셈 — 어디에도 적지 않음).
+- **지갑은 서버만** 읽고 씁니다(`users/{uid}/reading/wallet` · `/api/reading/wallet`). 사기 · 과일 바꾸기 · 댓글 · TOP 3의 글냥은 모두
+  서버 트랜잭션입니다. **규칙 · 색인 · Realtime Database는 바뀌지 않습니다 — 배포는 앱만.** 학생 탈퇴 때는 `functions/index.js`가
+  `users/{uid}/reading`을 통째로 지우므로 지갑도 함께 지워집니다(책이을의 탈퇴 정리 파일 고침은 가져오지 않음).
+- **책이을과 다른 것 하나 — 글냥 지갑은 책 봄의 단추**입니다. 책이을은 떠 있는 동그라미의 행성인데, 배움나눔의 동그라미는 행성이
+  가득해(하나 더하면 서로 겹침) '성장·뱃지'처럼 학생 소개 카드의 반 이름 줄, 성장·뱃지 단추 옆에 '글냥 지갑' 단추를 둡니다
+  (`components/reading/GeulnyangWalletButton.jsx` — 학생만 · 개인 아지트를 켠 반만). 두 창은 같은 자리(오른쪽 아래)라 한 번에 하나만
+  보입니다(`ReadingBadgeButton`의 `HUB_DOCK_OPEN_EVENT`). 그래서 `components/FloatingHub.jsx` · `TopNav.jsx` · `lib/hubPlace.js`는
+  책이을의 지갑 행성 고침을 가져오지 않았습니다.
+- 소품 상점 배경 고치기(`scripts/plaza-shop-site.mjs`)는 `public/reading-plaza/plaza.webp`를 제자리에서 고치는 한 번짜리 스크립트입니다 —
+  배움나눔에는 도트 묶음을 다시 굽는 스크립트가 없어, 배경을 새로 받으면 이것을 한 번 다시 돌립니다.
+
 ## 책나눔과 다른 곳
 
 - 옮겨 온 파일(`components/reading/` · `lib/reading*.js` · `lib/pet*.js` · `lib/plaza*.js` · `lib/server/` · `app/api/`)은 되도록 **그대로** 두었습니다 — 책나눔에서 고친 것을 다시 가져오기 쉽게. 배움나눔에서 손댄 곳:

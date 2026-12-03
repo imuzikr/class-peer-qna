@@ -1192,7 +1192,8 @@ function BooksPageInner() {
             <ReadingHub key={`${classId}:${myUid}`} classId={classId} user={user} isTeacher={admin} bookSearchOn={bookSearchEnabled(currentClass)} petOn={petOn}
               petFeed={petFeed} myFruit={myFruit} petPreview={petPreview}
               plazaOn={plazaOpenHere} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} classroom={classroomProps}
-              plazaCall={plazaCall} classControls={<>{readingClassControls}<ReadingBadgeButton />{hideoutOn(currentClass) && <GeulnyangWalletButton classId={classId} />}</>} rankingTab={stageOpen(2)}
+              plazaCall={plazaCall} classControls={<>{readingClassControls}<ReadingBadgeButton /></>}
+              purseSlot={hideoutOn(currentClass) ? (amount) => <GeulnyangWalletButton classId={classId} amount={amount} /> : null} rankingTab={stageOpen(2)}
               activities={liveActivities} onOpenActivity={goToActivity} activitiesOn
               initialBookId={searchParams.get("book")} initialTab={searchParams.get("tab") || "library"} onTabChange={syncReadingTab}
               onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />

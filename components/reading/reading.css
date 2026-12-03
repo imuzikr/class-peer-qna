@@ -160,6 +160,10 @@
 .reading-character-dialog-stats h3 { margin:0 0 12px; font-size:13px; }
 .reading-character-dialog-stats dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0; }
 .reading-character-dialog-stats dd { font-size:18px; }
+/* 가진 글냥(선생님 요청 · 2026년 12월) — 레벨 · 경험치와 같은 줄에 셋째 칸. 엽전 그림 + 'n냥' */
+.reading-character-dialog-stats dl.has-purse { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.reading-character-dialog-purse dd { display:flex; align-items:center; gap:5px; }
+.reading-character-dialog-purse dd img { flex:none; image-rendering:pixelated; }
 .reading-character-dialog-progress { margin-top:14px; }
 .reading-character-dialog-progress p { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 7px; font-size:11px; color:#627c69; }
 .reading-character-progress-track { height:6px; overflow:hidden; border-radius:999px; background:#e4ebdf; }

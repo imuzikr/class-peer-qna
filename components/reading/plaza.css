@@ -269,6 +269,12 @@
    그림 안(.plaza-world)에 얹는 것은 자리만 그림을 따라가고(%), 글자 · 단추의 크기는 화면 px 그대로입니다. */
 /* 포털 — 바닥에 놓는 그림(배경에는 그려져 있지 않음)과 그 위에 얹는 도는 빛. 동그란 빛을 돌리면서 납작하게 눌러
    (--portal-k = 세로/가로) 비스듬히 본 바닥의 소용돌이가 도는 것처럼 보입니다. 누름은 뒤의 마당으로 통과합니다. */
+/* 소품 상점 — 배경에 없는 건물을 따로 얹습니다(자리 · 겹치는 차례는 lib/readingPlazaMap.js의 PLAZA_SHOP · plazaLayer).
+   누르는 것은 무대가 받으므로 그림은 누름을 받지 않습니다. 이름표는 지붕 한가운데 — 짙은 나무색 팻말. */
+.plaza-shop { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; filter: drop-shadow(0 6px 5px #3a261238); }
+.plaza-sign--shop { padding: 4px 11px; border-color: #5c3317; background: #fff1cff5; color: #4a2912; box-shadow: 0 3px 0 #5c331766, 0 6px 14px #3a26122e; }
+.plaza-sign--shop:hover { background: #fffaf0; }
+.plaza-sign--shop.is-closed { opacity: .82; }
 .plaza-portal-base { position: absolute; z-index: 2; display: block; max-width: none; pointer-events: none; user-select: none; }
 .plaza-portal { position: absolute; z-index: 3; pointer-events: none; }
 .plaza-portal img {

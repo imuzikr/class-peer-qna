@@ -321,7 +321,8 @@ test("광장 지도 — 처음 서는 자리와 여는 곳 앞은 걸을 수 있
   assert.equal(plazaSpotNear(PLAZA_SPAWN), null);
   // 처음 서는 자리는 책꽂이와 분수 사이 — 맵이 화면을 가득 채워 위아래가 잘려도 책꽂이 · 가판대가 처음부터 보이게
   assert.ok(PLAZA_SPAWN.y > 222 && PLAZA_SPAWN.y < 380);
-  assert.deepEqual(PLAZA_SPOTS.map((s) => s.place), ["shelf", "stall", "stall", "stall"]);
+  // 가판대는 둘 — 왼쪽 아래의 둘째 가판대는 지우고 그 자리에 소품 상점을 지음(선생님 요청 · 2026년 12월)
+  assert.deepEqual(PLAZA_SPOTS.map((s) => s.place), ["shelf", "stall", "stall"]);
 });
 
 test("길 찾기 — 어디서든 여는 곳까지 이어지고, 걷는 구간은 모두 바닥 위", () => {

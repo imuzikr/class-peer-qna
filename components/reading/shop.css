@@ -1,0 +1,93 @@
+/* 소품 상점의 안(components/reading/ReadingShop.jsx — 선생님 요청 · 2026년 12월).
+   방 그림은 광장 · 교실과 같은 크기(1672×941)이고, 그 위에 상인 · 내 캐릭터 · 진열 · 대화창을 얹습니다.
+   대화창은 그림 아래쪽에 얹혀 왼쪽에 네모난 초상화 둘, 오른쪽에 대화와 고르는 단추가 섭니다. */
+.shop { --shop-ink: #3a2a1c; --shop-line: #d9c7ae; --shop-max: calc((100dvh - 190px) * 1.777); color: var(--shop-ink); min-width: 0; padding: 8px clamp(12px, 1.6vw, 24px) 20px; }
+.shop-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; max-width: min(100%, var(--shop-max)); margin: 0 auto 10px; }
+.shop-title { margin-right: auto; min-width: 0; }
+.shop-eyebrow { margin: 0; font-size: 12px; color: #8a7458; }
+.shop-title h2 { margin: 0; font-size: 25px; line-height: 1.35; }
+.shop-coin { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: #7a5a1e; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.shop-coin img { width: 16px; height: 16px; flex: none; image-rendering: pixelated; }
+.shop-purse { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px; border-radius: 20px; background: #fbf1d6; color: #7a5a1e; font-size: 12px; white-space: nowrap; }
+.shop-purse .shop-coin { font-size: 15px; }
+.shop-leave { min-height: 44px; padding: 8px 20px; border: 1px solid #e3c7b4; border-radius: 12px; background: #fbe9dc; color: #8a4a2a; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.shop-leave:hover { background: #f7dcc9; }
+.shop-error { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: min(100%, var(--shop-max)); margin: 0 auto 10px; padding: 10px 14px; border-radius: 12px; background: #fdecea; color: #a23a2a; font-size: 13px; }
+.shop-error p { margin: 0; flex: 1 1 200px; }
+.shop-error button { height: 36px; padding: 0 14px; border: 1px solid #e6b9b0; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
+
+.shop-scene { position: relative; width: 100%; max-width: min(100%, var(--shop-max)); margin: 0 auto; }
+.shop-stage { position: relative; width: 100%; aspect-ratio: 1672 / 941; border-radius: 16px; overflow: hidden; background: #5a3d28; outline: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.shop-stage:focus-visible { box-shadow: 0 0 0 3px rgba(71, 143, 189, .5); }
+.shop-background { display: block; width: 100%; height: 100%; pointer-events: none; }
+.shop-exit { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 2px dashed rgba(255, 244, 220, .75); background: rgba(255, 244, 220, .14); pointer-events: none; z-index: 2; }
+.shop-exit em { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); padding: 2px 9px; border-radius: 20px; background: rgba(255, 252, 244, .92); color: #5a3d28; font-size: 11.5px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.shop-walk-marker { position: absolute; width: 14px; height: 8px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(255, 244, 220, .8); box-shadow: 0 0 0 3px rgba(90, 61, 40, .35); pointer-events: none; z-index: 3; }
+
+/* 상인 — 발(아래쪽 가운데)이 자리에 닿게 놓습니다 */
+.shop-merchant { position: absolute; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; cursor: pointer; }
+.shop-merchant img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+.shop-merchant:disabled { cursor: default; }
+.shop-merchant:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; border-radius: 12px; }
+.shop-merchant-name { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding: 2px 9px; border-radius: 20px; background: rgba(255, 252, 244, .92); color: #5a3d28; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.shop-merchant-cue { position: absolute; left: 50%; bottom: calc(100% + 24px); transform: translateX(-50%); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #fffaf0; border: 2px solid #5a3d28; color: #5a3d28; font-size: 15px; font-weight: 800; animation: shop-cue 1s ease-in-out infinite; }
+@keyframes shop-cue { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
+
+.shop-resident { position: absolute; width: 0; height: 0; pointer-events: none; }
+.shop-resident-shadow { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(40, 24, 12, .28); }
+.shop-resident-fallback { position: absolute; object-fit: contain; }
+.shop-resident-name { position: absolute; left: 50%; transform: translateX(-50%); padding: 2px 9px; border-radius: 20px; background: rgba(255, 252, 244, .92); color: #3a2a1c; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+
+/* 진열 — 대화창 위의 한 줄(가로로 넘김) */
+.shop-shelf { position: absolute; left: 2%; right: 2%; bottom: calc(31% + 8px); z-index: 2000; display: flex; gap: 8px; padding: 10px; border-radius: 14px; background: rgba(255, 250, 240, .96); border: 2px solid #5a3d28; overflow-x: auto; overscroll-behavior: contain; cursor: default; scrollbar-width: thin; }
+.shop-card { flex: 0 0 112px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 6px; border: 1px solid var(--shop-line); border-radius: 10px; background: #fff; color: var(--shop-ink); font: inherit; text-align: center; cursor: pointer; }
+.shop-card img { width: 100%; height: 62px; object-fit: contain; }
+.shop-card--skin { flex-basis: 150px; }
+.shop-card--skin img { object-fit: cover; border-radius: 6px; image-rendering: pixelated; }
+.shop-card strong { width: 100%; font-size: 12px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.shop-card > span { font-size: 10.5px; color: #8a7458; }
+.shop-card small { margin-top: auto; padding-top: 3px; font-size: 11.5px; color: #8a7458; }
+.shop-card small .shop-coin { padding: 1px 7px; border-radius: 20px; background: #fbf1d6; font-size: 11.5px; }
+.shop-card small .shop-coin img { width: 13px; height: 13px; }
+.shop-card:hover:not(:disabled) { border-color: #b98f5a; }
+.shop-card.is-picked { border-color: #5a3d28; box-shadow: inset 0 0 0 1px #5a3d28; background: #fff6e2; }
+.shop-card.is-owned { background: #f3f6ec; }
+.shop-card:disabled { opacity: .6; cursor: default; }
+.shop-card:focus-visible, .shop-talk-choices button:focus-visible, .shop-leave:focus-visible { outline: 3px solid #478fbd; outline-offset: 2px; }
+
+/* 대화창 — 왼쪽 초상화 둘 · 오른쪽 대화 */
+.shop-talk { position: absolute; left: 2%; right: 2%; bottom: 2%; height: 29%; min-height: 150px; z-index: 2001; display: flex; gap: 14px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 250, 240, .97); border: 3px solid #5a3d28; box-shadow: 0 6px 0 rgba(58, 42, 28, .25); cursor: default; }
+.shop-talk-faces { display: flex; gap: 8px; flex: none; height: 100%; }
+.shop-face { position: relative; margin: 0; height: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 3px solid #b98f5a; background: #f1e3c8; opacity: .55; }
+.shop-face.is-speaking { opacity: 1; border-color: #5a3d28; }
+.shop-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 내 초상화 — 캐릭터 카드(전신)의 얼굴 쪽을 크게(위쪽 가운데) */
+.shop-face--me img { width: 210%; height: 210%; max-width: none; margin-left: -55%; margin-top: -6%; object-fit: contain; }
+.shop-face figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 4px; background: rgba(58, 42, 28, .78); color: #fff8ea; font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-talk-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.shop-talk-main p { margin: 0; }
+.shop-talk-main b { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 20px; background: #5a3d28; color: #fff8ea; font-size: 11.5px; font-weight: 700; vertical-align: 1px; }
+.shop-talk-reply { font-size: 13px; color: #8a7458; }
+.shop-talk-reply b { background: #b98f5a; }
+.shop-talk-line { font-size: 16px; line-height: 1.6; word-break: keep-all; }
+/* 고르는 단추 — 같은 크기(종류 고르기는 한 줄에 넷, 그 밖은 둘) */
+.shop-talk-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: auto; }
+.shop-talk-choices.is-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shop-talk-choices button { min-height: 38px; padding: 6px 8px; border: 1px solid #c9ae8a; border-radius: 10px; background: #fff; color: var(--shop-ink); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; word-break: keep-all; }
+.shop-talk-choices button:hover:not(:disabled) { background: #fff3da; }
+.shop-talk-choices button.is-primary { border-color: #d9b45a; background: #f6d98a; color: #5a4212; }
+.shop-talk-choices button.is-primary:hover:not(:disabled) { background: #f1cd6c; }
+.shop-talk-choices button.is-quiet { background: #f5efe4; color: #7a6a55; }
+.shop-talk-choices button:disabled { opacity: .55; cursor: default; }
+.shop-help { max-width: min(100%, var(--shop-max)); margin: 8px auto 0; font-size: 12.5px; color: #8a7458; }
+
+/* 좁은 화면 — 대화창을 그림 아래로 내려 세로로(그림 위에 얹으면 글이 들어갈 자리가 없음) */
+@media (max-width: 760px) {
+  .shop-stage { border-radius: 12px; }
+  .shop-talk { position: relative; left: auto; right: auto; bottom: auto; height: auto; min-height: 0; margin-top: 8px; flex-direction: column; }
+  .shop-talk-faces { height: 76px; }
+  .shop-talk-choices.is-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-shelf { position: relative; left: auto; right: auto; bottom: auto; margin-top: 8px; }
+  .shop-talk-line { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .shop-merchant-cue { animation: none; } }

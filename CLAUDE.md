@@ -202,7 +202,7 @@ npm run test:reading-server     # 책 봄 서버 함수 에뮬레이터 검증 (
 | 독서 활동별(닿소리 · RAFT · 마인드맵 · 내 생각은요 · 물음표 · 해시태그 · 가로세로 · 브레인 라이팅 · 낱말 빙고) | [docs/books-activities.md](docs/books-activities.md) |
 | 출석 · 자리표 · 반 관리 · 모둠 · 과일 · 과일 바구니 | [docs/classroom.md](docs/classroom.md) |
 | 손들기 · 돌발 퀴즈 · 떠 있는 동그라미 · 메신저 · 투표 | [docs/realtime.md](docs/realtime.md) |
-| 책 봄(책꽂이 · 경험치 · 뱃지 · 리더보드 · 캐릭터 · 펫 · 책 광장 · 교실 · 아지트) · 단계별 열기 · Vercel 서버 | [docs/reading.md](docs/reading.md) |
+| 책 봄(책꽂이 · 경험치 · 뱃지 · 리더보드 · 캐릭터 · 펫 · 책 광장 · 교실 · 아지트 · 글냥과 소품 상점) · 단계별 열기 · Vercel 서버 | [docs/reading.md](docs/reading.md) · `GEULNYANG.md` |
 | CSS 파일 구조(`app/styles/`) · 상단바 · 서식 에디터 · 모달 · 팝오버 · 아이콘 · CSS 함정 · 시각화 · 엑셀 | [docs/ui.md](docs/ui.md) |
 
 컬렉션별로 어느 문서에 있는지는 [docs/README.md](docs/README.md)의 두 번째 표에 있습니다.

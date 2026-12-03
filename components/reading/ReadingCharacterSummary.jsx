@@ -8,7 +8,9 @@ import ReadingCharacterInfoModal from "./ReadingCharacterInfoModal";
 const number = (value) => value.toLocaleString("ko-KR");
 const nonnegative = (value) => Number.isFinite(value) && value >= 0;
 
-export default function ReadingCharacterSummary({ uid, summary = null, active = true, readOnly = false }) {
+// geulnyang — 그 학생이 가진 글냥(숫자 · 모르면 null). 카드에는 그리지 않고 누르면 뜨는 정보 창의 '독서 성장'에 섭니다
+// (선생님 요청 · 2026년 12월). 부르는 쪽이 이미 든 값을 넘깁니다 — 이 카드가 따로 묻지 않습니다(읽기 0).
+export default function ReadingCharacterSummary({ uid, summary = null, active = true, readOnly = false, geulnyang = null }) {
   const [profile, setProfile] = useState({ ownerUid: null, loaded: false, character: null });
   const [openUid, setOpenUid] = useState(null);
 
@@ -60,6 +62,6 @@ export default function ReadingCharacterSummary({ uid, summary = null, active = 
         </span>
       </span>
     </button>
-    {open && <ReadingCharacterInfoModal key={uid} uid={uid} character={profile.character} isDefault={profile.character === null} summary={summary} readOnly={readOnly} onClose={() => setOpenUid(null)} />}
+    {open && <ReadingCharacterInfoModal key={uid} uid={uid} character={profile.character} isDefault={profile.character === null} summary={summary} geulnyang={geulnyang} readOnly={readOnly} onClose={() => setOpenUid(null)} />}
   </>;
 }

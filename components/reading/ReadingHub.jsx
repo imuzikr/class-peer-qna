@@ -65,6 +65,15 @@ function HideoutLoading() {
   </section>;
 }
 const ReadingHideout = dynamic(() => import("./ReadingHideout"), { ssr: false, loading: HideoutLoading });
+// 소품 상점의 안 — 책 광장의 상점 건물로 들어갈 때만 내려받습니다(책방 첫 화면 · 광장 무대의 묶음에 싣지 않음)
+function ShopLoading() {
+  const onExit = useContext(PlazaExitContext);
+  return <section className="reading-loading" role="status" aria-label="소품 상점 불러오기">
+    <span className="reading-loader" />소품 상점의 문을 열고 있어요.
+    {onExit && <button type="button" className="btn-ghost" onClick={onExit}>돌아가기</button>}
+  </section>;
+}
+const ReadingShop = dynamic(() => import("./ReadingShop"), { ssr: false, loading: ShopLoading });
 
 // 선생님의 책 광장 — **반 전체의 자리**라 '고른 학생'의 책 봄(아래 ReadingHub) 밖에 따로 섭니다
 // (TeacherReadingView의 '책 광장 들어가기'). 한때 선생님이 들어가는 길이 고른 학생 화면의 셋째 탭 하나뿐이라,
@@ -78,6 +87,13 @@ export function TeacherPlaza({ classId, user, characterOn = true, classroom = nu
   const sequence = useRef(0);
   const seenCall = useRef(plazaCall);
   const canHideout = hideoutOn && !!classroom?.on && !!user?.uid;
+  // 소품 상점 — 선생님도 들어가 진열을 둘러봅니다(사지는 않음 · 아지트를 켠 반). 나오면 광장의 상점 문 앞에 섭니다.
+  const [inShopNow, setInShop] = useState(false);
+  const enterShop = useCallback(() => { if (canHideout) setInShop(true); }, [canHideout]);
+  const leaveShop = useCallback(() => {
+    setInShop(false);
+    setPlazaReturn({ room: "plaza", from: "shop", key: `teacher-shop-return-${++sequence.current}` });
+  }, []);
   const enterHideout = useCallback((origin = "classroom") => {
     if (canHideout) { setHideoutOrigin(origin === "plaza" ? "plaza" : "classroom"); setOwnHideout(true); }
   }, [canHideout]);
@@ -91,17 +107,23 @@ export function TeacherPlaza({ classId, user, characterOn = true, classroom = nu
     if (ownHideout && !canHideout) leaveHideout();
   }, [ownHideout, canHideout, leaveHideout]);
   useEffect(() => {
+    if (inShopNow && !canHideout) leaveShop();
+  }, [inShopNow, canHideout, leaveShop]);
+  useEffect(() => {
     if (plazaCall === seenCall.current) return;
     seenCall.current = plazaCall;
-    if (plazaCall) { setOwnHideout(false); setPlazaReturn(null); }
+    if (plazaCall) { setOwnHideout(false); setInShop(false); setPlazaReturn(null); }
   }, [plazaCall]);
   const inHideout = ownHideout && canHideout;
-  return <section className="reading-hub reading-hub--plaza" aria-label={inHideout ? "선생님의 아지트" : "책 광장"}>
-    <PlazaExitContext.Provider value={inHideout ? leaveHideout : onExit}>
-      {inHideout
+  const inShop = inShopNow && canHideout && !inHideout;
+  return <section className="reading-hub reading-hub--plaza" aria-label={inHideout ? "선생님의 아지트" : inShop ? "소품 상점" : "책 광장"}>
+    <PlazaExitContext.Provider value={inHideout ? leaveHideout : inShop ? leaveShop : onExit}>
+      {inShop ? <ReadingShop key={`${classId}:${user.uid}`} classId={classId} user={user} isTeacher characterOn={characterOn} onExit={leaveShop} onDisabled={leaveShop} />
+        : inHideout
         ? <ReadingHideout key={`${classId}:${user.uid}`} classId={classId} user={user} characterOn={characterOn} petOn={false} returnRoom={hideoutOrigin} onDisabled={leaveHideout} onExit={leaveHideout} />
         : <ReadingPlaza key={plazaReturn?.key ?? "teacher-plaza"} classId={classId} user={user} isTeacher characterOn={characterOn} petOn={false} growthXp={null} initialBook={null}
-            initialRoom={plazaReturn?.room ?? (ownHideout ? hideoutOrigin : null)} startRoom={startRoom} onExit={onExit} classroom={classroom} hideoutOn={canHideout} onEnterHideout={enterHideout} talkOn={talkOn} />}
+            initialRoom={plazaReturn?.room ?? (ownHideout ? hideoutOrigin : null)} startRoom={startRoom} onExit={onExit} classroom={classroom} hideoutOn={canHideout} onEnterHideout={enterHideout} talkOn={talkOn}
+            shopOn={canHideout} onEnterShop={enterShop} arriveFrom={plazaReturn?.from ?? null} />}
     </PlazaExitContext.Provider>
   </section>;
 }
@@ -190,7 +212,7 @@ function Modal({ title, onClose, children, wide = false, busy = false }) {
 // 활동은 지우지 않습니다 — 칸만 감추고 값은 그대로 저장됩니다(다시 켜면 그대로).
 // introApart · introSlot — 교사 책 봄(TeacherReadingView)이 소개 카드를 명단 위 맨 윗줄(introSlot)에 띄우게 합니다(선생님 요청 ·
 //   2026년 11월). introApart인데 자리가 아직 없으면 카드를 그리지 않습니다(한 번 그렸다가 옮겨 가며 깜빡이지 않게).
-export default function ReadingHub({ classId, user, isTeacher = false, bookSearchOn = false, petOn = false, plazaOn = false, hideoutOn = false, talkOn = false, characterOn = true, rankingTab = true, onDisabled, activities = [], onOpenActivity, activitiesOn = true, initialBookId = null, initialTab = "library", student = null, classroom = null, plazaCall = 0, petFeed = null, myFruit = 0, petPreview = false, teacherTools = null, onOpenOwnHideout = null, onOpenHideoutGallery = null, onTabChange = null, introApart = false, introSlot = null, classControls = null }) {
+export default function ReadingHub({ classId, user, isTeacher = false, bookSearchOn = false, petOn = false, plazaOn = false, hideoutOn = false, talkOn = false, characterOn = true, rankingTab = true, onDisabled, activities = [], onOpenActivity, activitiesOn = true, initialBookId = null, initialTab = "library", student = null, classroom = null, plazaCall = 0, petFeed = null, myFruit = 0, petPreview = false, teacherTools = null, onOpenOwnHideout = null, onOpenHideoutGallery = null, onTabChange = null, introApart = false, introSlot = null, classControls = null, purseSlot = null }) {
   // student가 있으면 교사가 그 학생의 책 봄을 보는 읽기 전용 화면입니다(선생님 결정 — 감상·발자국까지 전부 보임).
   const readOnly = !!student?.uid;
   const viewUid = readOnly ? student.uid : user?.uid;
@@ -214,7 +236,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   // 본인 화면에서만 — 선생님이 학생 것을 보는 읽기 전용 화면의 주소는 TeacherReadingView가 맡습니다.
   const tabChangeRef = useRef(onTabChange);
   tabChangeRef.current = onTabChange;
-  const urlTab = readOnly ? undefined : tab === "plaza" || tab === "hideout" ? "plaza" : tab === "ranking" ? "ranking" : null;
+  const urlTab = readOnly ? undefined : tab === "plaza" || tab === "hideout" || tab === "shop" ? "plaza" : tab === "ranking" ? "ranking" : null;
   useEffect(() => { if (urlTab !== undefined) tabChangeRef.current?.(urlTab); }, [urlTab]);
   // 선생님이 설정을 바꿔 셋째 탭이 달라지면(광장 ↔ 랭킹) 보던 탭도 따라갑니다.
   useEffect(() => { setTab((current) => (current === "plaza" || current === "ranking" ? thirdTab : current)); }, [thirdTab]);
@@ -243,6 +265,24 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   useEffect(() => {
     if (tab === "hideout" && !canHideout) leaveHideout();
   }, [tab, canHideout, leaveHideout]);
+  // 소품 상점(책 광장의 건물 안) — 학생 본인이 아지트를 켠 반에서 들어갑니다. 나오면 광장의 상점 문 앞에 섭니다.
+  const canShop = canHideout && !readOnly && !!classroom?.on && plazaOn;
+  const enterShop = useCallback(() => {
+    if (!canShop) return;
+    setDialog(null);
+    setError("");
+    setTab("shop");
+  }, [canShop]);
+  const leaveShop = useCallback(() => {
+    setPlazaJump(null);
+    setDialog(null);
+    setError("");
+    setPlazaReturn({ room: "plaza", from: "shop", key: `shop-return-${++returnSequence.current}` });
+    setTab(!readOnly && plazaOn ? "plaza" : "library");
+  }, [plazaOn, readOnly]);
+  useEffect(() => {
+    if (tab === "shop" && !canShop) leaveShop();
+  }, [tab, canShop, leaveShop]);
   // 내 광장 목록 한 장 — 내 책에 달린 댓글 수 · 지금 광장에 올라가 있는 모습(학생 본인 화면 · 광장을 켠 반에서만, 읽기 1)
   const [myShelf, setMyShelf] = useState(null);
   const ownPlaza = plazaOn && !readOnly && !isTeacher && !!user?.uid;
@@ -305,7 +345,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   const [purse, setPurse] = useState(null);
   const [purseTick, setPurseTick] = useState(0);
   const purseOn = !!hideoutOn && !!classId && !!viewUid && (readOnly || ownStudent);
-  const onShelf = tab !== "plaza" && tab !== "hideout";
+  const onShelf = tab !== "plaza" && tab !== "hideout" && tab !== "shop";
   useEffect(() => {
     if (!purseOn) return undefined;
     const again = () => setPurseTick((n) => n + 1);
@@ -473,8 +513,10 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
       {/* 가진 글냥(선생님 요청 · 2026년 12월) — **카드를 높이지 않는 자리**에 섭니다: 학생 본인은 반 이름 · '출석하기' 줄의 오른쪽 끝,
           선생님이 학생을 볼 때는 '누적 독서량' 칸의 딸림글 자리(ReadingSummary의 geulnyang). 한때 통계 아래 제 줄에 두었더니 카드가
           26px 높아져 캐릭터 · 펫 카드 아래위가 비었습니다(실측) — 제 줄을 만들지 마세요. 반 친구에게는 보이지 않는 값입니다. */}
-      {ownStudent && (classControls || geulnyangNow != null) && <div className="reading-intro-class">{classControls}
-        {geulnyangNow != null && <span className="reading-intro-geulnyang" aria-label={`가진 글냥 ${geulnyangText(geulnyangNow)}`}>
+      {ownStudent && (classControls || geulnyangNow != null || purseSlot) && <div className="reading-intro-class">{classControls}
+        {/* 배움나눔 — 가진 글냥 알약 대신 그 값을 단 '글냥 지갑' 단추(purseSlot · app/books/page.js — 같은 줄에 단추 둘과 알약이
+            함께 서면 알약이 제 줄로 내려가 카드가 높아짐) */}
+        {purseSlot ? purseSlot(geulnyangNow) : geulnyangNow != null && <span className="reading-intro-geulnyang" aria-label={`가진 글냥 ${geulnyangText(geulnyangNow)}`}>
           <img src={GEULNYANG_ICONS.coin} alt="" width={16} height={16} draggable={false} />{geulnyangText(geulnyangNow)}</span>}
       </div>}
       {raw && !loading ? <ReadingSummary stats={stats} compact geulnyang={readOnly ? geulnyangNow : null} /> : <p className="reading-intro-loading" role="status">{loading ? "독서 기록을 불러오고 있어요." : "독서 정보를 불러오지 못했어요."}</p>}
@@ -494,7 +536,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
             <span>대표 뱃지<strong>{featuredReady ? "아직 선택하지 않았어요" : loading ? "불러오는 중…" : "확인할 수 없어요"}</strong></span>
           </div>
         )}
-        {showCharacter && <ReadingCharacterSummary uid={viewUid} summary={raw && !loading ? stats : null} readOnly={readOnly} active={tab === "library" || tab === "ranking"} />}
+        {showCharacter && <ReadingCharacterSummary uid={viewUid} summary={raw && !loading ? stats : null} readOnly={readOnly} geulnyang={geulnyangNow} active={tab === "library" || tab === "ranking"} />}
         {showStudentPet && <StudentPetSummary mirror={student.pet} growthXp={raw ? petGrowthOfSummary(stats) : null} feed={petFeed} today={day} owner={student.name} />}
         {/* 나의 펫 — 단계는 이미 받은 서재로 셉니다(lib/readingPet.js). 서재를 받기 전에는 카드도 기다립니다. */}
         {showPet && <PetCard classId={classId} uid={user.uid} growthXp={raw ? petGrowthOfSummary(stats) : null} level={raw ? stats.level : null} onLevelCheer={markPetLevel}
@@ -528,15 +570,16 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
       {loading ? loadingBox : !raw ? failedBox : tab === "ranking" ? rankings : libraryBooks}
     </div>
   </div></div></div>;
-  return <ReadingErrorContext.Provider value={error}><section className={`reading-hub${ownPlaza ? " reading-hub--no-tabs" : ""}${introApart ? " reading-hub--intro-apart" : ""}${tab === "plaza" || tab === "hideout" ? " reading-hub--plaza" : ""}`} aria-label={readOnly ? `${student.name || "학생"}의 책 봄` : "책 봄 성장 기능"} aria-busy={tab === "hideout" ? false : loading || busy}>
-    {introApart ? (introSlot && tab !== "plaza" && tab !== "hideout" ? createPortal(intro, introSlot) : null) : intro}
+  return <ReadingErrorContext.Provider value={error}><section className={`reading-hub${ownPlaza ? " reading-hub--no-tabs" : ""}${introApart ? " reading-hub--intro-apart" : ""}${tab === "plaza" || tab === "hideout" || tab === "shop" ? " reading-hub--plaza" : ""}`} aria-label={readOnly ? `${student.name || "학생"}의 책 봄` : "책 봄 성장 기능"} aria-busy={tab === "hideout" || tab === "shop" ? false : loading || busy}>
+    {introApart ? (introSlot && onShelf ? createPortal(intro, introSlot) : null) : intro}
     {!readOnly && tabNav}
     {error && !dialog && !confirm && <div className="reading-error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="오류 안내 닫기">×</button></div>}
     {notice && <div className="reading-notice" role="status">{notice}</div>}
     {/* 서재를 기다리거나 못 받은 때도 광장은 독립적으로 열 수 있습니다. */}
     {tab === "library" && ownPlaza && (loading || !raw) && <div className="reading-library-entry">{plazaEntry}</div>}
     {/* 책 광장은 서재(정본)를 기다리지 않습니다 — 반의 공유 사본을 제 손으로 구독합니다. 펫의 단계만 서재에서 받습니다. */}
-    {tab === "plaza" ? <PlazaExitContext.Provider value={leavePlaza}><ReadingPlaza key={plazaJump?.key ?? plazaReturn?.key ?? "plaza"} classId={classId} user={user} isTeacher={isTeacher} characterOn={characterOn} petOn={showPet} petFeed={petFeed} growthXp={raw ? petGrowthOfSummary(stats) : null} level={raw ? stats.level : null} fruits={myFruit} initialBook={plazaJump} initialRoom={plazaJump ? null : plazaReturn?.room} onExit={leavePlaza} classroom={classroom} hideoutOn={canHideout && (!readOnly || typeof onOpenOwnHideout === "function")} onEnterHideout={enterHideout} talkOn={plazaOn && talkOn} /></PlazaExitContext.Provider>
+    {tab === "plaza" ? <PlazaExitContext.Provider value={leavePlaza}><ReadingPlaza key={plazaJump?.key ?? plazaReturn?.key ?? "plaza"} classId={classId} user={user} isTeacher={isTeacher} characterOn={characterOn} petOn={showPet} petFeed={petFeed} growthXp={raw ? petGrowthOfSummary(stats) : null} level={raw ? stats.level : null} fruits={myFruit} initialBook={plazaJump} initialRoom={plazaJump ? null : plazaReturn?.room} onExit={leavePlaza} classroom={classroom} hideoutOn={canHideout && (!readOnly || typeof onOpenOwnHideout === "function")} onEnterHideout={enterHideout} talkOn={plazaOn && talkOn} shopOn={canShop} onEnterShop={enterShop} arriveFrom={plazaJump ? null : plazaReturn?.from ?? null} /></PlazaExitContext.Provider>
+    : tab === "shop" && canShop ? <PlazaExitContext.Provider value={leaveShop}><ReadingShop key={`${classId}:${viewUid}`} classId={classId} user={user} characterOn={characterOn} level={raw ? stats.level : null} onExit={leaveShop} onDisabled={leaveShop} /></PlazaExitContext.Provider>
     : tab === "hideout" && canHideout ? <PlazaExitContext.Provider value={leaveHideout}><ReadingHideout key={`${classId}:${viewUid}`} classId={classId} user={user} student={student} summary={stats} readOnly={readOnly} characterOn={characterOn} petOn={petOn} petFeed={petFeed} fruits={myFruit} returnRoom={hideoutOrigin} onDisabled={leaveHideout} onExit={leaveHideout} /></PlazaExitContext.Provider>
     : readOnly ? teacherShelf
     : loading ? loadingBox : !raw ? failedBox : <div className="reading-workspace"><div className="reading-workspace-layout">

@@ -1,12 +1,12 @@
 "use client";
 // =============================================================
-// 글냥 지갑 — 떠 있는 동그라미의 '글냥 지갑' 행성이 메신저처럼 엽니다(선생님 요청 · 2026년 12월)
+// 글냥 지갑 — 책 봄의 '글냥 지갑' 단추가 엽니다(선생님 요청 · 2026년 12월 · 책이을에서는 떠 있는 동그라미의 행성)
 // -------------------------------------------------------------
 // 학생이 책을 읽어 모은 글냥(책 봄의 화폐 — lib/geulnyang.js)을 확인하는 창입니다: 가진 글냥 · 어디서 벌었나 ·
-// 과일을 글냥으로 바꾸기 · 최근 내역. 소품과 방 배경은 개인 아지트의 '아지트 꾸미기'(글냥 가게)에서 삽니다.
+// 과일을 글냥으로 바꾸기 · 최근 내역. 소품과 방 배경은 책 광장의 소품 상점에서 삽니다(아지트의 '아지트 꾸미기'는 놓아 보기만).
 // 학생에게만, 개인 아지트를 켠 반에서만 섭니다(선생님 · 관리자는 지갑이 없음 — 아지트의 모든 소품을 그냥 씀).
 // 열 때 한 번 서버에 묻고(/api/reading/wallet — 접근 확인 3 + 서재 · 지갑 · 과일 3), 과일을 바꾼 뒤에는 돌아온 값으로 다시 그립니다.
-// 주기적으로 다시 묻지 않습니다. 이 파일은 누를 때만 내려받습니다(FloatingHub의 dynamic).
+// 주기적으로 다시 묻지 않습니다. 이 파일은 누를 때만 내려받습니다(GeulnyangWalletButton의 dynamic).
 // =============================================================
 import { useEffect, useRef, useState } from "react";
 import HubPanel from "@/components/HubPanel";
@@ -116,7 +116,7 @@ export default function GeulnyangWalletPanel({ classId, onClose }) {
                 <li>책 광장에서 친구 책에 남긴 댓글 — 1개 {geulnyangText(GN_COMMENT.amount)}({GN_COMMENT.minChars}자 이상 · 하루 {GN_COMMENT.perDay}개까지, 오늘 {wallet.commentLeft}번 더 받을 수 있어요)</li>
                 <li>독서 TOP 3 — 날마다 1등 {GN_TOP[0]} · 2등 {GN_TOP[1]} · 3등 {geulnyangText(GN_TOP[2])}</li>
               </ul>
-              <p>소품과 방 배경은 개인 아지트의 ‘아지트 꾸미기’(글냥 가게)에서 사요.</p>
+              <p>소품과 방 배경은 책 광장의 ‘소품 상점’에서 사요.</p>
             </details>
 
             <section className="gnw-recent" aria-label="최근 내역">

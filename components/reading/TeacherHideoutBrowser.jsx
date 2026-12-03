@@ -60,7 +60,7 @@ export default function TeacherHideoutBrowser({ classId, user, roster = [], char
 
   // 고른 학생의 캐릭터 카드(독서 레벨 · 경험치 — 목록에서 받아 둔 방의 누적 경험치로 셈, 읽기 0). 캐릭터를 끈 반은 레벨 알약.
   const card = !student ? null : characterOn
-    ? <div className="hideout-character"><ReadingCharacterSummary uid={student.uid} summary={cardSummary} readOnly /></div>
+    ? <div className="hideout-character"><ReadingCharacterSummary uid={student.uid} summary={cardSummary} readOnly geulnyang={Number.isFinite(snapshot?.geulnyang) ? snapshot.geulnyang : null} /></div>
     : snapshot?.progress?.level != null ? <span className="hideout-level">독서 레벨 <strong>{snapshot.progress.level}</strong></span> : null;
 
   return <section className={`teacher-hideout-browser${student ? " is-viewing" : ""}`} aria-label="학생 아지트 열람">

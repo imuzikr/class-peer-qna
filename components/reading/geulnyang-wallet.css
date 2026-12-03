@@ -1,4 +1,4 @@
-/* 글냥 지갑 창 — 떠 있는 동그라미의 '글냥 지갑'(components/reading/GeulnyangWalletPanel.jsx).
+/* 글냥 지갑 창 — 책 봄의 '글냥 지갑' 단추(components/reading/GeulnyangWalletPanel.jsx).
    창의 자리 · 크기 · 틀은 app/styles/41-floating-messenger.css의 .hub-panel이 정합니다(메신저와 같은 틀). 여기는 창 안쪽만. */
 .gnw-body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 14px; color: var(--text); }
 /* 창이 낮아 내용이 넘칠 때 칸이 눌려 사라지지 않게(세로 flex의 자식은 줄어들 수 있음 — 번 곳 표가 한 줄로 납작해졌음) — 넘치면 창 안에서 구릅니다 */

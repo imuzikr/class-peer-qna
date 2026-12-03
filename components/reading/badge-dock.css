@@ -54,3 +54,8 @@
 @media (prefers-reduced-motion: reduce) {
   .hub-panel { transition: none; animation: none; }
 }
+
+/* 글냥 지갑 단추(GeulnyangWalletButton) — 소개 카드 반 이름 줄에서 가진 글냥 알약 자리(오른쪽 끝)를 대신합니다 */
+.reading-wallet-open { font-variant-numeric: tabular-nums; }
+.reading-wallet-open img { flex: none; image-rendering: pixelated; }
+.reading-intro-class .reading-wallet-open { margin-left: auto; }

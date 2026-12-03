@@ -246,19 +246,12 @@
 .hideout-choice--skin { min-height: 0; }
 .hideout-choice--skin img { height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; image-rendering: pixelated; }
 .hideout-detail-image--skin { height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; image-rendering: pixelated; }
-/* 사기 칸(소품 · 방 배경의 상세 창) */
+/* 아직 사지 않은 것의 안내(소품 · 방 배경의 상세 창 — 값 · 가진 글냥 · 책 광장의 소품 상점에서 삼. 여기서는 사지 않습니다) */
 .hideout-buy { margin-top: 14px; padding: 12px; border: 1px solid #ecdcae; border-radius: 12px; background: #fdf7e6; }
 .hideout-buy p { margin: 0; }
 .hideout-buy-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; font-size: 13px; color: #6f6a55; }
 .hideout-buy-line > span { display: inline-flex; align-items: center; gap: 6px; }
 .hideout-buy-note { margin-top: 10px !important; font-size: 13px; color: #8e5a2b; }
-.hideout-buy-start { width: 100%; min-height: 44px; margin-top: 10px; border-color: #d9b45a !important; background: #f6d98a !important; color: #5a4212 !important; font-weight: 700; }
-.hideout-buy-start:hover:not(:disabled) { background: #f1cd6c !important; }
-.hideout-buy-ask { margin-top: 10px; }
-.hideout-buy-ask > p { font-size: 13px; color: #5a4212; }
-.hideout-buy-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.hideout-buy-buttons > button { min-height: 44px; }
-.hideout-buy-error { margin-top: 10px !important; font-size: 13px; color: #b3402a; }
 @media (max-width: 700px) {
   .hideout-choices--skins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -78,7 +78,7 @@ import {
 import { PLAZA_LIVE_KEY_MS, PLAZA_LIVE_PATH_MAX, plazaRemoteEnter, plazaRemoteHear, plazaRemoteStep, plazaSpawnFor } from "@/lib/readingPlazaLive";
 import {
   CLASSROOM_ATTENDANCE_RECORD, CLASSROOM_SEATS, PLAZA_H, PLAZA_NEAR, PLAZA_W, PORTAL_ART,
-  plazaArrival, plazaCamera, plazaClear, plazaNearest, plazaPath, plazaPortalAt, plazaPortalClicked, plazaRoomOf, plazaSpotAt, plazaSpotNear, plazaStep, plazaView, plazaWalkable,
+  plazaArrival, plazaCamera, plazaClear, plazaDetourRoom, plazaNearest, plazaPath, plazaLayer, plazaPortalAt, plazaPortalClicked, plazaRoomOf, plazaShopAt, plazaShopNear, plazaSpotAt, plazaSpotNear, plazaStep, plazaView, plazaWalkable,
 } from "@/lib/readingPlazaMap";
 import { PLAZA_AVATAR_SEPARATION, plazaAvoidPath, plazaAvoidStep } from "@/lib/readingPlazaAvoidance";
 import { PET_STRIDE, PLAZA_EGG_SIZE, PLAZA_PET_BODY, PLAZA_WALK_SPEED, SPRITE_IDLE, plazaCharacterSize, plazaFacing, plazaPetFollow, plazaPetScale, plazaPetStart, plazaShownFrame } from "@/lib/readingPlazaSprites";
@@ -135,6 +135,8 @@ const LIVE_NOTES = {
   server: "친구들의 캐릭터를 함께 보지 못하고 있어요 — Realtime Database를 만들었는지, 주소(환경변수)가 맞는지 확인해 주세요.",
   denied: "친구들의 캐릭터를 함께 보지 못하고 있어요 — Realtime Database 규칙이 게시되었는지 확인해 주세요.",
 };
+// 소품 상점 — 개인 아지트를 켠 반에서만 들어갑니다(건물은 책 광장을 켠 모든 반에 보임 — 선생님 결정)
+const SHOP_CLOSED_NOTE = "소품 상점은 아직 문을 열지 않았어요. 선생님이 ‘개인 아지트’를 켜면 열려요.";
 const SIT_HELP = "앉아 있어요. 일어서려면 A를 누르거나 내 자리를 누른 뒤 ‘다시 서기(S)’를 골라요.";
 // 마지막에 있던 방(이 기기 — 다음에 책 광장 탭을 열면 그 방에서 시작) · 앉아 있던 자리(이 탭 — 새로고침해도 앉은 채로) ·
 // 이 기기가 마지막으로 따른 '모두 이동' 신호의 보낸 때(같은 신호를 화면을 열 때마다 다시 따르지 않게)
@@ -222,7 +224,7 @@ function routeAroundPeople(from, goal, people, room, { seat = null, portal = fal
 //     onMoveAll([선생님] 모두 이동 — 방 id를 받아 신호를 적음) }
 // talkOn — 광장 대화(관리자 설정의 '광장 대화' — lib/reading.js의 plazaTalkOn · 책 광장이 켜져 있어야 켬)
 // level — 내 독서 레벨(레벨 옷 · 책 봄이 넘김). 선생님은 무엇을 받든 늘 Lv.10 옷(선생님 결정).
-export default function ReadingPlaza({ classId, user, isTeacher = false, characterOn = true, petOn = false, petFeed = null, growthXp = null, level = null, fruits = 0, initialBook = null, onExit = null, classroom = null, hideoutOn = false, onEnterHideout = null, initialRoom = null, startRoom = null, talkOn = false }) {
+export default function ReadingPlaza({ classId, user, isTeacher = false, characterOn = true, petOn = false, petFeed = null, growthXp = null, level = null, fruits = 0, initialBook = null, onExit = null, classroom = null, hideoutOn = false, onEnterHideout = null, initialRoom = null, startRoom = null, talkOn = false, shopOn = false, onEnterShop = null, arriveFrom = null }) {
   const myUid = user?.uid;
   // 광장 대화 — 반 설정을 켰고, 이 배포가 함께 보기(실시간)를 쓸 때만(대화는 같은 연결로 오감)
   const talkLive = !!talkOn && plazaLiveConfigured() && !!myUid;
@@ -295,10 +297,19 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
   const onEnterHideoutRef = useRef(onEnterHideout);
   onEnterHideoutRef.current = onEnterHideout;
   const enteringHideout = useRef(false);
+  // 소품 상점 — 들어갈 수 있는가(아지트를 켠 반) · 들어가기(부모가 상점 화면을 세우고 무대를 내림)
+  const shopEntryOn = shopOn === true && typeof onEnterShop === "function";
+  const shopEntryRef = useRef(shopEntryOn);
+  shopEntryRef.current = shopEntryOn;
+  const onEnterShopRef = useRef(onEnterShop);
+  onEnterShopRef.current = onEnterShop;
+  const [shopNear, setShopNear] = useState(false);
+  const shopNearRef = useRef(false);
+  const enterShopRef = useRef(null);
   // 처음 서는 자리 — 함께 보는 광장에서는 사람마다 조금씩 다른 자리(모두 한 점에 겹치지 않게), 아니면 늘 같은 자리
   const pos = useRef(null);
   if (pos.current === null) pos.current = returningFromHideout
-    ? plazaArrival(room, "hideout")
+    ? plazaArrival(room, arriveFrom === "shop" ? "shop" : "hideout")
     : myUid && plazaLiveConfigured() ? plazaSpawnFor(myUid, room) : { ...room.spawn };
   // 그림을 얼마나 키웠나(plazaView) · 시점(그림의 어느 자리가 창의 왼쪽 위인가, 화면 px)
   const view = useRef(plazaView(0, 0));
@@ -733,7 +744,10 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
         if (!plazaPortalAt(pos.current, place, PORTAL_REARM)) { portalArmed.current = true; setOnGate(null); }
       } else {
         const gate = plazaPortalAt(pos.current, place);
-        if (gate) {
+        // 다른 곳으로 가는 길에 포털 위를 지나는 것은 건너가지 않습니다 — 포털로 가려고 누른 길 · 방향키로 들어섬 · 그 위에 멈춤만 건넙니다
+        // (교실 포털이 마당 안쪽 · 소품 상점 옆에 있어, 상점이나 가판대를 눌러 걷다가 교실로 넘어가던 것을 막음)
+        const passing = !!gate && !dx && !dy && path.current.length > 0 && !!walkGoal.current && !walkGoal.current.portal;
+        if (gate && !passing) {
           raf.current = 0;
           lastTick.current = 0;
           movingRef.current = false;
@@ -759,6 +773,8 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
 
     const near = plazaSpotNear(pos.current, PLAZA_NEAR, place)?.id ?? null;
     if (near !== nearRef.current) { nearRef.current = near; setNearId(near); }
+    const atShop = !!plazaShopNear(pos.current, place);
+    if (atShop !== shopNearRef.current) { shopNearRef.current = atShop; setShopNear(atShop); }
     // 교실 — 지금 A를 누르면 물을 것이 있는가(내 자리의 러그 위 · 앉아 있음 · 출석부 앞)
     let ask = null;
     if (inClass) {
@@ -799,7 +815,9 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
         // 내 책상 · 출석부를 눌러 걸어왔습니다 — 다 왔으면 고르는 단추를 엽니다
         const want = pendingAct.current;
         pendingAct.current = null;
-        if (want === ask) setMenu(want === "board" ? { kind: "board", x: pos.current.x } : { kind: "sit" });
+        // 상점 건물을 눌러 걸어왔습니다 — 문 앞에 다 왔으면 들어갑니다
+        if (want === "shop") { if (plazaShopNear(pos.current, place)) enterShopRef.current?.(); }
+        else if (want === ask) setMenu(want === "board" ? { kind: "board", x: pos.current.x } : { kind: "sit" });
       } else if (pendingFace.current) {
         // 광장 대화 — 대화 상대 곁에 다 왔습니다. 상대를 봅니다(아래에서 '섰다'와 함께 친구들에게 알림)
         const friend = cast.current.get(pendingFace.current);
@@ -1229,7 +1247,11 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
     const face = options?.face ?? null;
     const people = peopleInRoom(cast.current, hereRef.current);
     const portal = place.portals.some((gate) => samePoint(gate, goal));
-    const plan = routeAroundPeople(pos.current, goal, people, place, { seat: act === "seat" ? mySeatRef.current : null, portal, spot, board: act === "board", talk: !!face });
+    // 포털로 가는 길이 아니면 포털을 비켜 갑니다(길이 없으면 본래의 방으로 다시 찾음)
+    const routeOptions = { seat: act === "seat" ? mySeatRef.current : null, portal, spot, board: act === "board", talk: !!face };
+    const detour = portal ? place : plazaDetourRoom(place, pos.current, goal);
+    let plan = routeAroundPeople(pos.current, goal, people, detour, routeOptions);
+    if (!plan.route.length && detour !== place) plan = routeAroundPeople(pos.current, goal, people, place, routeOptions);
     const route = plan.route;
     // 이미 그 자리면(길이 없음) — 광장 대화는 곧바로 친구를 봅니다
     if (!route.length) { if (face) faceToward(face); return; }
@@ -1282,6 +1304,27 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
     if (plazaSpotNear(pos.current, PLAZA_NEAR, roomRef.current)?.id === spot.id) { openSpot(spot); return; }
     walkTo(spot.stand, spot);
   }, [openSpot, walkTo]);
+  // 소품 상점으로 — 문 앞이면 곧바로 들어가고, 아니면 문 앞까지 걸어가서 들어갑니다(건물 · 이름표를 누르거나 문 앞에서 A).
+  // 상점은 개인 아지트처럼 혼자 들어가는 방이라, 들어갈 때 광장 대화에서 나오고 함께 보기 연결을 놓습니다.
+  const enterShop = useCallback(() => {
+    if (enteringHideout.current) return;
+    if (!shopEntryRef.current || typeof onEnterShopRef.current !== "function") { say(SHOP_CLOSED_NOTE); return; }
+    enteringHideout.current = true;
+    halt();
+    talkerRef.current?.shutdown();
+    session.current?.close();
+    session.current = null;
+    onEnterShopRef.current();
+  }, [halt, say]);
+  enterShopRef.current = enterShop;
+  const goShop = useCallback(() => {
+    const shop = roomRef.current.shop;
+    if (!shop || enteringHideout.current) return;
+    stageRef.current?.focus({ preventScroll: true });
+    if (!shopEntryRef.current) { say(SHOP_CLOSED_NOTE); return; }
+    if (plazaShopNear(pos.current, roomRef.current)) { enterShop(); return; }
+    walkTo(shop.stand, null, "shop");
+  }, [enterShop, say, walkTo]);
   // 포털로 — 한가운데로 걸어가면 옮겨 갑니다
   const goPortal = useCallback((gate) => {
     if (!roomRef.current.portals.some((active) => active.id === gate.id) || enteringHideout.current) return;
@@ -1349,6 +1392,8 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
     if (hereRef.current !== "classroom") {
       const spot = roomRef.current.spots.find((s) => s.id === nearRef.current);
       if (spot) { openSpot(spot); return true; }
+      // 소품 상점의 문 앞 — A로 들어갑니다
+      if (plazaShopNear(pos.current, roomRef.current)) { enterShop(); return true; }
       return pickNear();
     }
     if (menuRef.current) { setMenu(null); return true; }
@@ -1366,7 +1411,7 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
     else if (isTeacher) say("칠판에 붙인 출석부 앞에서 A를 누르면 출석시작(S) · 출석종료(C)를 고를 수 있어요.");
     else say(`내 자리의 러그에 올라서서 A를 누르면 앉을 수 있어요. 내 자리는 ${classroomSeatLabel(what.seat)}예요.`);
     return true;
-  }, [isTeacher, halt, openSpot, say, friendNear]);
+  }, [isTeacher, halt, openSpot, say, friendNear, enterShop]);
   // S(첫 단추) · C(둘째 단추)
   const choose = useCallback((primary) => {
     const kind = menuRef.current?.kind;
@@ -1438,6 +1483,7 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
     if (menuRef.current) setMenu(null);
     const spot = plazaSpotAt(x, y, room);
     if (spot) { goSpot(spot); return; }
+    if (plazaShopAt(x, y, room)) { goShop(); return; }
     if (here === "classroom") {
       // 내 책상을 누르면 그 러그로 가서 앉기를 묻고, 선생님이 출석부를 누르면 그 앞으로 가서 출석을 묻습니다.
       if (mySeat !== null && classroomSeatAt(x, y) === mySeat) {
@@ -1613,6 +1659,17 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
                     onClick={() => goPortal(gate)} aria-label={`${gate.label} — 포털로 걸어가기`}>{gate.label}</button>
                 </Fragment>
               ))}
+              {/* 소품 상점 — 배경에 없는 건물을 따로 얹습니다. 바닥에 닿는 아랫변의 높이로 캐릭터와 겹치는 차례를 정합니다
+                  (지붕 뒤를 지나는 캐릭터는 지붕에 가리고, 문 앞에 선 캐릭터는 건물 위). 건물을 누르는 것은 무대의 누르기가 받습니다. */}
+              {room.shop && <>
+                <img className="plaza-shop" src={room.shop.src} alt="" draggable={false}
+                  style={{ left: pct(room.shop.art.x - room.shop.art.w / 2, PLAZA_W), top: pct(room.shop.art.base - room.shop.art.h, PLAZA_H), width: pct(room.shop.art.w, PLAZA_W), height: pct(room.shop.art.h, PLAZA_H), zIndex: plazaLayer(room.shop.art.base) }} />
+                <button type="button" className={`plaza-sign plaza-sign--shop${room.shop.align ? ` plaza-sign--${room.shop.align}` : ""}${shopNear ? " is-near" : ""}${shopEntryOn ? "" : " is-closed"}`}
+                  style={{ left: pct(room.shop.sign.x, PLAZA_W), top: pct(room.shop.sign.y, PLAZA_H), zIndex: plazaLayer(room.shop.art.base) + 1 }}
+                  onClick={goShop} aria-label={`${room.shop.label} — ${shopEntryOn ? (shopNear ? "들어가기" : "걸어가서 들어가기") : "아직 문을 열지 않았어요"}`}>
+                  {room.shop.label}{shopNear && shopEntryOn && <em>A 또는 눌러서 들어가기</em>}
+                </button>
+              </>}
               {room.spots.map((spot) => (
                 <button key={spot.id} type="button" className={`plaza-sign plaza-sign--${spot.place} plaza-sign--${spot.align}${nearId === spot.id ? " is-near" : ""}`}
                   style={{ left: pct(spot.place === "stall" ? (spot.rect[0] + spot.rect[2]) / 2 : spot.sign.x, PLAZA_W), top: pct(spot.sign.y, PLAZA_H) }}
