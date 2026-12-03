@@ -1,0 +1,51 @@
+/* 글냥 지갑 창 — 떠 있는 동그라미의 '글냥 지갑'(components/reading/GeulnyangWalletPanel.jsx).
+   창의 자리 · 크기 · 틀은 app/styles/41-floating-messenger.css의 .hub-panel이 정합니다(메신저와 같은 틀). 여기는 창 안쪽만. */
+.gnw-body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 14px; color: var(--text); }
+/* 창이 낮아 내용이 넘칠 때 칸이 눌려 사라지지 않게(세로 flex의 자식은 줄어들 수 있음 — 번 곳 표가 한 줄로 납작해졌음) — 넘치면 창 안에서 구릅니다 */
+.gnw-body > * { flex: none; }
+.gnw-body h3 { margin: 0 0 6px; font-size: 13.5px; }
+.gnw-body p { margin: 0; }
+.gnw-coin { image-rendering: pixelated; flex: none; }
+.gnw-balance { padding: 16px; border-radius: 14px; background: #fbf1d6; text-align: center; }
+.gnw-balance-label { display: block; font-size: 12px; color: #8a6a2a; }
+.gnw-balance strong { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 30px; line-height: 1.2; color: #6a4c14; font-variant-numeric: tabular-nums; }
+.gnw-short { margin-top: 8px !important; font-size: 12px; line-height: 1.5; color: #8e5a2b; }
+.gnw-parts { margin: 0; display: grid; gap: 0; border: 1px solid var(--border, #eadfd3); border-radius: 12px; overflow: hidden; }
+.gnw-parts > div { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; font-size: 13px; }
+.gnw-parts > div + div { border-top: 1px solid var(--border, #eadfd3); }
+.gnw-parts dt { color: var(--text-sub); min-width: 0; }
+.gnw-parts dd { margin: 0; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gnw-parts .is-spent dd { color: #b3402a; }
+.gnw-fruit { padding: 12px; border: 1px solid var(--border, #eadfd3); border-radius: 12px; }
+.gnw-fruit-rate { font-size: 12.5px; color: var(--text-sub); }
+.gnw-note { font-size: 12.5px; line-height: 1.55; color: var(--text-sub); margin-top: 8px !important; }
+/* 이어 놓인 단추는 같은 크기 — −, 숫자 칸, ＋, 모두 */
+.gnw-stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.gnw-stepper button, .gnw-stepper input { height: 40px; min-width: 0; border: 1px solid var(--border, #eadfd3); border-radius: 10px; background: #fff; color: var(--text); font: inherit; font-size: 15px; font-weight: 700; text-align: center; }
+.gnw-stepper button { cursor: pointer; }
+.gnw-stepper button:disabled { opacity: .45; cursor: default; }
+.gnw-stepper .gnw-all { font-size: 13px; }
+.gnw-primary { height: 42px; border: 1px solid #d9b45a; border-radius: 10px; background: #f6d98a; color: #5a4212; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.gnw-primary:hover:not(:disabled) { background: #f1cd6c; }
+.gnw-primary:disabled { opacity: .55; cursor: default; }
+.gnw-exchange { width: 100%; margin-top: 8px; }
+.gnw-ask { margin-top: 8px; padding: 10px; border-radius: 10px; background: #fdf7e6; }
+.gnw-ask > p { font-size: 12.5px; line-height: 1.5; color: #5a4212; }
+.gnw-ask-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.gnw-ask-buttons > button { height: 40px; border-radius: 10px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.gnw-ask-buttons > button:not(.gnw-primary) { border: 1px solid var(--border, #eadfd3); background: #fff; color: var(--text); }
+.gnw-done { margin-top: 8px !important; font-size: 12.5px; color: #3f704b; }
+.gnw-fruit-error, .gnw-error p { font-size: 12.5px; color: #b3402a; }
+.gnw-fruit-error { margin-top: 8px !important; }
+.gnw-error { padding: 18px 0; text-align: center; }
+.gnw-error button { margin-top: 10px; height: 38px; padding: 0 14px; border: 1px solid var(--border, #eadfd3); border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
+.gnw-how { font-size: 12.5px; color: var(--text-sub); }
+.gnw-how summary { cursor: pointer; font-weight: 700; color: var(--text); }
+.gnw-how ul { margin: 8px 0 6px; padding-left: 18px; line-height: 1.65; }
+.gnw-recent ul { list-style: none; margin: 0; padding: 0; }
+.gnw-recent li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 7px 0; font-size: 12.5px; border-top: 1px solid var(--border, #eadfd3); }
+.gnw-recent li:first-child { border-top: 0; }
+.gnw-row-day { color: var(--text-faint, #a09f96); white-space: nowrap; }
+.gnw-row-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gnw-row-amount { font-weight: 700; color: #3f704b; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gnw-recent li.is-spent .gnw-row-amount { color: #b3402a; }

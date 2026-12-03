@@ -23,3 +23,12 @@ PNG 원본을 `scripts/import-pixel-art.mjs`로 **같은 이름 · 같은 크기
 
 - **그림을 다시 넣을 때**: 두 ZIP을 한 폴더에 풀고 `node scripts/import-pixel-art.mjs <그 폴더> <넓은 러그 묶음 폴더> <숫자 없는 벽시계 묶음 폴더>`(뒤의 둘은 몇 장만 다시 그린 덧씌울 묶음 — 빼면 처음 묶음의 좁은 러그 · 눈금 있는 시계로 돌아갑니다). 크기가 지금 그림과 다른 파일이 하나라도 있으면 아무것도 쓰지 않고 멈춥니다(배치 · 좌표가 그 크기에 맞춰 있음).
 - 옛 그림(refined-v2)의 `scripts/import-hideout-art.mjs`는 배치(카탈로그)를 다시 만들 때만 씁니다 — 그림까지 예전 것으로 되돌리므로, 돌린 뒤에는 `import-pixel-art.mjs`를 다시 돌리세요.
+
+## 스킨(방 배경) · 글냥 아이콘 (2026년 12월)
+
+선생님이 인공지능으로 만들어 주신 그림입니다. 글냥(책 봄의 화폐) · 아지트 가게 · 지갑이 씁니다(`GEULNYANG.md`).
+
+- `skins/forest.webp`(숲속 오두막) · `starlight.webp`(우주 정거장) · `coastal.webp`(바닷속 방) · `explorer.webp`(탐험가의 동굴)
+  — 모두 1536×1024, `background.webp`와 벽 · 바닥 경계 · 양옆 사선 · 창문 범위가 같습니다(1~4px 안 — 좌표를 다시 재지 않고 얹음).
+  파일 이름은 소품 테마 id(`forest` · `starlight` · `coastal` · `explorer`)와 같습니다.
+- `geulnyang/coin.webp`(엽전) · `wallet.webp`(돈주머니) — 128×128, 투명 배경.

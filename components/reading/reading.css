@@ -52,6 +52,12 @@
 /* 학생 본인 — 통계 위의 반 이름 줄(반 이름 알약 · 여러 반이면 반 고르개 · '출석하기'). 책 봄에는 머리말 줄이 없어 이 줄이 반을 말합니다
    (선생님 요청 · 2026년 11월). 넓은 화면에서는 통계 칸의 남는 높이 안에 서서 카드를 높이지 않습니다(카드 높이는 세 카드가 정함). */
 .reading-intro-class { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; }
+/* 가진 글냥(책 봄의 화폐 — lib/geulnyang.js) — 카드를 높이지 않는 자리에: 학생 본인은 이 줄(반 이름 · 출석하기)의 오른쪽 끝 알약,
+   선생님이 학생을 볼 때는 '누적 독서량' 칸의 딸림글 자리. 개인 아지트를 켠 반에서만 서고, 학생 본인과 선생님만 봅니다. */
+.reading-intro-geulnyang { display:inline-flex; align-items:center; gap:5px; margin-left:auto; padding:0 10px; line-height:21px; border-radius:20px; background:#fbf1d6; color:#7a5a1e; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.reading-intro-geulnyang img { width:16px; height:16px; image-rendering:pixelated; }
+.reading-summary .reading-summary-geulnyang { display:inline-flex; align-items:center; gap:3px; color:#7a5a1e !important; font-weight:700; white-space:nowrap; }
+.reading-summary-geulnyang img { width:12px; height:12px; image-rendering:pixelated; }
 .reading-intro-class:empty { display:none; }
 .reading-intro-class .books-class-name { min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .reading-intro-class .study-class-select { height:34px; min-width:0; max-width:100%; padding:0 12px; }

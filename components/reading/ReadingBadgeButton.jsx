@@ -26,6 +26,9 @@ function BadgesLoading() {
 }
 const ReadingBadgePanel = dynamic(() => import("./ReadingBadgePanel"), { ssr: false, loading: BadgesLoading });
 const noEntry = () => null;
+// 같은 자리(오른쪽 아래)에 뜨는 책 봄의 창 둘(성장·뱃지 · 글냥 지갑 — GeulnyangWalletButton)이 한 번에 하나만 보이게
+// 열 때 알리고, 다른 창이 열리면 비킵니다
+export const HUB_DOCK_OPEN_EVENT = "reading-dock:open";
 
 export default function ReadingBadgeButton({ isTeacher = false }) {
   const entry = useSyncExternalStore(subscribeReadingBadges, readingBadgesSnapshot, noEntry);
@@ -37,6 +40,15 @@ export default function ReadingBadgeButton({ isTeacher = false }) {
     take();
     return onReadingBadgesRequest(take);
   }, []);
+  useEffect(() => {
+    const onOther = (e) => { if (e.detail !== "badges") setOpen(false); };
+    window.addEventListener(HUB_DOCK_OPEN_EVENT, onOther);
+    return () => window.removeEventListener(HUB_DOCK_OPEN_EVENT, onOther);
+  }, []);
+  function toggle() {
+    if (!open) window.dispatchEvent(new CustomEvent(HUB_DOCK_OPEN_EVENT, { detail: "badges" }));
+    setOpen(!open);
+  }
   function close() {
     setOpen(false);
     buttonRef.current?.focus({ preventScroll: true });
@@ -44,7 +56,7 @@ export default function ReadingBadgeButton({ isTeacher = false }) {
   return (
     <>
       <button ref={buttonRef} type="button" className={`btn-ghost reading-badge-open${open ? " active" : ""}`}
-        aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((v) => !v)}
+        aria-haspopup="dialog" aria-expanded={open} onClick={toggle}
         title={isTeacher ? "고른 학생이 모은 뱃지와 다음 목표를 봐요" : "모은 뱃지와 다음 목표를 봐요"}>
         <IconTrophy size={18} /> 성장·뱃지
       </button>

@@ -7,7 +7,10 @@
    높고 아래 아지트 그림과의 사이도 10px입니다 — 한때 카드가 이 줄 끝에 서서 줄이 78px로 높아지고, 그 아래 빈 알림 줄까지 더해 제목과
    그림 사이가 50px 비었습니다(선생님 지적). 칸이 좁으면 단추 둘이 다음 줄 오른쪽으로, 560px보다 좁으면 그 줄을 반씩 씁니다. */
 .teacher-hideout-heading { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-bottom:10px; }
-.teacher-hideout-title { min-width:0; }
+.teacher-hideout-title { min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+/* 그 학생이 가진 글냥(선생님만 봄) — 제목 바로 옆의 작은 알약 */
+.teacher-hideout-geulnyang { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; background:#fbf1d6; color:#7a5a1e; font-size:13px; font-weight:700; white-space:nowrap; }
+.teacher-hideout-geulnyang img { width:16px; height:16px; image-rendering:pixelated; }
 .teacher-hideout-title h2 { margin:0; font-size:25px; line-height:1.35; overflow-wrap:anywhere; outline:none; }
 /* 머리말 빈자리가 없는 곳에서 쓸 때만 카드가 이 줄 오른쪽 끝(단추 다음)에 섭니다 */
 .teacher-hideout-heading > .hideout-character, .teacher-hideout-heading > .hideout-level { flex:0 1 auto; }

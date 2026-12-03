@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchClassHideouts, fetchReadingHideout } from "@/lib/data/readingHideout";
-import { HIDEOUT_SCENE, hideoutSceneProps } from "@/lib/readingHideout";
+import { HIDEOUT_SCENE, hideoutSceneProps, hideoutSkin } from "@/lib/readingHideout";
 import { hideoutFloorPerspective, hideoutPerspectiveStyle } from "@/lib/readingHideoutPerspective";
 import "./teacher-hideout-gallery.css";
 
@@ -158,7 +158,8 @@ function RoomPreview({ room, name }) {
   // 원근을 입혀(lib/readingHideoutPerspective.js — 장면 1px의 길이는 이 그림 칸의 폭으로 셈: teacher-hideout-gallery.css의 --hideout-unit)
   const props = useMemo(() => hideoutSceneProps(room.layout, room.arrange), [room.layout, room.arrange]);
   return <span className="teacher-hideout-gallery-scene" role="img" aria-label={`${name}이 꾸민 아지트 미리보기`}>
-    <img className="teacher-hideout-gallery-background" src={HIDEOUT_SCENE.background} width={HIDEOUT_SCENE.width} height={HIDEOUT_SCENE.height} alt="" loading="lazy" draggable={false} />
+    {/* 방 배경(스킨 — 학생이 글냥으로 산 것 · 없으면 기본 나무 방) */}
+    <img className="teacher-hideout-gallery-background" src={hideoutSkin(room.skin).src} width={HIDEOUT_SCENE.width} height={HIDEOUT_SCENE.height} alt="" loading="lazy" draggable={false} />
     {props.map((prop) => <img key={prop.id} className={`teacher-hideout-gallery-prop${prop.flip ? " is-flipped" : ""}`} src={prop.src} alt="" loading="lazy" draggable={false}
       style={{ left: `${prop.x / HIDEOUT_SCENE.width * 100}%`, top: `${prop.y / HIDEOUT_SCENE.height * 100}%`, width: `${prop.width / HIDEOUT_SCENE.width * 100}%`, zIndex: prop.z,
         ...hideoutPerspectiveStyle(hideoutFloorPerspective(prop), prop.flip) }} />)}

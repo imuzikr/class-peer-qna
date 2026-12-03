@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { careRulesFor } from "@/lib/petCare";
 import { readingLevelProgress } from "@/lib/reading";
+import { GEULNYANG_ICONS, geulnyangText } from "@/lib/geulnyang";
 import ReadingCharacterSummary from "./ReadingCharacterSummary";
 import ReadingHideout from "./ReadingHideout";
 import TeacherHideoutGallery from "./TeacherHideoutGallery";
@@ -74,6 +75,9 @@ export default function TeacherHideoutBrowser({ classId, user, roster = [], char
       <header className="teacher-hideout-heading">
         <div className="teacher-hideout-title">
           <h2 ref={heading} tabIndex={-1} aria-live="polite">{student.realName || student.name || "학생"}의 아지트</h2>
+          {/* 그 학생이 가진 글냥(선생님만 봄 — 반 친구에게는 보이지 않음 · 받아 둔 방에 함께 실려 옴, 읽기 0) */}
+          {Number.isFinite(snapshot?.geulnyang) && <span className="teacher-hideout-geulnyang" aria-label={`가진 글냥 ${geulnyangText(Math.max(0, snapshot.geulnyang))}`}>
+            <img src={GEULNYANG_ICONS.coin} alt="" width={16} height={16} draggable={false} />{geulnyangText(Math.max(0, snapshot.geulnyang))}</span>}
         </div>
         <div className="teacher-hideout-sequence" role="group" aria-label="다른 학생의 아지트 보기">
           <button type="button" aria-label="이전 학생 아지트" onClick={() => browse(-1)} disabled={roster.length < 2}>← 이전</button>

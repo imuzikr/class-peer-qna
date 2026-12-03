@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
-  HIDEOUT_DEFAULT_ANCHORS, HIDEOUT_DEFAULT_LAYOUT, HIDEOUT_ITEMS, HIDEOUT_OCCUPANTS, HIDEOUT_PORTAL_UNIT, HIDEOUT_SCENE, HIDEOUT_SLOTS, HIDEOUT_SURFACE_LABELS,
+  HIDEOUT_DEFAULT_ANCHORS, HIDEOUT_DEFAULT_LAYOUT, HIDEOUT_ITEMS, HIDEOUT_OCCUPANTS, HIDEOUT_PORTAL_UNIT, HIDEOUT_SCENE, HIDEOUT_SKINS, HIDEOUT_SKIN_DEFAULT, HIDEOUT_SLOTS, HIDEOUT_SURFACE_LABELS,
   HIDEOUT_TOP_HOME, HIDEOUT_UNITS,
-  hideoutArtQuad, hideoutPlaceTargets, hideoutPlaqueLabel, hideoutSceneProps, hideoutUnitCategory, hideoutUnitFlips, hideoutUnitTopOnly, hideoutUnitTops,
-  isHideoutItemUnlocked, normalizeHideoutRoom, sameHideoutArrange,
+  hideoutArtQuad, hideoutItem, hideoutPlaceTargets, hideoutPlaqueLabel, hideoutSceneProps, hideoutSkin, hideoutUnitCategory, hideoutUnitFlips, hideoutUnitTopOnly, hideoutUnitTops,
+  isHideoutItemUnlocked, isHideoutSkinUnlocked, normalizeHideoutRoom, sameHideoutArrange,
 } from "@/lib/readingHideout";
+import { GEULNYANG_ICONS, geulnyangText } from "@/lib/geulnyang";
+import { buyGeulnyangItem } from "@/lib/data/geulnyang";
 import { hideoutFloorPerspective, hideoutPerspectiveStyle, hideoutQuadHit } from "@/lib/readingHideoutPerspective";
 import {
   createHideoutWalkMap, hideoutAtReturnPortal, hideoutReturnPortal,
@@ -58,13 +60,21 @@ const placeLabel = (target) => target === "floor" ? "바닥" : HIDEOUT_SURFACE_L
 const place = (x, y, width) => ({ left: `${x / HIDEOUT_SCENE.width * 100}%`, top: `${y / HIDEOUT_SCENE.height * 100}%`, width: `${width / HIDEOUT_SCENE.width * 100}%` });
 const disabledError = (error) => /disabled|reading-off/.test(String(error?.code || ""));
 const themeName = (item) => ({ forest: "숲속", starlight: "별빛", explorer: "탐험", coastal: "바닷가" }[item.theme] || "기본");
-const unlockLevel = (item) => item.unlock?.level || item.unlockStage || item.sampleUnlockStage || 0;
+// 글냥 가게(선생님 요청 · 2026년 12월 — lib/geulnyang.js): 소품과 방 배경은 글냥으로 사고, **산 것만** 방에 놓아 저장합니다.
+// 사기 전에 방에 놓아 볼 수는 있습니다 — 꾸미는 동안의 미리보기는 모든 소품을 받고(PREVIEW), '꾸미기 완료'에서 아직 사지 않은
+// 것이 있으면 저장하지 않고 알려 줍니다(서버도 저장할 때 지갑을 다시 읽어 거절). 선생님 본인의 방은 모두 그냥 씁니다.
+const PREVIEW = Object.freeze({ teacher: true });
+const SKIN_CATEGORY = "skin";
+function Geulnyang({ amount, className = "" }) {
+  return <span className={`hideout-geulnyang ${className}`.trim()}><img src={GEULNYANG_ICONS.coin} alt="" width={16} height={16} draggable={false} />{geulnyangText(amount)}</span>;
+}
 // 소품 묶음 — 2026년 11월에 작은 소품 여섯을 바닥 가구로 바꾸며 다시 묶었습니다(자리 이름은 예전 그대로):
 // 1인 독서 소파(pencil-caddy) · 독서 침대(desk-calendar)는 가구, 독서 텐트(pet-water) · 지구본 스탠드(hourglass)는 독서 도구,
 // 스탠드 어항(badge-display)은 펫 소품, 큰 나무 화분(cover-display)은 정원.
 // '가구·러그'의 끝 '포털'(2026년 11월 · 선생님 요청 — 포털의 자리도 바꿈)은 고르는 소품이 아니라 돌아가는 포털입니다: 누르면 테마 대신
 // 포털 카드(제자리로 · 안내)가 섭니다. 방 그림에서 포털을 누른 때도 이 종류가 열립니다. 본인 방에만(선생님의 학생 방 보기에는 포털이 없음).
 const ITEM_GROUPS = [
+  { id: "skin", label: "방 배경", slots: [SKIN_CATEGORY] },
   { id: "furniture", label: "가구·러그", slots: ["rug", "cushion", "desk", "pencil-caddy", "shelf", "wall-shelf", "desk-calendar", HIDEOUT_PORTAL_UNIT] },
   { id: "reading", label: "독서 도구", slots: ["bookmark-rack", "bookstand", "bookends", "pet-water", "hourglass"] },
   { id: "pet", label: "펫 소품", slots: ["bed", "pet-toys", "badge-display"] },
@@ -98,6 +108,12 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   const [draft, setDraft] = useState(null);
   // 꾸미는 동안의 배치(아지트 2단계 — 소품마다 자리 · 뒤집기 · 돌리기) · 고른 벽 선반(둘 가운데) · 끄는 중인 소품의 자리
   const [arrange, setArrange] = useState(null);
+  // 꾸미는 동안 고른 방 배경(null이면 저장된 배경) · 방 배경 상세 창 · 글냥 지갑(학생 본인 방 — 가진 글냥 · 가진 물건) · 사는 중
+  const [skinDraft, setSkinDraft] = useState(null);
+  const [skinDetail, setSkinDetail] = useState(null);
+  const [wallet, setWallet] = useState(null);
+  const [buying, setBuying] = useState(false);
+  const [shopError, setShopError] = useState("");
   const [ledge, setLedge] = useState("ledge-left");
   const [drag, setDrag] = useState(null);
   const dragRef = useRef(null);
@@ -142,7 +158,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
     let current = true;
-    setLoading(true); setRoom(null); setDraft(null); setArrange(null); setDrag(null); setProgress(null); setOwnerGrowth(null); setError(""); setNotice(""); setEditing(false); setDetail(null);
+    setLoading(true); setRoom(null); setDraft(null); setArrange(null); setSkinDraft(null); setSkinDetail(null); setWallet(null); setShopError(""); setDrag(null); setProgress(null); setOwnerGrowth(null); setError(""); setNotice(""); setEditing(false); setDetail(null);
     if (!classId || !viewUid) { setLoading(false); return undefined; }
     const initial = initialViewRef.current;
     const cached = readOnly && reload === 0 && initial?.classId === classId && initial?.uid === viewUid && initial?.value?.room && initial?.value?.progress ? initial.value : null;
@@ -151,11 +167,13 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
       loadedRef.current?.(viewUid, value);
       const remembered = !readOnly ? UNSAVED_DRAFTS.get(draftKey) : null;
       const restore = remembered?.revision === value.room.revision;
-      const restored = restore ? normalizeHideoutRoom({ ...value.room, layout: remembered.layout, arrange: remembered.arrange }, value.progress) : value.room;
+      // 꾸미던 모습에는 아직 사지 않고 놓아 본 소품도 있을 수 있습니다 — 미리보기로 그대로 엽니다(PREVIEW)
+      const restored = restore ? normalizeHideoutRoom({ ...value.room, layout: remembered.layout, arrange: remembered.arrange, skin: remembered.skin ?? value.room.skin }, PREVIEW) : value.room;
       const restoredArrange = settleHideoutArrange(restored.layout, restored.arrange);
-      setRoom(value.room); setDraft(restored.layout); setArrange(restoredArrange); setProgress(value.progress); setLoading(false);
+      setRoom(value.room); setDraft(restored.layout); setArrange(restoredArrange); setSkinDraft(restored.skin); setProgress(value.progress); setLoading(false);
+      setWallet(value.wallet ?? null);
       setOwnerGrowth(Number.isFinite(value.petGrowthXp) ? value.petGrowthXp : null);
-      if (restore && (!sameLayout(restored.layout, value.room.layout) || !sameHideoutArrange(restoredArrange, value.room.arrange))) { setEditing(true); setNotice("이 탭에서 꾸미던 모습을 다시 열었어요. 마음에 들면 저장해 주세요."); }
+      if (restore && (!sameLayout(restored.layout, value.room.layout) || !sameHideoutArrange(restoredArrange, value.room.arrange) || restored.skin !== value.room.skin)) { setEditing(true); setNotice("이 탭에서 꾸미던 모습을 다시 열었어요. 마음에 들면 저장해 주세요."); }
       else if (remembered) { keepDraft(draftKey, null); setNotice("저장된 방이 바뀌어 최신 모습을 열었어요."); }
     }).catch((e) => {
       if (!current) return;
@@ -181,13 +199,26 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   }, [viewUid, petOn]);
 
   const teacherOwn = !readOnly && progress?.teacher === true;
+  // 방 주인이 놓을 수 있는 것 — 가진 물건(owned — 지갑의 목록 · 서버가 방과 함께 보냄)과 독서 레벨. 선생님 본인의 방은 모두.
   const eligibility = useMemo(() => ({
     level: progress?.level ?? summary?.level ?? 1,
     earnedBadges: progress?.earnedBadgeIds ?? summary?.earnedBadges ?? [],
+    owned: progress?.owned ?? [],
     teacher: teacherOwn,
   }), [summary?.level, summary?.earnedBadges, progress, teacherOwn]);
   const savedRoom = useMemo(() => normalizeHideoutRoom(room, eligibility), [room, eligibility]);
-  const shownRoom = useMemo(() => normalizeHideoutRoom({ ...room, layout: draft, arrange: arrange ?? room?.arrange }, eligibility), [room, draft, arrange, eligibility]);
+  // 보이는 방 — 본인이 꾸미는 동안에는 사지 않은 소품 · 방 배경도 놓아 봅니다(미리보기). 읽기 전용(선생님의 학생 방 보기)은 가진 것만.
+  const shownRoom = useMemo(() => normalizeHideoutRoom({ ...room, layout: draft, arrange: arrange ?? room?.arrange, skin: skinDraft ?? room?.skin }, readOnly ? eligibility : PREVIEW),
+    [room, draft, arrange, skinDraft, eligibility, readOnly]);
+  const shownSkin = hideoutSkin(shownRoom.skin);
+  // 놓아 보기만 하고 아직 사지 않은 것(소품 · 방 배경) — '꾸미기 완료' 전에 사거나 빼야 합니다
+  const unbought = useMemo(() => {
+    if (readOnly || teacherOwn) return [];
+    const items = Object.values(shownRoom.layout).filter((id) => id && !isHideoutItemUnlocked(id, eligibility)).map(hideoutItem).filter(Boolean)
+      .map((item) => ({ id: item.id, name: item.name, price: item.price }));
+    const room = !isHideoutSkinUnlocked(shownRoom.skin, eligibility) ? [{ id: shownSkin.shopId, name: shownSkin.name, price: shownSkin.price }] : [];
+    return [...room, ...items];
+  }, [shownRoom.layout, shownRoom.skin, shownSkin, eligibility, readOnly, teacherOwn]);
   // 끄는 동안에는 그 소품만 손가락(마우스)을 따라 그립니다 — 놓을 때 판정해 배치에 넣거나 되돌림. 작은 소품은 책상 · 책장 · 선반의
   // 윗면 가까이 가면 그 윗면에 붙어 보입니다(drag.top — 놓으면 거기 올라감).
   const liveArrange = useMemo(() => {
@@ -202,11 +233,12 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   const gate = useMemo(() => hideoutReturnPortal(shownRoom.arrange), [shownRoom.arrange]);
   // 포털이 방에 있는가 — 본인 방에만(선생님이 학생의 방을 볼 때는 나가는 길이 아니라 그리지 않음)
   const portalShown = !!onExit && !readOnly;
-  const dirty = !!room && (!sameLayout(savedRoom.layout, shownRoom.layout) || !sameHideoutArrange(savedRoom.arrange, shownRoom.arrange));
-  draftSnapshot.current = room ? (!readOnly && dirty ? { revision: room.revision, layout: { ...shownRoom.layout }, arrange: { ...shownRoom.arrange } } : null) : undefined;
+  const dirty = !!room && (!sameLayout(savedRoom.layout, shownRoom.layout) || !sameHideoutArrange(savedRoom.arrange, shownRoom.arrange) || savedRoom.skin !== shownRoom.skin);
+  draftSnapshot.current = room ? (!readOnly && dirty ? { revision: room.revision, layout: { ...shownRoom.layout }, arrange: { ...shownRoom.arrange }, skin: shownRoom.skin } : null) : undefined;
   useEffect(() => () => { if (!readOnly && draftSnapshot.current !== undefined) keepDraft(draftKey, draftSnapshot.current); }, [draftKey, readOnly]);
   const selectedSlot = HIDEOUT_SLOTS.find((slot) => slot.id === category) || HIDEOUT_SLOTS[0];
-  const selectedGroup = ITEM_GROUPS.find((group) => group.slots.includes(category)) || ITEM_GROUPS[0];
+  const selectedGroup = ITEM_GROUPS.find((group) => group.slots.includes(category)) || ITEM_GROUPS[1];
+  const skinPicked = category === SKIN_CATEGORY;
   const choices = HIDEOUT_ITEMS.filter((item) => item.slot === selectedSlot.id);
   const detailChoices = detail ? HIDEOUT_ITEMS.filter((item) => item.slot === detail.slot) : [];
   const detailIndex = detailChoices.findIndex((item) => item.id === detail?.id);
@@ -226,14 +258,14 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   const pet = petOn && !petGone ? petProgress(petMirror, growth) : null;
   const bed = props.find((prop) => prop.category === "bed");
   // ── 아지트 2단계: 꾸미는 동안 소품의 자리 · 방향 바꾸기 ──
-  const arranging = !readOnly && editing && !saving && !detail && !exitPending && !resetPending && !petOpen;
+  const arranging = !readOnly && editing && !saving && !detail && !skinDetail && !exitPending && !resetPending && !petOpen;
   // 패널에서 고른 종류가 가리키는 소품(벽 선반은 둘 가운데 고른 것) — 책상 위 · 선반 위 소품은 받치는 가구를 가리킴. '포털'은 포털.
   const portalPicked = category === HIDEOUT_PORTAL_UNIT;
   const categoryUnit = portalPicked ? HIDEOUT_PORTAL_UNIT : category === "wall-shelf" ? ledge : HIDEOUT_UNITS.includes(category) ? category : null;
   const categoryProp = portalPicked ? null : props.find((prop) => prop.category === category && (category !== "wall-shelf" || prop.unit === ledge));
   const selectedUnit = portalPicked ? (portalShown ? HIDEOUT_PORTAL_UNIT : null) : categoryProp ? (categoryProp.unit ?? categoryProp.parentUnit) : null;
   const movement = useMovement({
-    enabled: !!room && !loading && !readOnly && !editing && !saving && !detail && !exitPending && !resetPending && !petOpen,
+    enabled: !!room && !loading && !readOnly && !editing && !saving && !detail && !skinDetail && !exitPending && !resetPending && !petOpen,
     map, gate, spriteRef, onPortal: () => requestExitRef.current?.(),
   });
   // 들어오자마자 방향키로 걷게 무대에 초점을 둡니다 — 교실의 포털로 들어오면 광장의 무대가 사라져 초점이 본문으로
@@ -288,8 +320,33 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
     if (saving) return;
     movement.stop(); setCategory(id);
   }
+  // 글냥으로 사기 — 서버가 지갑에서 값을 빼고 가진 물건에 더합니다(환불 없음 · lib/geulnyang.js). 사면 곧바로 놓을 수 있습니다.
+  async function buy(entry) {
+    if (readOnly || teacherOwn || buying || saving) return false;
+    setBuying(true); setShopError("");
+    try {
+      const result = await buyGeulnyangItem(classId, entry.id);
+      if (!alive.current) return false;
+      setWallet(result.wallet);
+      setProgress((current) => current ? { ...current, owned: result.wallet.owned } : current);
+      setError("");
+      setNotice(`${eulReul(entry.name)} 샀어요. 남은 글냥은 ${geulnyangText(Math.max(0, result.wallet.balance))}이에요.`);
+      return true;
+    } catch (e) {
+      if (!alive.current) return false;
+      setShopError(e?.message || "사지 못했어요. 잠시 뒤 다시 눌러 주세요.");
+      if (disabledError(e)) disabledRef.current?.();
+      return false;
+    } finally { if (alive.current) setBuying(false); }
+  }
+  function applySkin(skin) {
+    if (readOnly || saving) return;
+    setSkinDraft(skin.id); setEditing(true); setSkinDetail(null);
+    setNotice(`‘${skin.name}’ 배경으로 바꿔 보았어요. ‘꾸미기 완료’를 누르면 저장돼요.`);
+  }
+  // 놓아 보기 — 사지 않은 소품도 꾸미는 동안에는 방에 놓아 봅니다(저장은 산 것만 · 위 unbought)
   function applyItem(item) {
-    if (readOnly || saving || !isHideoutItemUnlocked(item, eligibility)) return;
+    if (readOnly || saving) return;
     const layout = { ...shownRoom.layout, [item.slot]: item.id };
     // 옮겨 둔 자리 · 뒤집기는 그대로(돌린 그림이 없는 소품이면 앞모습으로). 그 자리를 다른 가구가 차지했으면(크기가 다른 소품 ·
     // 비어 있던 자리를 옮긴 가구가 차지함) 가까운 빈자리에 놓고, 빈자리가 없으면 놓지 않고 까닭을 알립니다.
@@ -319,7 +376,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
   }
   function cancelEditing() {
     if (saving) return;
-    setDraft(savedRoom.layout); setArrange(savedRoom.arrange); setEditing(false); setError(""); setNotice("저장된 모습으로 돌아왔어요.");
+    setDraft(savedRoom.layout); setArrange(savedRoom.arrange); setSkinDraft(savedRoom.skin); setEditing(false); setError(""); setNotice("저장된 모습으로 돌아왔어요.");
   }
 
   const unitLabel = (unit) => unit === "ledge-left" ? "작은 벽 선반" : unit === "ledge-right" ? "아래 진열 선반" : unit === HIDEOUT_PORTAL_UNIT ? "포털"
@@ -450,11 +507,17 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
       if (leave) leaveTo(leave); else setNotice("꾸미기를 마쳤어요.");
       return true;
     }
+    // 놓아 보기만 하고 아직 사지 않은 것이 있으면 저장하지 않습니다(서버도 거절) — 무엇을 사야 하는지 알려 줍니다
+    if (unbought.length) {
+      setExitPending(null);
+      setError(`아직 사지 않은 것이 있어요 — ${unbought.map((entry) => `${entry.name}(${geulnyangText(entry.price)})`).join(" · ")}. 가게에서 사거나 다른 것으로 바꾼 뒤 ‘꾸미기 완료’를 눌러 주세요.`);
+      return false;
+    }
     saveLock.current = true; setSaving(true); setError(""); setNotice("");
     try {
-      const result = await saveReadingHideout(classId, { version: 2, layout: shownRoom.layout, arrange: shownRoom.arrange, revision: room.revision });
+      const result = await saveReadingHideout(classId, { version: 2, layout: shownRoom.layout, arrange: shownRoom.arrange, skin: shownRoom.skin, revision: room.revision });
       if (!alive.current) return false;
-      setRoom(result.room); setDraft(result.room.layout); setArrange(result.room.arrange ?? {}); setProgress(result.progress); setEditing(false); setExitPending(null);
+      setRoom(result.room); setDraft(result.room.layout); setArrange(result.room.arrange ?? {}); setSkinDraft(result.room.skin ?? HIDEOUT_SKIN_DEFAULT); setProgress(result.progress); setEditing(false); setExitPending(null);
       draftSnapshot.current = null;
       keepDraft(draftKey, null);
       if (leave) leaveTo(leave); else setNotice("아지트를 저장했어요.");
@@ -522,7 +585,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
       onClick={movement.onClick} onKeyDown={(e) => { if (arranging) { if (e.target === e.currentTarget) arrangeKey(e); } else movement.onKeyDown(e); }} onBlur={movement.stop}
       onPointerDown={arranging ? arrangeDown : movement.onPointerDown} onPointerMove={arranging ? arrangeMove : movement.onPointerMove}
       onPointerUp={arranging ? arrangeUp : movement.onPointerUp} onPointerCancel={arranging ? arrangeCancel : movement.onPointerCancel}>
-      <img className="hideout-background" src={HIDEOUT_SCENE.background} width={HIDEOUT_SCENE.width} height={HIDEOUT_SCENE.height} alt="창가와 나무 바닥이 있는 아늑한 독서방" draggable={false} />
+      <img className="hideout-background" src={shownSkin.src} width={HIDEOUT_SCENE.width} height={HIDEOUT_SCENE.height} alt={`${shownSkin.name} — 창이 있는 아늑한 독서방`} data-hideout-skin={shownSkin.id} draggable={false} />
       {props.map((prop) => {
         // 꾸미는 동안 고른 소품은 테두리 빛, 끄는 소품은 살짝 비침 — 책상 · 책장 · 선반을 고르면 그 위의 소품도 함께(같이 움직임)
         const lit = arranging && !!selectedUnit && (prop.unit === selectedUnit || prop.parentUnit === selectedUnit);
@@ -589,21 +652,37 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
     </div>
 
     {!solo && <section className="hideout-editor" aria-label="아지트 소품">
-      <div className="hideout-editor-heading"><div><h3>{readOnly ? "소품 살펴보기" : "아이템 고르기"}</h3><p>{readOnly ? "종류를 고르면 소품을 크게 볼 수 있어요." : "종류를 고르면 아래에 소품이 보여요."}</p></div></div>
+      <div className="hideout-editor-heading"><div><h3>{readOnly ? "소품 살펴보기" : teacherOwn ? "아이템 고르기" : "글냥 가게"}</h3>
+        <p>{readOnly ? "종류를 고르면 소품을 크게 볼 수 있어요." : teacherOwn ? "종류를 고르면 아래에 소품이 보여요." : "책을 읽어 모은 글냥으로 소품과 방 배경을 사요. 사기 전에 방에 놓아 볼 수 있어요."}</p></div>
+        {wallet && !readOnly && <p className="hideout-purse" aria-label={`가진 글냥 ${geulnyangText(Math.max(0, wallet.balance))}`}><span>가진 글냥</span><Geulnyang amount={Math.max(0, wallet.balance)} /></p>}
+      </div>
       <div className="hideout-item-groups" role="group" aria-label="아이템 그룹">
         {ITEM_GROUPS.map((group) => <button type="button" key={group.id} data-hideout-group={group.id}
           className={selectedGroup.id === group.id ? "is-selected" : ""} aria-pressed={selectedGroup.id === group.id}
           aria-controls={`${categoryId}-types`} disabled={saving} onClick={() => chooseCategory(group.slots[0])}>{group.label}</button>)}
       </div>
-      <div className="hideout-item-types" id={`${categoryId}-types`} role="group" aria-label={`${selectedGroup.label} 종류`}>
+      {/* 종류가 하나뿐인 묶음(방 배경)은 종류 줄을 그리지 않습니다 — 같은 이름의 단추가 두 번 서지 않게 */}
+      <div className="hideout-item-types" id={`${categoryId}-types`} role="group" aria-label={`${selectedGroup.label} 종류`} hidden={selectedGroup.slots.length < 2}>
         {selectedGroup.slots.filter((id) => id !== HIDEOUT_PORTAL_UNIT || portalShown).map((id) => {
-          const label = id === HIDEOUT_PORTAL_UNIT ? "포털" : HIDEOUT_SLOTS.find((entry) => entry.id === id).label;
+          const label = id === HIDEOUT_PORTAL_UNIT ? "포털" : id === SKIN_CATEGORY ? "방 배경" : HIDEOUT_SLOTS.find((entry) => entry.id === id).label;
           return <button type="button" key={id} data-hideout-category={id} className={category === id ? "is-selected" : ""} title={label}
             aria-pressed={category === id} aria-controls={`${categoryId}-preview`} disabled={saving} onClick={() => chooseCategory(id)}>{label}</button>;
         })}
       </div>
       <div className="hideout-item-preview" id={`${categoryId}-preview`} role="region" aria-labelledby={`${categoryId}-title`}>
-      {portalPicked && portalShown ? <>
+      {skinPicked ? <>
+        {/* 방 배경(스킨) — 방의 분위기를 통째로 바꿉니다. 기본 나무 방은 늘 쓰고, 나머지는 글냥으로 삽니다(Lv.3부터) */}
+        <div className="hideout-preview-heading"><h4 id={`${categoryId}-title`}>방 배경</h4><span>방의 분위기를 통째로 바꿔요</span></div>
+        <div className="hideout-choices hideout-choices--skins">{HIDEOUT_SKINS.map((skin) => {
+          const chosen = shownRoom.skin === skin.id, mine = isHideoutSkinUnlocked(skin.id, eligibility);
+          return <button type="button" key={skin.id} data-hideout-skin-choice={skin.id} className={`hideout-choice hideout-choice--skin${chosen ? " is-chosen" : ""}${!mine ? " is-unowned" : ""}`}
+            aria-haspopup="dialog" aria-label={`${skin.name} 크게 보기${chosen ? " · 지금 방 배경" : ""}`} onClick={() => { movement.stop(); setShopError(""); setSkinDetail(skin); }} disabled={saving}>
+            <img src={skin.src} alt="" width={120} height={80} loading="lazy" draggable={false} />
+            <strong>{skin.name}</strong>
+            <small>{chosen ? (mine ? "지금 방 배경" : "바꿔 보는 중") : teacherOwn ? "사용 가능" : !skin.price ? "기본 방" : mine ? "보유" : <Geulnyang amount={skin.price} />}</small>
+          </button>;
+        })}</div>
+      </> : portalPicked && portalShown ? <>
         {/* 포털 — 고르는 테마가 없고 자리만 옮깁니다(꾸미는 동안 끌기 · 방향키 · 제자리로) */}
         <div className="hideout-preview-heading"><h4 id={`${categoryId}-title`}>포털</h4><span>{returnTo} 돌아가는 길 · 자리만 옮겨요</span></div>
         {editing ? <ArrangeTools category={HIDEOUT_PORTAL_UNIT} unit={HIDEOUT_PORTAL_UNIT} itemId={HIDEOUT_PORTAL_UNIT}
@@ -611,7 +690,8 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
           ledge={ledge} onLedge={setLedge} label="포털" busy={saving} onFlip={flipUnit} onTurn={turnUnit} onHome={homeUnit} />
           : <p className="hideout-arrange-hint">위의 ‘아지트 꾸미기’를 누르면 방 그림에서 포털을 끌어 옮길 수 있어요. 포털 자리도 ‘꾸미기 완료’를 누르면 저장돼요.</p>}
       </> : <>
-      <div className="hideout-preview-heading"><h4 id={`${categoryId}-title`}>{selectedSlot.label}</h4><span>네 가지 테마</span>
+      {/* ★ — 지금 방 배경과 같은 묶음의 소품(가게가 방 배경에 어울리는 것을 짚어 줌 · 다른 소품도 섞어 놓을 수 있음) */}
+      <div className="hideout-preview-heading"><h4 id={`${categoryId}-title`}>{selectedSlot.label}</h4><span>네 가지 테마{shownSkin.theme ? " · ★ 지금 방 배경과 어울려요" : ""}</span>
         {!readOnly && editing && HIDEOUT_DEFAULT_LAYOUT[category] == null && <button type="button" className="hideout-clear-slot" onClick={clearSlot}
           disabled={saving || shownRoom.layout[category] == null}>이 자리 비우기</button>}
       </div>
@@ -622,11 +702,13 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
       <div className="hideout-choices">{choices.map((item) => {
         const chosen = shownRoom.layout[item.slot] === item.id;
         const unlocked = isHideoutItemUnlocked(item, eligibility);
-        return <button type="button" key={item.id} data-hideout-item={item.id} className={`hideout-choice${chosen ? " is-chosen" : ""}${!unlocked ? " is-locked" : ""}`}
-          aria-haspopup="dialog" aria-label={`${unlocked ? `${item.name} 크게 보기` : `${themeName(item)} ${selectedSlot.label} · 레벨 ${unlockLevel(item)}에 열리는 소품`}${chosen ? " · 현재 배치" : ""}`} onClick={() => showDetail(item)} disabled={saving}>
-          {unlocked ? <img src={item.src} alt="" width={80} height={64} loading="lazy" draggable={false} /> : <span className="hideout-mystery" aria-hidden="true">?</span>}
-          <strong>{unlocked ? item.name : "미공개 소품"}</strong><span>{themeName(item)}</span>
-          <small>{chosen ? "현재 배치" : teacherOwn ? "사용 가능" : unlockLevel(item) ? `레벨 ${unlockLevel(item)}` : "기본 소품"}</small>
+        // 지금 방 배경과 같은 묶음의 소품 — '이 방과 어울려요'
+        const matches = !!item.price && !!shownSkin.theme && item.theme === shownSkin.theme;
+        return <button type="button" key={item.id} data-hideout-item={item.id} className={`hideout-choice${chosen ? " is-chosen" : ""}${!unlocked ? " is-unowned" : ""}${matches ? " is-match" : ""}`}
+          aria-haspopup="dialog" aria-label={`${item.name} 크게 보기${!unlocked ? ` · ${geulnyangText(item.price)}` : ""}${chosen ? " · 현재 배치" : ""}${matches ? " · 지금 방 배경과 어울려요" : ""}`} onClick={() => { setShopError(""); showDetail(item); }} disabled={saving}>
+          <img src={item.src} alt="" width={80} height={64} loading="lazy" draggable={false} />
+          <strong>{item.name}</strong><span>{matches ? "★ " : ""}{themeName(item)}</span>
+          <small>{chosen ? (unlocked ? "현재 배치" : "놓아 보는 중") : teacherOwn ? "사용 가능" : !item.price ? "기본 소품" : unlocked ? "보유" : <Geulnyang amount={item.price} />}</small>
         </button>;
       })}</div>
       </>}
@@ -635,8 +717,12 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
     </div>
 
     {detail && <ItemDetail item={detail} unlocked={isHideoutItemUnlocked(detail, eligibility)} teacherOwn={teacherOwn} readOnly={readOnly} saving={saving} selected={shownRoom.layout[detail.slot] === detail.id}
-      categoryLabel={selectedSlot.label} position={detailIndex + 1} count={detailChoices.length} onBrowse={browseDetail}
+      categoryLabel={selectedSlot.label} position={detailIndex + 1} count={detailChoices.length} onBrowse={(direction) => { setShopError(""); browseDetail(direction); }}
+      level={eligibility.level} balance={wallet?.balance ?? 0} buying={buying} shopError={shopError} onBuy={() => buy(detail)}
       onClose={() => setDetail(null)} onApply={() => applyItem(detail)} />}
+    {skinDetail && <SkinDetail skin={skinDetail} unlocked={isHideoutSkinUnlocked(skinDetail.id, eligibility)} teacherOwn={teacherOwn} readOnly={readOnly} saving={saving} selected={shownRoom.skin === skinDetail.id}
+      level={eligibility.level} balance={wallet?.balance ?? 0} buying={buying} shopError={shopError} onBuy={() => buy({ id: skinDetail.shopId, name: skinDetail.name })}
+      onClose={() => setSkinDetail(null)} onApply={() => applySkin(skinDetail)} />}
     {exitPending && <HideoutDialog title="꾸미던 아지트를 저장할까요?" onClose={() => { if (!saving) setExitPending(null); }} busy={saving} alert>
       <p>고른 소품을 저장하고 {exitPending === "plaza" ? "책 광장으로" : returnTo} 돌아갈 수 있어요.</p><div className="hideout-dialog-actions">
         <button type="button" onClick={() => setExitPending(null)} disabled={saving}>계속 꾸미기</button>
@@ -649,7 +735,7 @@ function HideoutRoom({ classId, user, student = null, viewUid, summary, readOnly
       care={petFeed?.on ? careStatus(petMirror, petFeed, kstToday(), pet.stage) : null} read={petFeed?.read} fruits={fruits}
       onClose={() => { setPetOpen(false); if (!readOnly) focusStage(); }} />}
     {resetPending && <HideoutDialog title="기본 소품으로 바꿀까요?" onClose={() => setResetPending(false)} alert>
-      <p>기본 가구를 놓고 추가 소품은 치워요. 옮긴 자리와 방향도 처음으로 돌아가요(포털도 제자리로). 열린 소품은 다시 고를 수 있어요.</p><div className="hideout-dialog-actions">
+      <p>기본 가구를 놓고 추가 소품은 치워요. 옮긴 자리와 방향도 처음으로 돌아가요(포털도 제자리로). 방 배경은 그대로이고, {teacherOwn ? "소품은 다시 고를 수 있어요." : "산 소품은 그대로 가지고 있어 다시 놓을 수 있어요."}</p><div className="hideout-dialog-actions">
         <button type="button" onClick={() => setResetPending(false)}>계속 꾸미기</button><button type="button" className="hideout-primary" onClick={() => { setDraft({ ...HIDEOUT_DEFAULT_LAYOUT }); setArrange({}); setResetPending(false); setNotice("기본 소품을 놓았어요. ‘꾸미기 완료’를 누르면 저장돼요."); }}>기본 소품 놓기</button>
       </div>
     </HideoutDialog>}
@@ -698,28 +784,64 @@ function ArrangeTools({ category, unit, itemId, placement, moved, ledge, onLedge
   </div>;
 }
 
-function ItemDetail({ item, unlocked, teacherOwn = false, readOnly, saving, selected, categoryLabel, position, count, onBrowse, onApply, onClose }) {
-  const [celebrate, setCelebrate] = useState(false);
+// 가게의 사기 칸 — 값 · 가진 글냥 · '사기'(한 번 더 눌러 확정 — 환불이 없어서). 레벨이 낮거나 글냥이 모자라면 단추가 꺼지고 까닭을 적습니다.
+// 선생님 본인의 방 · 이미 가진 것 · 값이 없는 기본형에는 그리지 않습니다.
+function BuyBox({ name, price, buyLevel = 0, level = 1, balance = 0, buying = false, error = "", onBuy }) {
+  const [asking, setAsking] = useState(false);
+  useEffect(() => { setAsking(false); }, [name]);
+  const lowLevel = buyLevel > 0 && level < buyLevel;
+  const have = Math.max(0, balance), short = Math.max(0, price - have);
+  const blocked = lowLevel ? `독서 레벨 ${buyLevel}부터 살 수 있어요(지금 레벨 ${level}).` : short ? `글냥이 ${geulnyangText(short)} 모자라요.` : "";
+  return <div className="hideout-buy" data-hideout-buy>
+    <p className="hideout-buy-line"><span>값 <Geulnyang amount={price} /></span><span>가진 글냥 <Geulnyang amount={have} /></span></p>
+    {blocked ? <p className="hideout-buy-note">{blocked}</p>
+      : asking ? <div className="hideout-buy-ask" role="group" aria-label={`${name} 사기 확인`}>
+        <p>{geulnyangText(price)}을 내고 살까요? 산 뒤에는 되돌릴 수 없어요.</p>
+        <div className="hideout-buy-buttons">
+          <button type="button" onClick={() => setAsking(false)} disabled={buying}>취소</button>
+          <button type="button" className="hideout-primary" onClick={async () => { if (await onBuy()) setAsking(false); }} disabled={buying}>{buying ? "사는 중…" : "사기"}</button>
+        </div>
+      </div>
+      : <button type="button" className="hideout-buy-start" onClick={() => setAsking(true)} disabled={buying}>글냥으로 사기 · {geulnyangText(price)}</button>}
+    {error && <p className="hideout-buy-error" role="alert">{error}</p>}
+  </div>;
+}
+
+function ItemDetail({ item, unlocked, teacherOwn = false, readOnly, saving, selected, categoryLabel, position, count, onBrowse, onApply, onClose,
+  level = 1, balance = 0, buying = false, shopError = "", onBuy }) {
   function browse(direction) {
-    if (saving || count < 2) return;
-    setCelebrate(false); onBrowse(direction);
+    if (saving || buying || count < 2) return;
+    onBrowse(direction);
   }
-  return <HideoutDialog title={unlocked ? item.name : "아직 열리지 않은 소품"} onClose={onClose} busy={saving}>
-    <p className="hideout-item-tag">{themeName(item)} · {teacherOwn ? "제한 없이 사용 가능" : unlockLevel(item) ? `독서 레벨 ${unlockLevel(item)}` : "기본 소품"}</p>
+  const shop = !readOnly && !teacherOwn && !!item.price && !unlocked;
+  return <HideoutDialog title={item.name} onClose={onClose} busy={saving || buying}>
+    <p className="hideout-item-tag">{themeName(item)} · {teacherOwn ? "제한 없이 사용 가능" : !item.price ? "기본 소품" : unlocked ? "보유" : <Geulnyang amount={item.price} />}</p>
     <nav className="hideout-detail-nav" aria-label={`${categoryLabel} 소품 둘러보기`}>
-      <button type="button" onClick={() => browse(-1)} disabled={saving || count < 2} aria-label={`이전 ${categoryLabel} 보기`}>이전</button>
+      <button type="button" onClick={() => browse(-1)} disabled={saving || buying || count < 2} aria-label={`이전 ${categoryLabel} 보기`}>이전</button>
       <span role="status" aria-live="polite" aria-atomic="true">{categoryLabel} · {position} / {count}</span>
-      <button type="button" onClick={() => browse(1)} disabled={saving || count < 2} aria-label={`다음 ${categoryLabel} 보기`}>다음</button>
+      <button type="button" onClick={() => browse(1)} disabled={saving || buying || count < 2} aria-label={`다음 ${categoryLabel} 보기`}>다음</button>
     </nav>
-    {unlocked ? <><img className="hideout-detail-image" src={item.src} alt={item.name} width={360} height={280} />
-      <p>{item.description || "좋아하는 테마를 골라 나만의 독서방을 꾸며 보세요."}</p></>
-      : <><div className="hideout-detail-mystery" aria-hidden="true">?</div>
-        <p className="hideout-locked-note">독서 레벨 {unlockLevel(item)}이 되면 소품의 모습을 확인하고 방에 놓을 수 있어요.</p></>}
+    <img className="hideout-detail-image" src={item.src} alt={item.name} width={360} height={280} />
+    <p>{item.description || "좋아하는 테마를 골라 나만의 독서방을 꾸며 보세요."}</p>
+    {shop && <BuyBox name={item.name} price={item.price} buyLevel={item.buyLevel} level={level} balance={balance} buying={buying} error={shopError} onBuy={onBuy} />}
     <div className="hideout-dialog-actions">
-      {!readOnly && <button type="button" className="hideout-primary" onClick={onApply} disabled={!unlocked || saving}>{selected ? "현재 소품으로 꾸미기" : "방에 놓기"}</button>}
-      {unlocked && unlockLevel(item) >= 9 && <button type="button" onClick={() => setCelebrate(true)}>받는 순간 미리 보기</button>}
+      {!readOnly && <button type="button" className={shop ? "" : "hideout-primary"} onClick={onApply} disabled={saving || buying}>{selected ? "현재 소품으로 꾸미기" : shop ? "방에 놓아 보기" : "방에 놓기"}</button>}
     </div>
-    {unlocked && celebrate && <div className="hideout-reveal" role="status"><img src={item.src} width={130} height={130} alt="" /><strong>{item.name}</strong><span>독서 여행에 새로운 기념이 더해져요.</span></div>}
+  </HideoutDialog>;
+}
+
+// 방 배경 상세 — 큰 그림 · 어울리는 소품 묶음 · 사기 · 바꿔 보기
+function SkinDetail({ skin, unlocked, teacherOwn = false, readOnly, saving, selected, level = 1, balance = 0, buying = false, shopError = "", onBuy, onApply, onClose }) {
+  const shop = !readOnly && !teacherOwn && !!skin.price && !unlocked;
+  const theme = { forest: "숲속", starlight: "별빛", explorer: "탐험", coastal: "바닷가" }[skin.theme];
+  return <HideoutDialog title={skin.name} onClose={onClose} busy={saving || buying}>
+    <p className="hideout-item-tag">방 배경 · {teacherOwn ? "제한 없이 사용 가능" : !skin.price ? "기본 방" : unlocked ? "보유" : <Geulnyang amount={skin.price} />}</p>
+    <img className="hideout-detail-image hideout-detail-image--skin" src={skin.src} alt={skin.name} width={480} height={320} />
+    <p>{skin.description}{theme ? ` ‘${theme}’ 소품과 잘 어울려요(다른 소품도 섞어 놓을 수 있어요).` : ""}</p>
+    {shop && <BuyBox name={skin.name} price={skin.price} buyLevel={skin.buyLevel} level={level} balance={balance} buying={buying} error={shopError} onBuy={onBuy} />}
+    <div className="hideout-dialog-actions">
+      {!readOnly && <button type="button" className={shop ? "" : "hideout-primary"} onClick={onApply} disabled={saving || buying || selected}>{selected ? "지금 방 배경이에요" : shop ? "방에 바꿔 보기" : "이 배경으로 바꾸기"}</button>}
+    </div>
   </HideoutDialog>;
 }
 

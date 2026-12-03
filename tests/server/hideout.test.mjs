@@ -4,7 +4,7 @@ import { initializeApp, deleteApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { getClassHideouts, getReadingHideout, saveReadingHideout, warmReadingHideout } from "../../lib/server/readingService.js";
 import { deriveReading, initialReadingState, kstToday } from "../../lib/reading.js";
-import { HIDEOUT_DEFAULT_LAYOUT } from "../../lib/readingHideout.js";
+import { HIDEOUT_DEFAULT_LAYOUT, HIDEOUT_ITEMS, HIDEOUT_SKINS } from "../../lib/readingHideout.js";
 
 const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID || "demo-reading-api";
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST || !projectId.startsWith("demo-")) {
@@ -17,7 +17,13 @@ const ids = { student: "hideout-student", peer: "hideout-peer", outsider: "hideo
 const who = (kind) => ({ uid: ids[kind], roleClaim: null, db });
 const mainRef = db.doc(`users/${ids.student}/reading/main`);
 const roomRef = db.doc(`users/${ids.student}/reading/hideout`);
-const room = (layout = {}, revision = 0, arrange = {}) => ({ version: 2, layout: { ...HIDEOUT_DEFAULT_LAYOUT, ...layout }, arrange, revision });
+// 글냥 지갑(2026년 12월 — 소품 · 방 배경은 글냥으로 사고 산 것만 놓음). 서버만 읽고 쓰는 문서입니다.
+const walletRef = db.doc(`users/${ids.student}/reading/wallet`);
+const rewardRef = db.doc(`rewards/${classId}_${ids.student}`);
+// 가게의 모든 물건을 가진 지갑 — 소품을 놓는 시험이 '사기'와 따로 돌게
+const EVERYTHING = [...HIDEOUT_ITEMS.filter((item) => item.price).map((item) => item.id), ...HIDEOUT_SKINS.filter((skin) => skin.price).map((skin) => skin.shopId)];
+const ownAll = () => walletRef.set({ version: 1, owned: EVERYTHING, spent: 0, bonus: 0 });
+const room = (layout = {}, revision = 0, arrange = {}, skin = "basic") => ({ version: 2, layout: { ...HIDEOUT_DEFAULT_LAYOUT, ...layout }, arrange, skin, revision });
 const payload = (value = room()) => ({ classId, room: value });
 const highState = () => ({
   ...initialReadingState(),
@@ -42,6 +48,9 @@ beforeEach(async () => {
   await db.doc(`classes/${classId}`).update({ readingEnabled: true, plazaEnabled: true, classroomEnabled: true, hideoutEnabled: true, archived: false });
   await mainRef.set({ state: initialReadingState() });
   await roomRef.delete();
+  await walletRef.delete();
+  await rewardRef.delete();
+  await db.doc(`users/${ids.peer}/reading/wallet`).delete();
   await Promise.all(["teacher", "admin"].flatMap((kind) => [
     db.doc(`users/${ids[kind]}/reading/hideout`).delete(),
     db.doc(`users/${ids[kind]}/reading/main`).delete(),
@@ -53,7 +62,10 @@ after(async () => { await deleteApp(app); });
 test("opening a basic hideout returns free base furniture and thirty fixed slots without creating a document", async () => {
   const result = await getReadingHideout(who("student"), classId);
   assert.deepEqual(result.room, room());
-  assert.deepEqual(result.progress, { level: 1, earnedBadgeIds: [] });
+  assert.deepEqual(result.progress, { level: 1, earnedBadgeIds: [], owned: [] });
+  assert.equal(result.wallet.balance, 0, "본인의 방에는 지갑(가진 글냥 · 가진 물건)이 함께 옴");
+  assert.deepEqual(result.wallet.recent, []);
+  assert.equal((await walletRef.get()).exists, false, "지갑을 여는 것만으로는 문서를 만들지 않음");
   assert.equal(Object.keys(result.room.layout).length, 30);
   assert.equal((await roomRef.get()).exists, false);
   // 완료 단추를 바꾸지 않고 눌러도 문서를 만들거나 revision을 올리지 않습니다.
@@ -127,7 +139,8 @@ test("teachers and admins decorate only their own private room without reading X
     assert.deepEqual(saved.room, { ...next, revision: 1 });
     assert.deepEqual(saved.progress, first.progress);
     assert.deepEqual((await getReadingHideout(who(kind), classId)).room, saved.room);
-    assert.deepEqual(Object.keys((await ownRoom.get()).data()).sort(), ["arrange", "layout", "revision", "updatedAt", "version"]);
+    assert.deepEqual(Object.keys((await ownRoom.get()).data()).sort(), ["arrange", "layout", "revision", "shop", "skin", "updatedAt", "version"]);
+    assert.equal("wallet" in first, false, "선생님 본인의 방에는 지갑이 없음");
     assert.equal((await ownMain.get()).exists, false, "decor access never creates a reading ledger");
     assert.equal((await ownRank.get()).exists, false, "decor access never writes a ranking snapshot");
     await assert.rejects(() => saveReadingHideout(who(kind), { ...payload(saved.room), uid: ids.student }), (e) => e.status === 400);
@@ -186,6 +199,7 @@ test("saving unlocked decor stores only slot IDs and leaves reading records, XP 
   assert.equal(summary.level, 10);
   assert.ok(summary.earnedBadges.length >= 3);
   await mainRef.set({ state });
+  await ownAll();
   const memberRef = db.doc(`classes/${classId}/readingMembers/${ids.student}`);
   const marker = { uid: ids.student, totalXp: summary.xp, level: summary.level, untouched: "ranking projection" };
   await memberRef.set(marker);
@@ -193,7 +207,7 @@ test("saving unlocked decor stores only slot IDs and leaves reading records, XP 
   const saved = await saveReadingHideout(who("student"), payload(next));
   assert.deepEqual(saved.room, { ...next, revision: 1 });
   const stored = (await roomRef.get()).data();
-  assert.deepEqual(Object.keys(stored).sort(), ["arrange", "layout", "revision", "updatedAt", "version"]);
+  assert.deepEqual(Object.keys(stored).sort(), ["arrange", "layout", "revision", "shop", "skin", "updatedAt", "version"]);
   assert.deepEqual(stored.layout, next.layout);
   assert.ok(typeof stored.updatedAt.toMillis() === "number");
   assert.deepEqual((await mainRef.get()).data(), { state });
@@ -224,6 +238,7 @@ test("the server rejects locked items and forged XP, uid, URLs, slot names and v
 
 test("concurrent edits use revisions so one tab cannot overwrite a newer room", async () => {
   await mainRef.set({ state: highState() });
+  await ownAll();
   const result = await Promise.allSettled([
     saveReadingHideout(who("student"), payload(room({ rug: "rug-starlight" }))),
     saveReadingHideout(who("student"), payload(room({ desk: "desk-forest" }))),

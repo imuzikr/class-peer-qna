@@ -17,6 +17,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { backdropClose } from "@/lib/modal";
 import { formatTime } from "@/lib/dates";
 import { addPlazaComment, deletePlazaComment, editPlazaComment, subscribePlazaBook, subscribePlazaComments } from "@/lib/data/plaza";
+import { geulnyangText } from "@/lib/geulnyang";
 import { PLAZA_COMMENT_MAX, plazaCommentEdited, plazaDayLabel, plazaEntryForPlace, plazaFriends, plazaItems, plazaLogsNewestFirst, plazaNameLabel } from "@/lib/readingPlaza";
 
 const PLACES = { stall: { name: "가판대", description: "독서 발자국" }, shelf: { name: "책꽂이", description: "완독 감상" } };
@@ -131,13 +132,24 @@ function Comments({ classId, owner, bookId, myUid, isTeacher }) {
     return () => clearTimeout(timer);
   }, [confirmId]);
 
+  // 방금 댓글로 받은 글냥({ gain, left }) — 한 줄 알림(6초 뒤 사라짐)
+  const [gain, setGain] = useState(null);
+  useEffect(() => {
+    if (!gain) return undefined;
+    const timer = setTimeout(() => setGain(null), 6000);
+    return () => clearTimeout(timer);
+  }, [gain]);
+  useEffect(() => { setGain(null); }, [classId, owner, bookId]);
+
   async function submit() {
     const clean = text.trim();
     if (!clean || busy) return;
     setBusy(true); setError("");
     try {
-      await addPlazaComment(classId, owner, bookId, clean);
+      const result = await addPlazaComment(classId, owner, bookId, clean);
       setText("");
+      // 글냥 — 친구 책에 남긴 10자 이상 댓글에 5냥(하루 3개까지 · lib/geulnyang.js). 받았을 때만 한 줄로 알립니다.
+      setGain(result?.geulnyang?.gain > 0 ? result.geulnyang : null);
     } catch (e) {
       setError(e?.message || "댓글을 남기지 못했어요.");
     } finally { setBusy(false); }
@@ -222,6 +234,7 @@ function Comments({ classId, owner, bookId, myUid, isTeacher }) {
           onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }} />
         {/* 학생에게 — 고치거나 지운 댓글도 선생님이 볼 수 있다는 것을 미리 알립니다(선생님이 정한 말) */}
         {!isTeacher && <p className="plaza-comment-notice">모든 댓글은 선생님이 확인할 수 있습니다.</p>}
+        {gain && <p className="plaza-comment-gain" role="status">글냥 +{geulnyangText(gain.gain)} · {gain.left > 0 ? `오늘 ${gain.left}번 더 받을 수 있어요` : "오늘 받을 댓글 글냥을 모두 받았어요"}</p>}
         <div className="plaza-comment-send">
           <span className="reading-field-count">{text.length} / {PLAZA_COMMENT_MAX} · Ctrl+Enter로 보내기</span>
           <button type="button" className="btn-primary" disabled={busy || !text.trim()} onClick={submit}>{busy ? "보내는 중…" : "댓글 남기기"}</button>

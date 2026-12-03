@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { GEULNYANG_ICONS, geulnyangEarned, geulnyangText } from "@/lib/geulnyang";
+import { GEULNYANG_CHANGED_EVENT, fetchGeulnyangBrief } from "@/lib/data/geulnyang";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { bookInfoUrl, bookPagesFloor, bookTitleDrifted, coversWholeBook, deriveReading, initialReadingState, kstToday, READING_BADGES, wholeBookReviewPlan } from "@/lib/reading";
@@ -296,6 +298,29 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
     }
   }, [raw, initialBookId]);
 
+  // 가진 글냥(책 봄의 화폐 — lib/geulnyang.js) — 개인 아지트를 켠 반의 학생 화면(본인 · 선생님이 고른 학생)에만.
+  // 독서로 번 글냥은 이미 받은 서재 요약으로 세고, 따로 받은 것 − 쓴 것(net)만 서버에 한 번 묻습니다(접근 확인 + 지갑 1건).
+  // 다시 묻는 때 — 학생이 바뀔 때 · 책꽂이 탭으로 돌아올 때(광장의 댓글 · 아지트의 구입 뒤) · 지갑이 바뀌었다는 알림(구입 · 과일 바꾸기).
+  // 주기적으로 묻지 않습니다. 못 받으면 그 줄을 그리지 않습니다(책 봄은 그대로).
+  const [purse, setPurse] = useState(null);
+  const [purseTick, setPurseTick] = useState(0);
+  const purseOn = !!hideoutOn && !!classId && !!viewUid && (readOnly || ownStudent);
+  const onShelf = tab !== "plaza" && tab !== "hideout";
+  useEffect(() => {
+    if (!purseOn) return undefined;
+    const again = () => setPurseTick((n) => n + 1);
+    window.addEventListener(GEULNYANG_CHANGED_EVENT, again);
+    return () => window.removeEventListener(GEULNYANG_CHANGED_EVENT, again);
+  }, [purseOn]);
+  useEffect(() => {
+    if (!purseOn) { setPurse(null); return undefined; }
+    if (!onShelf) return undefined;
+    let live = true;
+    fetchGeulnyangBrief(classId, readOnly ? viewUid : null).then((value) => { if (live) setPurse({ uid: viewUid, net: Number(value?.net) || 0 }); })
+      .catch(() => { if (live) setPurse(null); });
+    return () => { live = false; };
+  }, [purseOn, onShelf, classId, viewUid, readOnly, purseTick]);
+
   useEffect(() => {
     setRaw(null); setLoading(true); setError(""); setDialog(null); setConfirm(null);
     if (!classId || !viewUid) { setLoading(false); return undefined; }
@@ -438,13 +463,21 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   // 그리지 않습니다(선생님 요청 · 2026년 11월 — 교사 쪽을 먼저 걷었고 학생 쪽도 같게. 한때 그 덩이가 카드 높이를 정해 캐릭터 · 펫 카드
   // 아래위가 비었음 · 되살리지 마세요). 학생 책 봄에는 머리말 줄이 없습니다 — '책 봄' 제목은 걷었고(상단바의 '책 봄'이 말함), 반 이름
   // (반 고르개) · '출석하기'만 이 카드의 통계 위 한 줄(classControls)로 섭니다(선생님 요청 · 2026년 11월).
+  // 지금 가진 글냥 — 독서로 번 글냥(서재 요약) + 따로 받은 것 − 쓴 것. 아직 못 받았으면 null(그리지 않음)
+  const geulnyangNow = purseOn && raw && !loading && purse?.uid === viewUid ? Math.max(0, geulnyangEarned(stats).total + purse.net) : null;
   const intro = (
     <div className={`reading-intro reading-intro--profile ${readOnly ? "reading-intro--teacher" : "reading-intro--student"}${ownStudent ? " has-profile" : ""}${showPet ? " has-pet" : ""}`}>
       <div className="reading-intro-main">
       {/* 학생 본인 — 반 이름(여러 반이면 반 고르개) · '출석하기'가 통계(독서 레벨) 위에 섭니다(책방 페이지가 넘김 · 선생님 요청 · 2026년 11월).
           머리말 줄의 '책 봄' 제목은 걷었습니다. 통계 칸의 남는 높이 안에 서서 카드를 높이지 않습니다(넓은 화면 — 높이는 세 카드가 정함). */}
-      {ownStudent && classControls && <div className="reading-intro-class">{classControls}</div>}
-      {raw && !loading ? <ReadingSummary stats={stats} compact /> : <p className="reading-intro-loading" role="status">{loading ? "독서 기록을 불러오고 있어요." : "독서 정보를 불러오지 못했어요."}</p>}
+      {/* 가진 글냥(선생님 요청 · 2026년 12월) — **카드를 높이지 않는 자리**에 섭니다: 학생 본인은 반 이름 · '출석하기' 줄의 오른쪽 끝,
+          선생님이 학생을 볼 때는 '누적 독서량' 칸의 딸림글 자리(ReadingSummary의 geulnyang). 한때 통계 아래 제 줄에 두었더니 카드가
+          26px 높아져 캐릭터 · 펫 카드 아래위가 비었습니다(실측) — 제 줄을 만들지 마세요. 반 친구에게는 보이지 않는 값입니다. */}
+      {ownStudent && (classControls || geulnyangNow != null) && <div className="reading-intro-class">{classControls}
+        {geulnyangNow != null && <span className="reading-intro-geulnyang" aria-label={`가진 글냥 ${geulnyangText(geulnyangNow)}`}>
+          <img src={GEULNYANG_ICONS.coin} alt="" width={16} height={16} draggable={false} />{geulnyangText(geulnyangNow)}</span>}
+      </div>}
+      {raw && !loading ? <ReadingSummary stats={stats} compact geulnyang={readOnly ? geulnyangNow : null} /> : <p className="reading-intro-loading" role="status">{loading ? "독서 기록을 불러오고 있어요." : "독서 정보를 불러오지 못했어요."}</p>}
       </div>
       {(ownStudent || readOnly) && <div className="reading-intro-side">
         {/* 대표 뱃지 — 뱃지가 있으면 **카드가 단추**입니다(선생님 요청 · 2026년 12월 — 누르면 뱃지 상세 창. 성장·뱃지 창에서
@@ -537,10 +570,13 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   </section></ReadingErrorContext.Provider>;
 }
 
-function ReadingSummary({ stats, compact = false }) {
+// geulnyang — [선생님이 학생을 볼 때] 그 학생이 가진 글냥(숫자 · 없으면 null). '누적 독서량' 칸의 딸림글 자리에 섭니다(칸을 늘리지 않음).
+function ReadingSummary({ stats, compact = false, geulnyang = null }) {
   return <div className={`reading-summary${compact ? " reading-summary--compact" : ""}`} aria-label="학생 독서 활동 정보">
     <div className="reading-level"><span>독서 레벨</span><strong><small>Lv.</small>{stats.level}</strong><div className="reading-progress" role="progressbar" aria-label={stats.maxLevel ? "최고 레벨" : "다음 레벨까지"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(stats.progress || 0)}><i style={{ width: `${stats.progress || 0}%` }} /></div><span>{stats.maxLevel ? `${number(stats.xp)} EXP · 최고 레벨` : `${number(stats.xp)} / ${number(stats.nextXp)} EXP`}</span></div>
-    <div><span>누적 독서량</span><strong>{number(stats.totalPages)}<small>쪽</small></strong><span>기록한 페이지가 경험치로</span></div>
+    <div><span>누적 독서량</span><strong>{number(stats.totalPages)}<small>쪽</small></strong>{geulnyang != null
+      ? <span className="reading-summary-geulnyang" aria-label={`가진 글냥 ${geulnyangText(geulnyang)}`}>가진 글냥 <img src={GEULNYANG_ICONS.coin} alt="" width={12} height={12} draggable={false} />{geulnyangText(geulnyang)}</span>
+      : <span>기록한 페이지가 경험치로</span>}</div>
     <div><span>완독한 책</span><strong>{number(stats.totalBooks)}<small>권</small></strong><span>다음 목표는 3권, 그리고 5권</span></div>
     <div><span>지금 이어가는 독서</span><strong>{number(stats.currentStreak)}<small>일</small></strong><span>최장 {number(stats.longestStreak)}일 연속</span></div>
   </div>;

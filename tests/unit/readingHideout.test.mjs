@@ -17,7 +17,9 @@ test("every student starts with a furnished room and display surfaces before rew
   assert.deepEqual(validateHideoutLayout(room.layout, { level: 1 }), room.layout);
 });
 
-test("the approved120 reward designs unlock by reading level, with four equal theme choices", () => {
+// 2026년 12월 — 소품은 글냥으로 삽니다(lib/geulnyang.js). 한때 독서 레벨 1~10마다 세 종류씩 누구에게나 열렸는데,
+// 이제 레벨이 높아도 **산 소품만** 놓습니다(카탈로그의 stage는 묶음의 차례로만 남음).
+test("the approved120 designs are bought, never opened by level alone — four equal theme choices per slot", () => {
   assert.equal(HIDEOUT_ITEMS.filter((entry) => entry.stage > 0).length, 120);
   for (let level = 1; level <= 10; level++) {
     const categories = HIDEOUT_SLOTS.filter((entry) => entry.stage === level);
@@ -26,35 +28,38 @@ test("the approved120 reward designs unlock by reading level, with four equal th
       const choices = HIDEOUT_ITEMS.filter((entry) => entry.slot === category.id && entry.stage > 0);
       assert.equal(choices.length, 4);
       for (const entry of choices) {
-        assert.equal(isHideoutItemUnlocked(entry.id, { level }), true);
-        if (level > 1) assert.equal(isHideoutItemUnlocked(entry.id, { level: level - 1 }), false);
+        assert.ok(entry.price > 0, entry.id);
+        assert.equal(isHideoutItemUnlocked(entry.id, { level: 10 }), false, "레벨만으로는 열리지 않음");
+        assert.equal(isHideoutItemUnlocked(entry.id, { level: 1, owned: [entry.id] }), true);
       }
     }
   }
   assert.equal(HIDEOUT_THEMES.length, 4);
-  assert.equal(isHideoutItemUnlocked({ id: "bed-starlight", unlock: {} }, { level: 1 }), false);
+  assert.equal(isHideoutItemUnlocked({ id: "bed-starlight", price: 0 }, { level: 1 }), false, "화면이 보낸 값이 아니라 카탈로그의 값으로 판정");
 });
 
 test("saving rejects locked furniture, another slot, missing slots and unknown properties", () => {
   const layout = { ...HIDEOUT_DEFAULT_LAYOUT, bed: "bed-starlight" };
-  assert.throws(() => validateHideoutLayout(layout, { level: 3 }), { code: "reading/hideout-locked" });
-  assert.equal(validateHideoutLayout(layout, { level: 4 }).bed, "bed-starlight");
-  assert.throws(() => validateHideoutLayout({ ...layout, bed: "desk-forest" }, { level: 10 }));
-  assert.throws(() => validateHideoutLayout({ ...layout, bed: null }, { level: 10 }));
+  const bought = { level: 1, owned: ["bed-starlight"] };
+  assert.throws(() => validateHideoutLayout(layout, { level: 10 }), { code: "reading/hideout-locked" });
+  assert.equal(validateHideoutLayout(layout, bought).bed, "bed-starlight");
+  assert.throws(() => validateHideoutLayout({ ...layout, bed: "desk-forest" }, bought));
+  assert.throws(() => validateHideoutLayout({ ...layout, bed: null }, bought));
   const missing = { ...layout };delete missing.clock;
-  assert.throws(() => validateHideoutLayout(missing, { level: 10 }));
-  assert.throws(() => validateHideoutLayout({ ...layout, position: { x: 1, y: 2 } }, { level: 10 }));
-  assert.throws(() => validateHideoutLayout({ ...layout, bed: "not-an-item" }, { level: 10 }));
+  assert.throws(() => validateHideoutLayout(missing, bought));
+  assert.throws(() => validateHideoutLayout({ ...layout, position: { x: 1, y: 2 } }, bought));
+  assert.throws(() => validateHideoutLayout({ ...layout, bed: "not-an-item" }, bought));
 });
 
 test("verified teacher eligibility opens the catalogue without a fabricated reading level or badges", () => {
   const teacher = hideoutProgress({ level: 50, earnedBadges: ["book-1"] }, { teacher: true });
   assert.deepEqual(teacher, { level: 1, earnedBadgeIds: [], teacher: true });
-  assert.deepEqual(hideoutProgress({ level: 1, teacher: true }), { level: 1, earnedBadgeIds: [] }, "ordinary progress never infers a teacher role from summary input");
+  assert.deepEqual(hideoutProgress({ level: 1, teacher: true }), { level: 1, earnedBadgeIds: [], owned: [] }, "ordinary progress never infers a teacher role from summary input");
   for (const item of HIDEOUT_ITEMS) assert.equal(isHideoutItemUnlocked(item.id, teacher), true);
   const layout = { ...HIDEOUT_DEFAULT_LAYOUT, rug: "rug-starlight", "book-trophy": "book-trophy-starlight" };
   assert.deepEqual(validateHideoutLayout(layout, teacher), layout);
   assert.deepEqual(normalizeHideoutRoom({ version: 2, layout, revision: 2 }, teacher).layout, layout);
+  assert.equal(normalizeHideoutRoom({ version: 2, layout, skin: "starlight" }, teacher).skin, "starlight", "선생님은 방 배경도 그냥 씀");
   assert.equal(normalizeHideoutRoom({ version: 2, layout }, hideoutProgress({ level: 1 })).layout["book-trophy"], null);
   assert.equal(isHideoutItemUnlocked("not-a-real-item", teacher), false);
   assert.throws(() => validateHideoutLayout({ ...layout, rug: "desk-forest" }, teacher));
@@ -84,7 +89,7 @@ test("layout validation never evaluates accessor values or inherited item IDs", 
 test("every full theme uses the approved sizes and supported empty shelves without duplicated ornaments", () => {
   for (const theme of HIDEOUT_THEMES) {
     const layout = Object.fromEntries(HIDEOUT_SLOTS.map((entry) => [entry.id, `${entry.id}-${theme.id}`]));
-    const valid = validateHideoutLayout(layout, { level: 10 });
+    const valid = validateHideoutLayout(layout, { level: 10, owned: Object.values(layout) });
     const props = hideoutSceneProps(valid);
     assert.equal(props.length, 31);
     const find = (id) => props.find((entry) => entry.category === id);
@@ -148,8 +153,8 @@ test("바닥 가구 여섯 — 예전 자리 이름 · 레벨 그대로, 바닥�
       const item = HIDEOUT_ITEMS.find((entry) => entry.id === `${slotId}-${theme.id}`);
       assert.equal(item.name, `${theme.name} ${want.label}`);
       assert.equal(item.src, `/reading-hideout/items/${want.folder}/${theme.id}.webp`);
-      assert.equal(isHideoutItemUnlocked(item.id, { level: want.stage }), true);
-      assert.equal(isHideoutItemUnlocked(item.id, { level: want.stage - 1 }), false);
+      assert.equal(isHideoutItemUnlocked(item.id, { level: 10 }), false);
+      assert.equal(isHideoutItemUnlocked(item.id, { level: 1, owned: [item.id] }), true);
     }
   }
   for (const theme of HIDEOUT_THEMES) {
@@ -163,9 +168,9 @@ test("바닥 가구 여섯 — 예전 자리 이름 · 레벨 그대로, 바닥�
       assert.ok(prop.x - prop.width / 2 >= 0 && prop.x + prop.width / 2 <= 1536 && prop.y - prop.height >= 0 && prop.y <= 1024, `${theme.id} · ${slotId}`);
     }
   }
-  // 저장해 둔 옛 방(예전 소품 id) — 그대로 받아 새 가구로
+  // 저장해 둔 옛 방(예전 소품 id) — 가진 소품이면 그대로 받아 새 가구로
   const saved = { layout: { ...HIDEOUT_DEFAULT_LAYOUT, "pencil-caddy": "pencil-caddy-forest", "desk-calendar": "desk-calendar-coastal" }, revision: 3 };
-  const room = normalizeHideoutRoom(saved, { level: 8 });
+  const room = normalizeHideoutRoom(saved, { level: 8, owned: ["pencil-caddy-forest", "desk-calendar-coastal"] });
   assert.equal(room.layout["pencil-caddy"], "pencil-caddy-forest");
   assert.equal(room.layout["desk-calendar"], "desk-calendar-coastal");
   assert.equal(room.revision, 3);

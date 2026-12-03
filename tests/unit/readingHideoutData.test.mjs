@@ -2,7 +2,8 @@ import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { deriveReading, hideoutOn, initialReadingState, kstToday } from "../../lib/reading.js";
-import { hideoutProgress, normalizeHideoutRoom, sameHideoutArrange, validateHideoutLayout } from "../../lib/readingHideout.js";
+import { HIDEOUT_ITEMS, HIDEOUT_SKINS, hideoutProgress, normalizeHideoutRoom, sameHideoutArrange, validateHideoutLayout, validateHideoutSkin } from "../../lib/readingHideout.js";
+import { normalizeWallet, walletBalance, walletView } from "../../lib/geulnyang.js";
 import { settleHideoutArrange, validateHideoutArrange } from "../../lib/readingHideoutArrange.js";
 import { petGrowthOfSummary } from "../../lib/readingPet.js";
 
@@ -18,6 +19,10 @@ async function demo({ lowLevel = false } = {}) {
   const mock = { classes: [cls], demoUsers: [{ uid: "student-a", role: "student" }, { uid: "student-b", role: "student" }],
     memberships: ["student-a", "student-b"].map((uid) => ({ uid, classId: "class" })) };
   const suspended = new Set();
+  // 글냥 가게(2026년 12월) — 학생은 산 소품만 놓습니다. 보통의 시험 학생(student-a)은 가게의 물건을 모두 가진 것으로 두고,
+  // lowLevel이면 아무것도 사지 않은 지갑입니다(다른 학생 · 학생이 된 선생님도 빈 지갑).
+  const everything = [...HIDEOUT_ITEMS.filter((item) => item.price).map((item) => item.id), ...HIDEOUT_SKINS.filter((skin) => skin.price).map((skin) => skin.shopId)];
+  const wallets = new Map(lowLevel ? [] : [["student-a", { owned: everything }]]);
   const state = lowLevel ? initialReadingState() : {
     ...initialReadingState(),
     books: [{ id: "book", title: "공간을 꾸미는 독서", totalPages: 10000 }],
@@ -33,7 +38,8 @@ async function demo({ lowLevel = false } = {}) {
     mock, hideoutOn,
     demoSuspendedSet: () => suspended,
     isTeacher: (value) => value.role === "teacher" || value.role === "admin",
-    deriveReading, hideoutProgress, normalizeHideoutRoom, validateHideoutLayout, petGrowthOfSummary,
+    deriveReading, hideoutProgress, normalizeHideoutRoom, validateHideoutLayout, validateHideoutSkin, petGrowthOfSummary,
+    walletBalance, walletView, demoWallet: (uid) => normalizeWallet(wallets.get(uid)),
     sameHideoutArrange, settleHideoutArrange, validateHideoutArrange,
     demoReadingAccess: (classId, targetUid) => {
       const selected = mock.classes.find((entry) => entry.id === classId);
@@ -46,10 +52,10 @@ async function demo({ lowLevel = false } = {}) {
     demoReadingState: (uid) => { stateReads.push(uid); return state; },
     readingRequest: () => { throw new Error("Unexpected network request"); },
   };
-  const injected = `const { isFirebaseConfigured, mock, hideoutOn, demoSuspendedSet, isTeacher, deriveReading, hideoutProgress, normalizeHideoutRoom, validateHideoutLayout, petGrowthOfSummary, sameHideoutArrange, settleHideoutArrange, validateHideoutArrange, demoReadingAccess, demoReadingState, readingRequest } = globalThis.__hideoutDataFixture;\n`
+  const injected = `const { isFirebaseConfigured, mock, hideoutOn, demoSuspendedSet, isTeacher, deriveReading, hideoutProgress, normalizeHideoutRoom, validateHideoutLayout, validateHideoutSkin, petGrowthOfSummary, walletBalance, walletView, demoWallet, sameHideoutArrange, settleHideoutArrange, validateHideoutArrange, demoReadingAccess, demoReadingState, readingRequest } = globalThis.__hideoutDataFixture;\n`
     + source.replace(/^import .+ from "[^"]+";\n/gm, "") + `\n// instance ${serial++}`;
   const module = await import(`data:text/javascript;base64,${Buffer.from(injected).toString("base64")}`);
-  return { module, values, cls, mock, suspended, stateReads, blockWrite: (on) => { blockWrite = on; }, switchUser: (uid, role = "student") => { user = { uid, role }; } };
+  return { module, values, cls, mock, suspended, stateReads, wallets, blockWrite: (on) => { blockWrite = on; }, switchUser: (uid, role = "student") => { user = { uid, role }; } };
 }
 after(() => { delete globalThis.window; delete globalThis.__hideoutDataFixture; });
 
@@ -280,4 +286,41 @@ test("체험반 — 가구 위에 올린 소품({ on, at, flip })을 저장 · �
   await assert.rejects(() => data.saveReadingHideout("class", { ...onDesk.room, arrange: { "ledge-left": { x: 665, y: 200 }, plant: { on: "ledge-left", at: 500 } } }),
     (e) => e.code === "reading/hideout-arrange" && /천장/.test(e.message));
   assert.deepEqual((await data.fetchReadingHideout("class")).room.arrange, onDesk.room.arrange);
+});
+
+test("체험반 — 글냥 가게: 산 소품 · 산 방 배경만 저장되고, 본인에게는 지갑 · 선생님에게는 가진 글냥이 함께 옴", async () => {
+  const env = await demo({ lowLevel: true });
+  const { module: data } = env;
+  const first = await data.fetchReadingHideout("class");
+  assert.equal(first.room.skin, "basic");
+  assert.deepEqual(first.progress.owned, []);
+  assert.equal(first.wallet.balance, 0);
+  assert.deepEqual(first.wallet.recent, [], "아지트 응답의 지갑은 내역 없이(가게가 쓰는 값만)");
+  // 사지 않은 소품 · 방 배경은 거절
+  await assert.rejects(() => data.saveReadingHideout("class", { ...first.room, layout: { ...first.room.layout, rug: "rug-forest" } }), (e) => e.code === "reading/hideout-locked" && /잎사귀 러그/.test(e.message));
+  await assert.rejects(() => data.saveReadingHideout("class", { ...first.room, skin: "forest" }), (e) => e.code === "reading/hideout-locked" && /숲속 오두막/.test(e.message));
+  await assert.rejects(() => data.saveReadingHideout("class", { ...first.room, skin: "없는방" }), (e) => e.code === "reading/invalid-hideout");
+  // 산 뒤에는 놓고 저장 · 방 배경만 바꿔도 저장(revision이 오름)
+  env.wallets.set("student-a", { owned: ["rug-forest", "skin-forest"], spent: 920, bonus: 1000 });
+  const mine = await data.fetchReadingHideout("class");
+  assert.deepEqual(mine.progress.owned, ["rug-forest", "skin-forest"]);
+  assert.equal(mine.wallet.balance, 80);
+  const saved = await data.saveReadingHideout("class", { ...mine.room, layout: { ...mine.room.layout, rug: "rug-forest" } });
+  assert.equal(saved.room.revision, 1);
+  const skinned = await data.saveReadingHideout("class", { ...saved.room, skin: "forest" });
+  assert.equal(skinned.room.revision, 2);
+  assert.equal((await data.fetchReadingHideout("class")).room.skin, "forest");
+  // 방 배경을 모르는 옛 화면의 요청(칸 없음)은 저장된 배경 그대로
+  const { skin: _skin, ...old } = skinned.room;
+  assert.equal((await data.saveReadingHideout("class", old)).room.skin, "forest");
+  // 선생님이 학생의 방을 볼 때 — 지갑 대신 가진 글냥 숫자 하나
+  env.switchUser("teacher", "teacher");
+  const view = await data.fetchReadingHideout("class", "student-a");
+  assert.equal(view.geulnyang, 80);
+  assert.equal("wallet" in view, false);
+  assert.equal(view.room.skin, "forest");
+  // 선생님 본인의 방 — 지갑이 없고 모든 방 배경을 그냥 씀
+  const own = await data.fetchReadingHideout("class");
+  assert.equal("wallet" in own, false);
+  assert.equal((await data.saveReadingHideout("class", { ...own.room, skin: "coastal" })).room.skin, "coastal");
 });
