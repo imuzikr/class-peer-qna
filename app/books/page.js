@@ -106,8 +106,6 @@ const ReadingHub = dynamic(() => import("@/components/reading/ReadingHub"), { ss
 const TeacherReadingView = dynamic(() => import("@/components/reading/TeacherReadingView"), { ssr: false, loading: readingLoading });
 const ReadingLeaderboard = dynamic(() => import("@/components/reading/ReadingLeaderboard"), { ssr: false, loading: readingLoading });
 const ReadingBadgeButton = dynamic(() => import("@/components/reading/ReadingBadgeButton"), { ssr: false, loading: () => null });
-// 글냥 지갑 — 개인 아지트를 켠 반의 학생에게만, 성장·뱃지 단추 옆에(배움나눔의 동그라미는 행성이 가득 — GEULNYANG.md)
-const GeulnyangWalletButton = dynamic(() => import("@/components/reading/GeulnyangWalletButton"), { ssr: false, loading: () => null });
 const AdminSettingsPanel = dynamic(() => import("@/components/AdminSettingsPanel"), { ssr: false, loading: readingLoading });
 // 선생님의 '모두 교실로 · 모두 광장으로' 알림 띠 — 교실을 켠 반의 책 나눔 · 리더보드에서만 답니다
 const ClassMoveBanner = dynamic(() => import("@/components/reading/ClassMoveBanner"), { ssr: false, loading: () => null });
@@ -1192,8 +1190,7 @@ function BooksPageInner() {
             <ReadingHub key={`${classId}:${myUid}`} classId={classId} user={user} isTeacher={admin} bookSearchOn={bookSearchEnabled(currentClass)} petOn={petOn}
               petFeed={petFeed} myFruit={myFruit} petPreview={petPreview}
               plazaOn={plazaOpenHere} hideoutOn={hideoutOn(currentClass)} talkOn={plazaTalkOn(currentClass)} characterOn={characterOn} classroom={classroomProps}
-              plazaCall={plazaCall} classControls={<>{readingClassControls}<ReadingBadgeButton /></>}
-              purseSlot={hideoutOn(currentClass) ? (amount) => <GeulnyangWalletButton classId={classId} amount={amount} /> : null} rankingTab={stageOpen(2)}
+              plazaCall={plazaCall} classControls={<>{readingClassControls}<ReadingBadgeButton /></>} rankingTab={stageOpen(2)}
               activities={liveActivities} onOpenActivity={goToActivity} activitiesOn
               initialBookId={searchParams.get("book")} initialTab={searchParams.get("tab") || "library"} onTabChange={syncReadingTab}
               onDisabled={() => patchBooksQuery({ area: null }, { replace: true })} />

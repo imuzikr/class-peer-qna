@@ -212,7 +212,7 @@ function Modal({ title, onClose, children, wide = false, busy = false }) {
 // 활동은 지우지 않습니다 — 칸만 감추고 값은 그대로 저장됩니다(다시 켜면 그대로).
 // introApart · introSlot — 교사 책 나눔(TeacherReadingView)이 소개 카드를 명단 위 맨 윗줄(introSlot)에 띄우게 합니다(선생님 요청 ·
 //   2026년 11월). introApart인데 자리가 아직 없으면 카드를 그리지 않습니다(한 번 그렸다가 옮겨 가며 깜빡이지 않게).
-export default function ReadingHub({ classId, user, isTeacher = false, bookSearchOn = false, petOn = false, plazaOn = false, hideoutOn = false, talkOn = false, characterOn = true, rankingTab = true, onDisabled, activities = [], onOpenActivity, activitiesOn = true, initialBookId = null, initialTab = "library", student = null, classroom = null, plazaCall = 0, petFeed = null, myFruit = 0, petPreview = false, teacherTools = null, onOpenOwnHideout = null, onOpenHideoutGallery = null, onTabChange = null, introApart = false, introSlot = null, classControls = null, purseSlot = null }) {
+export default function ReadingHub({ classId, user, isTeacher = false, bookSearchOn = false, petOn = false, plazaOn = false, hideoutOn = false, talkOn = false, characterOn = true, rankingTab = true, onDisabled, activities = [], onOpenActivity, activitiesOn = true, initialBookId = null, initialTab = "library", student = null, classroom = null, plazaCall = 0, petFeed = null, myFruit = 0, petPreview = false, teacherTools = null, onOpenOwnHideout = null, onOpenHideoutGallery = null, onTabChange = null, introApart = false, introSlot = null, classControls = null }) {
   // student가 있으면 교사가 그 학생의 책 나눔을 보는 읽기 전용 화면입니다(선생님 결정 — 감상·발자국까지 전부 보임).
   const readOnly = !!student?.uid;
   const viewUid = readOnly ? student.uid : user?.uid;
@@ -513,10 +513,8 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
       {/* 가진 글냥(선생님 요청 · 2026년 12월) — **카드를 높이지 않는 자리**에 섭니다: 학생 본인은 반 이름 · '출석하기' 줄의 오른쪽 끝,
           선생님이 학생을 볼 때는 '누적 독서량' 칸의 딸림글 자리(ReadingSummary의 geulnyang). 한때 통계 아래 제 줄에 두었더니 카드가
           26px 높아져 캐릭터 · 펫 카드 아래위가 비었습니다(실측) — 제 줄을 만들지 마세요. 반 친구에게는 보이지 않는 값입니다. */}
-      {ownStudent && (classControls || geulnyangNow != null || purseSlot) && <div className="reading-intro-class">{classControls}
-        {/* 배움나눔 — 가진 글냥 알약 대신 그 값을 단 '글냥 지갑' 단추(purseSlot · app/books/page.js — 같은 줄에 단추 둘과 알약이
-            함께 서면 알약이 제 줄로 내려가 카드가 높아짐) */}
-        {purseSlot ? purseSlot(geulnyangNow) : geulnyangNow != null && <span className="reading-intro-geulnyang" aria-label={`가진 글냥 ${geulnyangText(geulnyangNow)}`}>
+      {ownStudent && (classControls || geulnyangNow != null) && <div className="reading-intro-class">{classControls}
+        {geulnyangNow != null && <span className="reading-intro-geulnyang" aria-label={`가진 글냥 ${geulnyangText(geulnyangNow)}`}>
           <img src={GEULNYANG_ICONS.coin} alt="" width={16} height={16} draggable={false} />{geulnyangText(geulnyangNow)}</span>}
       </div>}
       {raw && !loading ? <ReadingSummary stats={stats} compact geulnyang={readOnly ? geulnyangNow : null} /> : <p className="reading-intro-loading" role="status">{loading ? "독서 기록을 불러오고 있어요." : "독서 정보를 불러오지 못했어요."}</p>}

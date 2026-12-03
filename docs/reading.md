@@ -125,11 +125,10 @@
 - **지갑은 서버만** 읽고 씁니다(`users/{uid}/reading/wallet` · `/api/reading/wallet`). 사기 · 과일 바꾸기 · 댓글 · TOP 3의 글냥은 모두
   서버 트랜잭션입니다. **규칙 · 색인 · Realtime Database는 바뀌지 않습니다 — 배포는 앱만.** 학생 탈퇴 때는 `functions/index.js`가
   `users/{uid}/reading`을 통째로 지우므로 지갑도 함께 지워집니다(책이을의 탈퇴 정리 파일 고침은 가져오지 않음).
-- **책이을과 다른 것 하나 — 글냥 지갑은 책 나눔의 단추**입니다. 책이을은 떠 있는 동그라미의 행성인데, 배움나눔의 동그라미는 행성이
-  가득해(하나 더하면 서로 겹침) '성장·뱃지'처럼 학생 소개 카드의 반 이름 줄, 성장·뱃지 단추 옆에 '글냥 지갑' 단추를 둡니다
-  (`components/reading/GeulnyangWalletButton.jsx` — 학생만 · 개인 아지트를 켠 반만). 두 창은 같은 자리(오른쪽 아래)라 한 번에 하나만
-  보입니다(`ReadingBadgeButton`의 `HUB_DOCK_OPEN_EVENT`). 그래서 `components/FloatingHub.jsx` · `TopNav.jsx` · `lib/hubPlace.js`는
-  책이을의 지갑 행성 고침을 가져오지 않았습니다.
+- **글냥 지갑은 떠 있는 동그라미의 행성**입니다(책이을과 같음) — 배움나눔에서는 **한때 투표가 서던 자리**입니다(선생님 요청 ·
+  2026년 12월 — 투표는 걷음, `docs/realtime.md`의 '투표 — 걷었습니다'). 학생에게만, 개인 아지트를 켠 반에서만 섭니다
+  (`components/FloatingHub.jsx`의 `walletOn` ← `TopNav`). 한때 책 나눔 학생 소개 카드의 단추였는데 걷었습니다 — 소개 카드의 가진 글냥은
+  책이을과 같은 알약입니다.
 - 소품 상점 배경 고치기(`scripts/plaza-shop-site.mjs`)는 `public/reading-plaza/plaza.webp`를 제자리에서 고치는 한 번짜리 스크립트입니다 —
   배움나눔에는 도트 묶음을 다시 굽는 스크립트가 없어, 배경을 새로 받으면 이것을 한 번 다시 돌립니다.
 

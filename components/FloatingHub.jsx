@@ -4,10 +4,11 @@
 // 떠 있는 동그라미 — 메신저와 자주 여는 기능을 한 손에
 // -------------------------------------------------------------
 // 화면 오른쪽 아래의 작은 동그라미(56px). 누르면 **큰 원으로 펼쳐지며**
-// 기능 일곱 개가 둘레에 섭니다 — 메신저 · 돌발 퀴즈 · 투표 · 수업 노트 · 출석 ·
-// 리포트 · 과일 바구니(교사는 메신저 · 돌발 퀴즈 · 투표 · 출석 관리 · 수업 관리 ·
-// 학생 분석 · 과일 바구니). 투표는 한때 KWLS가 서던 자리입니다 — KWLS는 동그라미에서
-// 걷었고(선생님 요청) 공부방 머리말의 'KWLS 차트'로 엽니다.
+// 기능이 둘레에 섭니다 — 메신저 · 돌발 퀴즈 · 글냥 지갑 · 수업 노트 · 출석 ·
+// 리포트 · 과일 바구니(교사는 메신저 · 돌발 퀴즈 · 출석 관리 · 수업 관리 ·
+// 학생 분석 · 과일 바구니). 글냥 지갑은 학생에게만, 개인 아지트를 켠 반에서만 섭니다(walletOn).
+// 그 자리는 한때 투표였고(선생님 요청 · 2026년 12월 — 투표는 앱에서 걷음, docs/realtime.md),
+// 그 전에는 KWLS였습니다(KWLS는 공부방 머리말의 'KWLS 차트'로 엶).
 //
 // [모양은 행성 궤도]
 // 가운데 해(고른 기능의 설명) 둘레의 궤도에 작은 행성(동그라미) 여섯이
@@ -18,13 +19,13 @@
 // 이모지 대신 이미 그 기능을 가리키는 그림을 씁니다(components/StatusIcons.jsx)
 // — 메신저는 상단바 '질문방'의 말풍선(IconAnswer — 로고는 가운데 해의 기본 그림), 수업 노트는 IconRecord, 리포트는 IconReport,
 // 학생 분석은 '선생님 대시보드'의 IconTeacher, 수업 관리는 IconBlackboard,
-// 투표는 막대 그림(PollParts의 IconPoll), 출석은 IconCheck. 과일 바구니는 바구니 창의 그림
+// 글냥 지갑은 선생님이 주신 도트 돈주머니, 출석은 IconCheck. 과일 바구니는 바구니 창의 그림
 // (`public/fruit-basket.webp`)을 작게 — 원을 펼쳤을 때만 그려 처음 화면에서
 // 그림을 받지 않습니다.
 //
 // [기능은 '그 자리로 데려다 주기']
-// 메신저만 이 자리에서 창을 엽니다. 돌발 퀴즈 · 투표는 창 이벤트로 그 조각을
-// 부르고(PopQuizButton · PollCenter), 나머지는 이미 공부방에 있는 창을
+// 메신저와 글냥 지갑만 이 자리에서 창을 엽니다(둘은 같은 자리 — 한 번에 하나). 돌발 퀴즈는 창 이벤트로 그 조각을
+// 부르고(PopQuizButton), 나머지는 이미 공부방에 있는 창을
 // 주소로 엽니다(`/study?open=notes|attendance|fruit` — 공부방이 열고
 // 주소를 지웁니다). 같은 창을 여기에 한 벌 더 만들면 두 곳이 어긋납니다.
 //
@@ -67,8 +68,21 @@ import {
   IconQuizMemo,
 } from "./StatusIcons";
 import { POPQUIZ_OPEN_EVENT } from "./PopQuizButton";
-import PollCenter, { POLL_OPEN_EVENT } from "./PollCenter";
-import { IconPoll } from "./PollParts";
+import dynamic from "next/dynamic";
+import HubPanel from "./HubPanel";
+import { GEULNYANG_ICONS } from "@/lib/geulnyang";
+import { HUB_DOCK_OPEN_EVENT } from "@/lib/hubDock";
+import "./reading/badge-dock.css";
+
+function WalletLoading() {
+  return (
+    <HubPanel title="글냥 지갑" sub="여는 중…" busy>
+      <div className="hub-panel-body"><p className="hub-panel-note" role="status">글냥 지갑을 여는 중이에요.</p></div>
+    </HubPanel>
+  );
+}
+// 지갑 창의 코드는 누를 때만 내려받습니다(모든 화면의 첫 묶음에 안 실리게)
+const GeulnyangWalletPanel = dynamic(() => import("./reading/GeulnyangWalletPanel"), { ssr: false, loading: WalletLoading });
 
 function FruitBasketPic({ show }) {
   if (!show) return <span className="hub-basket-pic" />;
@@ -78,7 +92,8 @@ const ICONS = {
   // 메신저는 상단바 '질문방'의 말풍선(IconAnswer) — 로고(말풍선 둘)는 가운데 해의
   // 기본 그림이라, 같은 그림을 쓰면 메신저 행성과 해가 구별되지 않았습니다(선생님 요청).
   msg: () => <IconAnswer size={28} />,
-  poll: () => <IconPoll size={27} />,
+  // 글냥 지갑 — 선생님이 주신 도트 돈주머니(투표가 서던 자리 · 2026년 12월)
+  wallet: () => <img className="hub-wallet-pic" src={GEULNYANG_ICONS.wallet} alt="" width={30} height={30} draggable={false} />,
   notes: () => <IconRecord size={26} />,
   attend: () => <IconCheck size={24} className="hub-icon-check" />,
   report: () => <IconReport size={26} />,
@@ -93,7 +108,8 @@ const STUDENT_ITEMS = [
   // 상단바 메모지는 알림만 — 창은 여기서(PopQuizButton이 이벤트를 받아 엶)
   { key: "quiz", label: "돌발 퀴즈", hint: "퀴즈에 답하고 지난 퀴즈를 봐요", event: POPQUIZ_OPEN_EVENT },
   // 한때 KWLS가 서던 자리(선생님 요청 — KWLS는 공부방 머리말에서 엶)
-  { key: "poll", label: "투표", hint: "열린 투표에 참여하고 결과를 봐요", event: POLL_OPEN_EVENT },
+  // 글냥 지갑 — 한때 투표가 서던 자리(선생님 요청 · 2026년 12월 — 투표는 걷음). 개인 아지트를 켠 반에서만 섭니다(walletOn).
+  { key: "wallet", label: "글냥 지갑", hint: "모은 글냥과 쓴 내역을 봐요" },
   { key: "notes", label: "수업 노트", hint: "지난 수업 노트를 넘겨 봐요", href: "/study?open=notes" },
   { key: "attend", label: "내 출석부", hint: "내 출석 기록을 봐요", href: "/study?open=attendance" },
   { key: "report", label: "리포트", hint: "나의 학습 리포트로 가요", href: "/report" },
@@ -102,7 +118,6 @@ const STUDENT_ITEMS = [
 const TEACHER_ITEMS = [
   { key: "msg", label: "메신저", hint: "학생 · 모둠과 대화해요" },
   { key: "quiz", label: "돌발 퀴즈", hint: "퀴즈를 보내고 답을 확인해요", event: POPQUIZ_OPEN_EVENT },
-  { key: "poll", label: "투표", hint: "투표를 열고 결과를 확인 · 공유해요", event: POLL_OPEN_EVENT },
   { key: "attend", label: "출석 관리", hint: "출석을 시작하고 기록을 봐요", href: "/study?open=attendance" },
   { key: "lessons", label: "수업 관리", hint: "수업 · 프로젝트 · 자리 배치", href: "/study?panel=lessons" },
   { key: "admin", label: "학생 분석", hint: "선생님 대시보드로 가요", href: "/admin" },
@@ -146,7 +161,7 @@ function ChatIcon({ size = 26 }) {
 // classId — 지금 보는 반(교사는 공부방에서 고른 반, 학생은 소속 반).
 // 교사의 메신저는 이와 따로 **창 맨 위에서 반을 고릅니다**(chatClassId) —
 // 어느 화면에서든 원하는 반과 대화하고, 공부방의 반은 안 바뀝니다.
-export default function FloatingHub({ classId: pageClassId, user, isTeacher, lifted = false }) {
+export default function FloatingHub({ classId: pageClassId, user, isTeacher, lifted = false, walletOn = false }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [msgOpen, setMsgOpen] = useState(false);
@@ -154,7 +169,8 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, lif
   // 한 번이라도 펼쳤나 — 바구니 그림은 그때부터 받습니다(닫히는 동안에도 남게).
   const [opened, setOpened] = useState(false);
   // 투표 불 — 학생: 'red'(열린 투표에 아직 안 함) · 'green'(공유된 결과를 아직 안 봄)
-  const [pollLight, setPollLight] = useState(null);
+  // 글냥 지갑 창(학생만 · 개인 아지트를 켠 반) — 메신저 창과 같은 자리라 한 번에 하나만
+  const [walletOpen, setWalletOpen] = useState(false);
   const rootRef = useRef(null);
   const fabRef = useRef(null);
   const myUid = user?.uid;
@@ -299,7 +315,7 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, lif
     return totalUnread(messages, rooms, myUid, seen);
   }, [messages, seen, myUid, isTeacher, studentRoomsKey]);
 
-  const items = isTeacher ? TEACHER_ITEMS : STUDENT_ITEMS;
+  const items = isTeacher ? TEACHER_ITEMS : walletOn ? STUDENT_ITEMS : STUDENT_ITEMS.filter((it) => it.key !== "wallet");
   const step = 360 / items.length;
   // 첫 조각(메신저)의 가운데가 맨 위에 오게.
   const angleOf = (i) => -90 + i * step;
@@ -348,6 +364,7 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, lif
         setChatClassId(d.classId);
       }
       setMenuOpen(false);
+      setWalletOpen(false);
       setOpenReq({ classId: d.classId ?? null, room: d.room ?? null, n: Date.now() });
       setMsgOpen(true);
     }
@@ -361,13 +378,35 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, lif
     if (isTeacher) return;
     setMsgOpen(false);
     setMenuOpen(false);
+    setWalletOpen(false);
   }, [pageClassId, isTeacher]);
 
+  // 글냥 지갑 — 꺼진 반(아지트를 끔 · 선생님)이면 닫고, 책 나눔의 '성장·뱃지' 창이 열리면 비킵니다(같은 자리)
+  useEffect(() => {
+    if (!walletOn || isTeacher) setWalletOpen(false);
+  }, [walletOn, isTeacher]);
+  useEffect(() => {
+    const onOther = (e) => { if (e.detail !== "wallet") setWalletOpen(false); };
+    window.addEventListener(HUB_DOCK_OPEN_EVENT, onOther);
+    return () => window.removeEventListener(HUB_DOCK_OPEN_EVENT, onOther);
+  }, []);
+
+  function closeWallet() {
+    setWalletOpen(false);
+    fabRef.current?.focus();
+  }
   function pick(item) {
     setMenuOpen(false);
     if (item.key === "msg") {
+      setWalletOpen(false);
       setOpenReq(null);
       setMsgOpen(true);
+      return;
+    }
+    if (item.key === "wallet") {
+      setMsgOpen(false);
+      window.dispatchEvent(new CustomEvent(HUB_DOCK_OPEN_EVENT, { detail: "wallet" }));
+      setWalletOpen(true);
       return;
     }
     if (item.event) { window.dispatchEvent(new Event(item.event)); return; }
@@ -381,13 +420,14 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, lif
       return;
     }
     if (msgOpen) { setMsgOpen(false); return; }
+    if (walletOpen) { setWalletOpen(false); return; }
     setMenuOpen((v) => !v);
   }
 
   if (!user || !classId) return null;
 
   const shown = hover != null ? items[hover] : null;
-  const fabOpen = menuOpen || msgOpen;
+  const fabOpen = menuOpen || msgOpen || walletOpen;
 
   return (
     <div
@@ -435,12 +475,6 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, lif
             >
               <span className="hub-item-icon" aria-hidden="true">{Icon ? <Icon show={opened} /> : null}</span>
               <span className="hub-item-label">{it.label}</span>
-              {it.key === "poll" && pollLight && (
-                <span
-                  className={`hub-item-dot${pollLight === "green" ? " is-green" : ""}`}
-                  aria-label={pollLight === "green" ? "공유된 결과가 있어요" : "아직 투표하지 않았어요"}
-                />
-              )}
               {it.key === "msg" && unread > 0 && (
                 <span className="hub-item-badge" aria-label={`안 읽은 말 ${unread}개`}>
                   {unread > 99 ? "99+" : unread}
@@ -473,11 +507,13 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, lif
         onPointerUp={onFabPointerEnd}
         onPointerCancel={onFabPointerEnd}
         aria-expanded={menuOpen}
-        aria-label={msgOpen ? "메신저 닫기" : menuOpen ? "메뉴 닫기" : "메신저와 바로가기 열기"}
+        aria-label={msgOpen ? "메신저 닫기" : walletOpen ? "글냥 지갑 닫기" : menuOpen ? "메뉴 닫기" : "메신저와 바로가기 열기"}
         title={
           msgOpen
             ? "메신저 닫기"
-            : menuOpen
+            : walletOpen
+              ? "글냥 지갑 닫기"
+              : menuOpen
               ? "닫기"
               : canDrag
                 ? "메신저 · 바로가기 (끌어서 옮길 수 있어요)"
@@ -487,9 +523,6 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, lif
         <span className="hub-fab-icon" aria-hidden="true">
           {fabOpen ? <span className="hub-fab-x">×</span> : <ChatIcon />}
         </span>
-        {!fabOpen && unread === 0 && pollLight && (
-          <span className={`hub-fab-dot${pollLight === "green" ? " is-green" : ""}`} aria-hidden="true" />
-        )}
         {!fabOpen && unread > 0 && (
           <span className="hub-fab-badge" aria-label={`안 읽은 말 ${unread}개`}>
             {unread > 99 ? "99+" : unread}
@@ -497,14 +530,13 @@ export default function FloatingHub({ classId: pageClassId, user, isTeacher, lif
         )}
       </button>
 
-      {/* 투표 — 창 · 불 · 교사의 결과 따라 적기(components/PollCenter.jsx).
-          반은 돌발 퀴즈와 같은 값(교사는 공부방에서 고른 반, 없으면 메신저의 반). */}
-      <PollCenter
-        classId={pageClassId || classId}
-        user={user}
-        isTeacher={isTeacher}
-        onLight={setPollLight}
-      />
+      {/* 글냥 지갑 — 메신저처럼 동그라미 자리에서 펼쳐지는 창(components/reading/GeulnyangWalletPanel.jsx · 틀 HubPanel).
+          누를 때만 내려받습니다. 책 나눔의 '성장·뱃지' 창과 같은 자리라 서로 비킵니다(HUB_DOCK_OPEN_EVENT). */}
+      {walletOpen && (
+        <div className="reading-badge-dock">
+          <GeulnyangWalletPanel classId={pageClassId || classId} onClose={closeWallet} />
+        </div>
+      )}
 
       {msgOpen && (
         <MessengerWindow

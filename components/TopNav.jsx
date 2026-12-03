@@ -42,7 +42,7 @@ import FloatingHub from "./FloatingHub";
 import { useRewardCelebration } from "@/lib/useRewardCelebration";
 import { useClassMembers } from "@/lib/useClassRoster";
 import { IconReport, IconPythonRunner, IconLogo, IconAnswer, IconBlackboard, IconBook, IconTrophy } from "./StatusIcons";
-import { readingEnabled, rankingEnabled } from "@/lib/reading";
+import { readingEnabled, rankingEnabled, hideoutOn } from "@/lib/reading";
 import { useTopbarReading } from "./reading/useTopbarReading";
 import Toast from "./Toast";
 import dynamic from "next/dynamic";
@@ -536,6 +536,8 @@ export default function TopNav({ active, onPython, pyActive = false, onStudyExpo
         user={user}
         isTeacher={admin}
         lifted={admin && !!broadcast}
+        // 글냥 지갑 행성 — 학생에게만, 개인 아지트를 켠 반에서만(투표가 서던 자리 · GEULNYANG.md)
+        walletOn={!admin && !!classDoc && !classDoc.archived && classDoc.id === quizClassId && hideoutOn(classDoc)}
       />
     )}
 

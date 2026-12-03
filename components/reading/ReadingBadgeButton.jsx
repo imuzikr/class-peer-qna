@@ -15,6 +15,7 @@ import dynamic from "next/dynamic";
 import HubPanel from "@/components/HubPanel";
 import { IconTrophy } from "@/components/StatusIcons";
 import { onReadingBadgesRequest, readingBadgesSnapshot, subscribeReadingBadges, takeReadingBadgesRequest } from "@/lib/readingBadgeBridge";
+import { HUB_DOCK_OPEN_EVENT } from "@/lib/hubDock";
 import "./badge-dock.css";
 
 function BadgesLoading() {
@@ -26,9 +27,6 @@ function BadgesLoading() {
 }
 const ReadingBadgePanel = dynamic(() => import("./ReadingBadgePanel"), { ssr: false, loading: BadgesLoading });
 const noEntry = () => null;
-// 같은 자리(오른쪽 아래)에 뜨는 책 나눔의 창 둘(성장·뱃지 · 글냥 지갑 — GeulnyangWalletButton)이 한 번에 하나만 보이게
-// 열 때 알리고, 다른 창이 열리면 비킵니다
-export const HUB_DOCK_OPEN_EVENT = "reading-dock:open";
 
 export default function ReadingBadgeButton({ isTeacher = false }) {
   const entry = useSyncExternalStore(subscribeReadingBadges, readingBadgesSnapshot, noEntry);

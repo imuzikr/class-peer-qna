@@ -1177,3 +1177,7 @@ button.msgr-receipt:hover { color: var(--text-sub); }
 }
 .entry-overview-cast .eov-text { font-size: clamp(16px, 1.25vw, 22px); }
 .entry-overview-cast .paratext-card-title strong { font-size: clamp(15px, 1.1vw, 19px); }
+
+/* 글냥 지갑 행성 — 선생님이 주신 도트 돈주머니(투표가 서던 자리 · components/FloatingHub.jsx) */
+.hub-wallet-pic { width: 30px; height: 30px; image-rendering: pixelated; }
+.hub-center-badge .hub-wallet-pic { width: 22px; height: 22px; }
