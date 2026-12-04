@@ -77,6 +77,8 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
     if (!petOn) { setPets(new Map()); return undefined; }
     return subscribeRosterPets(roster, setPets);
   }, [petOn, roster]);
+  // 알을 받은 학생 수(지금 명단 기준)
+  const petOwners = roster.filter((s) => pets.get(s.uid)).length;
   const today = kstToday();
   const careOf = useMemo(() => {
     const map = new Map();
@@ -217,9 +219,13 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
           </button>
         )}
         <h3>학생 명단 <span>{roster.length}</span></h3>
-        {feedOn && careOf.size > 0 && (
+        {/* 학생 펫 — 알을 받은 학생 수와 (펫 먹이를 켠 반) 배고픈 · 떠난 펫. 아무도 알을 받지 않았으면 그렇다고 적습니다
+            (선생님 요청 · 2026년 12월 — 한때 펫이 한 마리라도 있으면 '모두 든든해요'만 서서, 알을 받은 학생이 몇인지 알 수 없었음) */}
+        {petOn && roster.length > 0 && pets.size > 0 && (
           <p className={`reading-teacher-care${hungryCount || awayCount ? " is-alert" : ""}`}>
-            펫 먹이 · {hungryCount || awayCount ? <>배고픈 펫 <b>{hungryCount}</b> · 떠난 펫 <b>{awayCount}</b></> : "모두 든든해요"}
+            {petOwners === 0
+              ? "펫 · 아직 알을 받은 학생이 없어요(학생이 앱에 들어오면 받아요)"
+              : <>펫 · 알을 받은 학생 <b>{petOwners}</b>/{roster.length}{feedOn && <>{" · "}{hungryCount || awayCount ? <>배고픈 펫 <b>{hungryCount}</b> · 떠난 펫 <b>{awayCount}</b></> : "모두 든든해요"}</>}</>}
           </p>
         )}
         {roster.length === 0 ? <p className="reading-muted">아직 이 반에 들어온 학생이 없어요.</p> : (
@@ -249,7 +255,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
         )}
         {galleryActive ? <TeacherHideoutBrowser key={`${classId}:${user?.uid}`} classId={classId} user={user} roster={roster} characterOn={hubProps.characterOn} petOn={petOn} petFeed={petFeed} onClose={closeGallery} onPlaza={plazaOn ? () => openPlaza("plaza") : null}
             onClassroom={plazaOn && hubProps.classroom?.on ? () => openPlaza("classroom") : null} cardSlot={headAside} />
-          : student ? <ReadingHub key={`${classId}:${student.uid}`} classId={classId} user={user} isTeacher student={{ uid: student.uid, name: student.name, pet: pets.get(student.uid) ?? null }} plazaOn={plazaOn} petOn={petOn} petFeed={studentFeed} initialTab={hubTab} introApart introSlot={introSlot} {...hubProps}
+          : student ? <ReadingHub key={`${classId}:${student.uid}`} classId={classId} user={user} isTeacher student={{ uid: student.uid, name: student.name, pet: pets.get(student.uid) ?? null, petKnown: pets.has(student.uid) }} plazaOn={plazaOn} petOn={petOn} petFeed={studentFeed} initialTab={hubTab} introApart introSlot={introSlot} {...hubProps}
           onOpenHideoutGallery={() => { setHistoryFor(null); setGalleryOpen(true); }}
           onOpenOwnHideout={(origin) => { setStartInHideoutRoom(origin === "plaza" ? "plaza" : "classroom"); setStartInHideout(true); setStartRoom(null); setPlazaOpen(true); }}
           teacherTools={stageOpen(3) && (

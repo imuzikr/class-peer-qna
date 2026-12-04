@@ -125,6 +125,22 @@ function Steps({ steps }) {
 
 // 교사가 고른 학생의 펫 — 명단이 이미 받은 공개 프로필과 서재로만 셉니다(추가 읽기 · 쓰기 없음).
 // 본인용 PetCard의 알 받기 · 축하 · 먹이 주기를 실행하지 않는 읽기 전용 정보입니다.
+// 선생님이 보는 학생 — 아직 알을 받지 않았을 때의 자리 카드(선생님 요청 · 2026년 12월). 알은 학생이 '학생 펫'을 켠 반에서
+// 앱에 들어오는 순간 받으므로(상단바 — 미리 나눠 주지 않음), 그 전에는 펫이 없습니다. 칸을 비워 두면 고장처럼 보여 까닭을 적습니다.
+// 누를 것이 없는 카드입니다(자세히 볼 펫이 없음) · 읽기 0.
+export function StudentPetPending({ owner = "" }) {
+  return (
+    <div className="reading-pet reading-pet--pending" role="group" aria-label={`${owner || "학생"}의 펫 — 아직 알을 받지 않았어요`}>
+      <PetFigure size={60} className="is-pending" />
+      <span className="reading-pet-text">
+        <small>학생의 펫</small>
+        <strong>아직 알을 받지 않았어요</strong>
+        <em>학생이 이 반에서 앱에 들어오면 알을 받아요.</em>
+      </span>
+    </div>
+  );
+}
+
 export function StudentPetSummary({ mirror, growthXp, feed = null, today = null, owner = "" }) {
   const [open, setOpen] = useState(false);
   const progress = growthXp == null ? null : petProgress(mirror, growthXp);

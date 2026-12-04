@@ -321,3 +321,6 @@
   .outfit-burst .outfit-burst-old, .outfit-burst .outfit-burst-flash { display:none; }
   .outfit-burst .outfit-burst-new, .outfit-burst .outfit-burst-glow, .outfit-burst .outfit-burst-note { animation:none !important; opacity:1; }
 }
+/* 선생님이 보는 학생 — 아직 알을 받지 않았을 때(StudentPetPending): 흐린 알 · 점선 테두리 */
+.reading-pet--pending { border-style:dashed; background:#ffffff6b; }
+.reading-pet--pending .is-pending { opacity:.45; filter:grayscale(.6); }

@@ -17,7 +17,7 @@ import BookSearch from "./BookSearch";
 import { hasModalAbove } from "@/lib/modal";
 import { PLAZA_STAGE_MIN_H, plazaRoom, plazaScroller } from "@/lib/plazaStageRoom";
 import { publishReadingBadges, requestReadingBadgesPanel, withdrawReadingBadges } from "@/lib/readingBadgeBridge";
-import PetCard, { StudentPetSummary } from "./PetCard";
+import PetCard, { StudentPetPending, StudentPetSummary } from "./PetCard";
 import OutfitCelebration from "./OutfitCelebration";
 import { markOutfitSeen, outfitCheerFor, readOutfitSeen } from "@/lib/readingOutfitCheer";
 import "./reading.css";
@@ -464,6 +464,8 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   const showCharacter = characterOn && (ownStudent || readOnly);
   const featuredReady = !!raw && !loading;
   const showStudentPet = petOn && readOnly && !!student.pet;
+  // 펫이 없다는 것을 확인했을 때만(명단의 펫을 받은 뒤 — student.petKnown) '아직 알을 받지 않았어요' 카드 — 받기 전에는 아무것도 그리지 않음
+  const showPetPending = petOn && readOnly && !student.pet && student.petKnown === true;
   // 펫 먹이를 켠 반의 학생 — 발자국 창이 '오늘의 읽기'(쪽 · 글자 수)를 보여 줍니다(lib/petCare.js의 readingDayProof)
   const feedOn = showPet && !!petFeed?.on;
   // '읽은 날'의 기준은 그 반의 것(선생님이 관리자 설정에서 정한 쪽수 · 글자 수 — petFeed.read · 결과의 need)
@@ -535,6 +537,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
           </div>
         )}
         {showCharacter && <ReadingCharacterSummary uid={viewUid} summary={raw && !loading ? stats : null} readOnly={readOnly} geulnyang={geulnyangNow} active={tab === "library" || tab === "ranking"} />}
+        {showPetPending && <StudentPetPending owner={student.name} />}
         {showStudentPet && <StudentPetSummary mirror={student.pet} growthXp={raw ? petGrowthOfSummary(stats) : null} feed={petFeed} today={day} owner={student.name} />}
         {/* 나의 펫 — 단계는 이미 받은 서재로 셉니다(lib/readingPet.js). 서재를 받기 전에는 카드도 기다립니다. */}
         {showPet && <PetCard classId={classId} uid={user.uid} growthXp={raw ? petGrowthOfSummary(stats) : null} level={raw ? stats.level : null} onLevelCheer={markPetLevel}
