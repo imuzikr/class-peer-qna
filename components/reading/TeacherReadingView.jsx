@@ -77,6 +77,18 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
     if (!petOn) { setPets(new Map()); return undefined; }
     return subscribeRosterPets(roster, setPets);
   }, [petOn, roster]);
+  // 명단이 칸 안에서 구를 때(reading.css — 두 칸 같은 높이) 고른 학생이 목록 밖에 있으면 그 줄까지 목록만 굴립니다
+  // (주소의 ?student=로 아래쪽 학생을 연 채 들어올 때 · 페이지는 굴리지 않음 — scrollIntoView를 쓰지 않는 까닭).
+  const railListRef = useRef(null);
+  const pickedUid = student?.uid ?? null;
+  useEffect(() => {
+    const list = railListRef.current;
+    const on = list?.querySelector("button.on");
+    if (!list || !on || list.scrollHeight <= list.clientHeight) return;
+    const top = on.offsetTop - list.offsetTop;
+    if (top < list.scrollTop) list.scrollTop = top - 4;
+    else if (top + on.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + on.offsetHeight - list.clientHeight + 4;
+  }, [pickedUid, roster.length]);
   // 알을 받은 학생 수(지금 명단 기준)
   const petOwners = roster.filter((s) => pets.get(s.uid)).length;
   const today = kstToday();
@@ -229,7 +241,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
           </p>
         )}
         {roster.length === 0 ? <p className="reading-muted">아직 이 반에 들어온 학생이 없어요.</p> : (
-          <ol>
+          <ol ref={railListRef}>
             {roster.map((s) => (
               <li key={s.uid}>
                 <button type="button" className={student?.uid === s.uid ? "on" : ""} aria-current={student?.uid === s.uid ? "true" : undefined} onClick={() => { setGalleryOpen(false); onPickStudent?.(s.uid); }}>
