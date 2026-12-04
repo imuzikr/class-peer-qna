@@ -392,3 +392,39 @@ test("reading corrections and deletion immediately change dashboard totals witho
   assert.equal(afterDelete.reading.summary.completed, 0);
   assert.equal(JSON.stringify(afterDelete).includes("PRIVATE_CORRECTION_NOTE"), false);
 });
+
+// 실제 신고(2026년 12월) — 서른 명 남짓한 반에서 '조회할 자료가 너무 많습니다'로 보고서가 멈춤. 두 갈래를 재현합니다:
+// ① 모둠 ↔ 개별을 바꿔 물러난 판까지 한 활동의 판(모둠 문서)이 30개를 넘음 ② 같은 kwl 컬렉션에 날마다의 성찰(활동 아님)이 4,000건 넘게 쌓임.
+test("a class with many boards per activity and many daily reflections still reports", async () => {
+  const classId = "dash-class-big";
+  const activityId = "dash-big-consonant";
+  const kwlsId = "dash-big-kwls";
+  const seed = db.batch();
+  seed.set(db.doc(`classes/${classId}`), { name: "큰 반", createdBy: ids.otherTeacher, archived: false, readingEnabled: false, createdAt: new Date(at(30)) });
+  seed.set(db.doc(`memberships/${ids.alice}_${classId}`), { uid: ids.alice, classId });
+  seed.set(db.doc(`bookActivities/${activityId}`), { classId, type: "consonant", title: "많은 판", groupMode: "solo", createdBy: ids.otherTeacher, createdAt: new Date(at(5)) });
+  seed.set(db.doc(`bookActivities/${kwlsId}`), { classId, type: "kwls", title: "성찰", createdBy: ids.otherTeacher, createdAt: new Date(at(4)) });
+  for (let index = 1; index <= 40; index += 1) {
+    const retired = index <= 8;
+    seed.set(db.doc(`bookActivities/${activityId}/groups/group_${index}`), retired
+      ? { activityId, retired: true, memberUids: [], members: [] }
+      : { activityId, memberUids: index === 9 ? [ids.alice] : [], members: index === 9 ? [{ uid: ids.alice, name: "김독서" }] : [] });
+  }
+  seed.set(db.doc(`kwl/${ids.alice}_${classId}_act_${kwlsId}`), { classId, userId: ids.alice, activityId: kwlsId, date: day(1), answers: answers("큰 반의 활동 성찰"), createdAt: new Date(at(1)) });
+  await seed.commit();
+  for (let start = 0; start < 4100; start += 450) {
+    const batch = db.batch();
+    for (let index = start; index < Math.min(start + 450, 4100); index += 1) {
+      batch.set(db.doc(`kwl/daily_${index}`), { classId, userId: `dash-daily-${index % 30}`, date: day(index % 7), answers: answers("하루 성찰") });
+    }
+    await batch.commit();
+  }
+  const scope = { classId, period: "custom", start: day(7), end: today };
+  const teacherClass = await getDashboard({ uid: ids.otherTeacher, roleClaim: null, db }, scope);
+  assert.equal(teacherClass.reportView, "class");
+  const personal = await getDashboard({ uid: ids.otherTeacher, roleClaim: null, db }, { ...scope, view: "personal", studentUid: ids.alice });
+  assert.ok(personal.studentActivities.some((activity) => activity.id === kwlsId));
+  assert.ok(JSON.stringify(personal).includes("큰 반의 활동 성찰"));
+  const student = await getDashboard(principal("alice"), scope);
+  assert.equal(student.view, "student");
+});
