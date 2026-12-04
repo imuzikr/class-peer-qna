@@ -18,6 +18,7 @@
 - 책 나눔 설정의 스위치는 **내가 만든 반에만** 적습니다(최고 관리자도 — 다른 선생님 반을 한꺼번에 켜지 않게).
 - 교실의 출석부로 출석을 확인한 날에는 공부방의 '출석하기' 단추를 그리지 않습니다(선생님 결정). 되살리지 않습니다.
 - 상단바 가운데는 독서 TOP 3입니다(선생님 결정). 전광판을 그 자리에 되살리지 않습니다.
+- 대시보드는 **두 갈래 탭**입니다(선생님 요청 · 2026년 12월) — '배움나눔 대시보드'(교사 `/admin` · 학생 `/report`, 원래 화면)와 '책 나눔 대시보드'(`/dashboard` — 아래 '책 나눔 대시보드' 절). 탭 줄은 `components/DashboardTabs.jsx` 하나를 세 화면이 상단바 바로 아래에 답니다 — 한쪽에만 따로 만들지 않습니다.
 
 ## 단계
 
@@ -131,6 +132,25 @@
   책이을과 같은 알약입니다.
 - 소품 상점 배경 고치기(`scripts/plaza-shop-site.mjs`)는 `public/reading-plaza/plaza.webp`를 제자리에서 고치는 한 번짜리 스크립트입니다 —
   배움나눔에는 도트 묶음을 다시 굽는 스크립트가 없어, 배경을 새로 받으면 이것을 한 번 다시 돌립니다.
+
+## 책 나눔 대시보드 (책이을에서 옮겨 옴 · 2026-12)
+
+교사의 '학생 분석'(`/admin`)과 학생의 '학습 리포트'(`/report`) 위에 탭 둘이 섭니다(선생님 요청 — 같은 크기 두 칸, `components/DashboardTabs.jsx`):
+**배움나눔 대시보드**(원래 화면 — 질문방 · 공부방 · 책방)와 **책 나눔 대시보드**(`/dashboard` — 책이을의 분석 리포트).
+
+- 책 나눔 대시보드는 책이을의 `DASHBOARD.md`가 기준입니다 — 교사는 개인별 · 학급별 · 전체 탭과 왼쪽 사용자 목록, 학생은 제 독서 기록
+  (숫자 · 이어서 해 볼 일 · 독서 달력 · 누적 성장 · 활동 모음). 개인별 보고서의 숫자 네 칸은 제목 카드 안입니다.
+- 파일은 책이을과 같은 이름 그대로입니다: 셈 `lib/dashboard.js` · `lib/dashboardReports.js` · `lib/activityReport.js`, 서버
+  `lib/server/dashboardService.js` · `app/api/dashboard/route.js`(로그인 · 권한은 책 나눔 API와 같은 `readingPrincipal`), 화면
+  `components/dashboard/`, 자료 `lib/data/dashboard.js`(store에서 `fetchDashboard` · `saveDashboardSemester`). 책이을에서 고치면 함께 옮깁니다.
+- **배움나눔에 맞춘 것**: 반 목록은 `subscribeClasses(callback)`(모든 반)을 받아 화면이 거릅니다(교사 내가 만든 반 · 관리자 전체 · 학생 내가 든 반 —
+  서버도 반마다 다시 확인) · 학생 프로필 창(편집 · 반에서 빼기 · 사용 중지 · 탈퇴 — 책이을의 `StudentProfileDialog`)은 옮기지 않았습니다(배움나눔은
+  학생 분석의 학생 목록에서 고침) · 상단바는 교사 '관리자' · 학생 '학습 리포트'를 켬 · 반이 없을 때의 길은 교사 '수업 관리'(`/study?panel=lessons`) ·
+  학생 '수업 코드로 반 입장하기'(`/`) · 체험 모드의 학기 설정은 `lib/data/classes.js`의 `setDemoDashboardSemester`(반 문서를 갈아 끼움).
+- 질문방 · 공부방 자료는 이 대시보드에 넣지 않습니다(그것은 배움나눔 대시보드). 책방의 독서 활동은 두 곳에 다 보입니다 — 배움나눔 대시보드는 학습 활동의
+  하나로, 책 나눔 대시보드는 활동마다의 원문 보고서로.
+- 학기 기간은 반 문서의 `dashboardSemesterStart` · `dashboardSemesterEnd`(서버만 씀 — 규칙 그대로). **배포는 앱만**(규칙 · 색인 그대로).
+- 시험 `tests/unit/dashboardReports.test.mjs` · `tests/server/dashboard.test.mjs`(앞 시험 파일의 반이 섞이지 않게 처음에 에뮬레이터를 비움).
 
 ## 책이을과 다른 곳
 

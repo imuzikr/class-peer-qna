@@ -31,6 +31,7 @@ import { isAdmin, isTeacher } from "@/lib/user";
 import { useCurrentUser } from "@/lib/useCurrentUser";
 import AuthGate from "@/components/AuthGate";
 import TopNav from "@/components/TopNav";
+import DashboardTabs from "@/components/DashboardTabs";
 import { getMeTooCount } from "@/lib/questionRanking";
 import StudentEditModal from "@/components/StudentEditModal";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -902,6 +903,7 @@ function AdminDashboardPageInner() {
       )}
 
       <TopNav active="admin" />
+      <DashboardTabs active="learning" teacher />
 
       {allPendingReflections.length > 0 && (
         <div className="pending-section pending-global">

@@ -24,6 +24,7 @@ import { getMeTooCount } from "@/lib/questionRanking";
 import { cardActivitySummary, DONE_MIN_CHARS } from "@/lib/activities";
 import dynamic from "next/dynamic";
 import TopNav from "@/components/TopNav";
+import DashboardTabs from "@/components/DashboardTabs";
 import StudentRewardTrend from "@/components/StudentRewardTrend";
 import CornellNoteSheet from "@/components/CornellNoteSheet";
 import { IconRecord, IconInsight } from "@/components/StatusIcons";
@@ -399,6 +400,7 @@ function StudentReportPageInner() {
       )}
 
       <TopNav active="report" />
+      <DashboardTabs active="learning" teacher={false} />
 
       <div className="report-layout">
         {/* 왼쪽: 인사이트 사이드 패널 */}

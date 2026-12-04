@@ -168,8 +168,9 @@ npm run test:reading-server     # 책 나눔 서버 함수 에뮬레이터 검�
 | `/board` | 질문방 (키워드 · 피드 · 공지 3단) |
 | `/study` | 공부방 (프로젝트 대시보드 → 프로젝트 → 개인 카드) · 많은 창이 `?open=` · `?panel=`로 열림 |
 | `/books` | 책방 (활동 목록 → 활동, `?activity=`) · 책 나눔(`?area=reading` · `leaderboard` · `settings`) |
-| `/admin` | 교사 대시보드 (학생 분석) |
-| `/report` | 학생 학습 리포트 |
+| `/admin` | 교사 대시보드 (학생 분석) — 위 탭 '배움나눔 대시보드 · 책 나눔 대시보드'(`components/DashboardTabs.jsx`) |
+| `/report` | 학생 학습 리포트 — 같은 탭 줄 |
+| `/dashboard` | 책 나눔 대시보드 — 책이을의 분석 리포트를 옮긴 것([docs/reading.md](docs/reading.md)) |
 
 역할: **교사**(`isTeacher` — 반 · 프로젝트 · 활동을 만들고 학생 기록을 봄) · **학생** ·
 **관리자**(`isAdmin`). 식별 정보(실명 · 이메일 · 학번)는 `users`에만 두고 게시물에는
@@ -204,7 +205,7 @@ npm run test:reading-server     # 책 나눔 서버 함수 에뮬레이터 검�
 | 독서 활동별(닿소리 · RAFT · 마인드맵 · 내 생각은요 · 물음표 · 해시태그 · 가로세로 · 브레인 라이팅 · 낱말 빙고) | [docs/books-activities.md](docs/books-activities.md) |
 | 출석 · 자리표 · 반 관리 · 모둠 · 과일 · 과일 바구니 | [docs/classroom.md](docs/classroom.md) |
 | 손들기 · 돌발 퀴즈 · 떠 있는 동그라미(글냥 지갑) · 메신저 · 투표(걷음) | [docs/realtime.md](docs/realtime.md) |
-| 책 나눔(책꽂이 · 경험치 · 뱃지 · 리더보드 · 캐릭터 · 펫 · 책 광장 · 교실 · 아지트 · 글냥과 소품 상점) · 단계별 열기 · Vercel 서버 | [docs/reading.md](docs/reading.md) · `GEULNYANG.md` |
+| 책 나눔 대시보드(`/dashboard`) · 책 나눔(책꽂이 · 경험치 · 뱃지 · 리더보드 · 캐릭터 · 펫 · 책 광장 · 교실 · 아지트 · 글냥과 소품 상점) · 단계별 열기 · Vercel 서버 | [docs/reading.md](docs/reading.md) · `GEULNYANG.md` |
 | CSS 파일 구조(`app/styles/`) · 상단바 · 서식 에디터 · 모달 · 팝오버 · 아이콘 · CSS 함정 · 시각화 · 엑셀 | [docs/ui.md](docs/ui.md) |
 
 컬렉션별로 어느 문서에 있는지는 [docs/README.md](docs/README.md)의 두 번째 표에 있습니다.
