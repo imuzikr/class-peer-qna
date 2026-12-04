@@ -1,8 +1,9 @@
-/* 대시보드 두 갈래 탭(components/DashboardTabs.jsx) — 같은 크기 두 칸 알약, 지금 화면은 살구 바탕.
-   /admin · /report · /dashboard가 상단바 바로 아래 같은 자리에 답니다. */
-.dash-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: min(440px, calc(100% - 32px)); margin: 16px auto 4px; padding: 4px; border: 1px solid var(--border, #e8e5dd); border-radius: 999px; background: var(--card-bg, #fff); box-sizing: border-box; flex-shrink: 0; }
-.dash-tab { display: flex; align-items: center; justify-content: center; min-width: 0; height: 36px; padding: 0 12px; border-radius: 999px; color: var(--text-sub, #6b6b63); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .15s, color .15s; }
-.dash-tab:hover { background: var(--bg, #faf9f5); color: var(--text, #3d3d3a); }
-.dash-tab.is-active { background: var(--primary, #d97757); color: #fff; }
+/* 대시보드 두 갈래 탭(components/DashboardTabs.jsx) — 상단바 아래 왼쪽에 붙은 서로 떨어진 네모 탭 둘(같은 크기 · 선생님 요청 ·
+   2026년 12월 — 한때 가운데의 알약 하나 안에 두 칸이었음). 지금 화면은 살구 바탕. /admin · /report · /dashboard가 상단바
+   바로 아래 같은 자리(왼쪽 20px — 상단바 로고와 같은 줄)에 달아, 탭을 오가도 탭이 제자리에 섭니다. */
+.dash-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(360px, calc(100% - 40px)); margin: 14px 20px 6px; flex-shrink: 0; }
+.dash-tab { display: flex; align-items: center; justify-content: center; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid var(--border, #e8e5dd); border-radius: 8px; background: var(--card-bg, #fff); color: var(--text-sub, #6b6b63); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; transition: background .15s, color .15s, border-color .15s; }
+.dash-tab:hover { border-color: var(--primary, #d97757); color: var(--text, #3d3d3a); }
+.dash-tab.is-active { border-color: var(--primary, #d97757); background: var(--primary, #d97757); color: #fff; }
 .dash-tab:focus-visible { outline: 2px solid var(--primary, #d97757); outline-offset: 2px; }
-@media (max-width: 420px) { .dash-tab { font-size: 13px; padding: 0 8px; } }
+@media (max-width: 420px) { .dash-tabs { margin: 12px 12px 6px; width: calc(100% - 24px); } .dash-tab { font-size: 13px; padding: 0 8px; } }
