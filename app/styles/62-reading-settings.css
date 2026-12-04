@@ -14,14 +14,16 @@
 /* keep-all — '캐릭터와 펫'이 '캐 / 릭터와 펫'처럼 낱말 가운데서 쪼개지지 않게 */
 .adm-group-head span { font-size: 12px; color: var(--text-faint); line-height: 1.45; word-break: keep-all; }
 .adm-features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-/* 카드가 하나뿐인 묶음(맨 위 '독서 활동' — 책방)은 그 카드가 줄을 다 씁니다(반쪽만 서면 옆이 빈 자리로 보임) */
-.adm-group--1 .adm-features { grid-template-columns: minmax(0, 1fr); }
-.adm-group--2 .adm-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* **모든 카드는 같은 크기**입니다(선생님 요청 · 2026년 12월 — 한때 묶음마다 카드 수에 따라 한 칸 · 두 칸 · 세 칸이었고 반마다 카드는 두 칸을
+   차지해, 카드 폭이 812 · 401 · 538 · 264px로 제각각이라 산만했음): 어느 묶음이든 같은 두 칸 격자(좁으면 한 칸 — 세 칸이면 빈 칸이 일곱이고 좁은 카드에서 설명이 여덟 줄로 길어져 높이가 들쭉날쭉했음)에
+   한 칸씩 서서 위아래 묶음의 카드가 같은 세로줄에 맞고, 한 줄의 카드는 같은 높이(격자의 stretch — 가장 긴 카드에 맞춤)이며 스위치는 늘
+   카드 바닥에 섭니다. 카드가 하나뿐인 묶음(책방)도 한 칸 — 옆이 비어도 아래 묶음과 세로줄이 맞는 쪽을 골랐습니다. 묶음마다 칸 수를 달리
+   하거나 카드에 두 칸을 주는 규칙을 되살리지 마세요. */
 /* 접는 기준은 창이 아니라 설정 칸의 폭(오른쪽 '멋진 순간' 패널이 서면 창보다 훨씬 좁음) */
-@container admset (min-width: 850px) { .adm-features { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container admset (max-width: 640px) { .adm-group { grid-template-columns: minmax(0, 1fr); gap: 10px; } .adm-group-head { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; } }
-@container admset (max-width: 420px) { .adm-group .adm-features { grid-template-columns: minmax(0, 1fr); } }
-.adm-feature { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
+/* 설정 칸이 좁으면(780px 아래 — 오른쪽 '멋진 순간' 패널이 서는 1100px 창 등) 한 칸 — 두 칸이면 카드가 230 ~ 260px로 좁아 설명이 길게 접힘 */
+@container admset (max-width: 780px) { .adm-group .adm-features { grid-template-columns: minmax(0, 1fr); } }
+.adm-feature { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 168px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
 .adm-feature.is-off { background: var(--bg); }
 .adm-feature-text { display: flex; flex-direction: column; gap: 4px; }
 .adm-feature-text strong { font-size: 14px; color: var(--dark); }
@@ -51,12 +53,12 @@
 .adm-class-switch-name { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; font-size: 13.5px; font-weight: 600; color: var(--dark); }
 .adm-class-switch:not(.is-on) .adm-class-switch-name { color: var(--text-sub); }
 .adm-feature .adm-class-switch .adm-switch { align-self: center; flex-shrink: 0; margin: 0; }
-/* 다른 카드와 한 묶음에 서는 반마다 카드(펫 미리보기 — '리더보드 · 꾸미기' 묶음의 마지막 · 선생님 요청 2026년 11월)는 두 칸을
-   씁니다 — 한 칸에 반 목록을 넣으면 반 이름이 좁아 두 줄로 접히고 카드만 길어짐. 넓은 설정 칸(세 칸)에서는 '학생 펫' 옆을 채우고,
-   두 칸이면 줄을 다 씀. 한 칸으로 접히는 좁은 설정 칸(420px 아래)에서는 그 한 칸(같은 선택자로 되돌림 — 덜 센 선택자는 짐).
-   카드 하나뿐인 묶음(책방 — adm-group--1)은 그대로 줄을 다 씀. */
-.adm-group:not(.adm-group--1) .adm-feature--per-class { grid-column: span 2; }
-@container admset (max-width: 420px) { .adm-group:not(.adm-group--1) .adm-feature--per-class { grid-column: auto; } }
+/* 반마다 카드(책방 · 펫 미리보기)도 다른 카드와 같은 한 칸입니다(위 '모든 카드는 같은 크기'). 반 이름과 스위치를 한 줄에 하나씩
+   세워(카드가 넓으면 한 줄에 둘 · 반 이름은 두 줄까지) 카드 바닥에 둡니다 — 한때 두 칸을 차지하고 반을 옆으로 늘어놓았음. */
+.adm-feature--per-class .adm-class-switches { grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 6px; }
+.adm-feature--per-class .adm-class-switch { padding: 3px 4px 3px 12px; border-radius: 10px; }
+.adm-feature--per-class .adm-class-switch-name { font-size: 13px; }
+.adm-feature--per-class .adm-class-switch .adm-switch { padding: 2px 4px; gap: 6px; font-size: 12px; }
 
 /* ── 펫 먹이의 '읽은 날' 기준(components/PetReadSettings.jsx) — 쪽수 · 글자 수(선생님이 정함 · 처음 5쪽 · 250자).
    두 칸은 같은 폭(이어 놓인 칸은 같은 크기)이고, 설정 칸이 좁으면 한 줄에 하나. 껍데기 · 안내 · 단추 줄은 '배고파지지 않는 날'과 같은 것. ── */
