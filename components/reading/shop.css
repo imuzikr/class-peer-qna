@@ -20,8 +20,28 @@
 .shop-stage { position: relative; width: 100%; aspect-ratio: 1672 / 941; border-radius: 16px; overflow: hidden; background: #5a3d28; outline: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .shop-stage:focus-visible { box-shadow: 0 0 0 3px rgba(71, 143, 189, .5); }
 .shop-background { display: block; width: 100%; height: 100%; pointer-events: none; }
-.shop-exit { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 2px dashed rgba(255, 244, 220, .75); background: rgba(255, 244, 220, .14); pointer-events: none; z-index: 2; }
-.shop-exit em { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); padding: 2px 9px; border-radius: 20px; background: rgba(255, 252, 244, .92); color: #5a3d28; font-size: 11.5px; font-style: normal; font-weight: 700; white-space: nowrap; }
+/* 문턱(출구) — 바깥 햇빛이 비쳐 드는 듯 빛나는 러그 · 아래로 가리키는 화살표 · 초록 '출구' 팻말(ReadingShop의 주석 · 선생님 요청 · 2026년 12월) */
+.shop-exit { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid rgba(255, 236, 170, .95);
+  background: radial-gradient(ellipse at 50% 55%, rgba(255, 250, 225, .78), rgba(255, 232, 168, .42) 62%, rgba(255, 228, 160, .12));
+  box-shadow: 0 0 0 3px rgba(255, 214, 120, .45), 0 0 26px 10px rgba(255, 226, 150, .7); pointer-events: none; z-index: 2;
+  animation: shop-exit-glow 2.2s ease-in-out infinite; }
+@keyframes shop-exit-glow {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(255, 214, 120, .4), 0 0 20px 8px rgba(255, 226, 150, .55); }
+  50% { box-shadow: 0 0 0 5px rgba(255, 214, 120, .55), 0 0 36px 16px rgba(255, 232, 160, .85); }
+}
+.shop-exit-arrows { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; animation: shop-exit-bob 1.2s ease-in-out infinite; }
+.shop-exit-arrows i { display: block; width: 13px; height: 13px; margin-top: -5px; border-right: 3px solid #fff6dc; border-bottom: 3px solid #fff6dc; transform: rotate(45deg); filter: drop-shadow(0 1px 1px rgba(58, 38, 18, .55)); }
+.shop-exit-arrows i:first-child { opacity: .55; }
+@keyframes shop-exit-bob { 0%, 100% { transform: translate(-50%, -3px); } 50% { transform: translate(-50%, 3px); } }
+.shop-exit-sign { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 9px;
+  border: 2px solid #fff6dc; border-radius: 10px; background: #2f7a4f; color: #fff; font: inherit; font-size: 13px; line-height: 1.2; white-space: nowrap;
+  box-shadow: 0 3px 0 #1f5235, 0 6px 14px rgba(40, 26, 12, .35); cursor: pointer; z-index: 3; }
+.shop-exit-sign b { font-weight: 800; letter-spacing: .02em; }
+.shop-exit-sign small { font-size: 11.5px; font-weight: 600; opacity: .92; }
+.shop-exit-sign:hover { background: #378a5a; }
+.shop-exit-sign:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
+.shop-exit-icon { flex: none; }
+@media (max-width: 600px) { .shop-exit-sign { padding: 3px 8px 3px 6px; font-size: 11.5px; gap: 4px; } .shop-exit-sign small { display: none; } }
 .shop-walk-marker { position: absolute; width: 14px; height: 8px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(255, 244, 220, .8); box-shadow: 0 0 0 3px rgba(90, 61, 40, .35); pointer-events: none; z-index: 3; }
 
 /* 상인 — 발(아래쪽 가운데)이 자리에 닿게 놓습니다 */
@@ -90,4 +110,4 @@
   .shop-shelf { position: relative; left: auto; right: auto; bottom: auto; margin-top: 8px; }
   .shop-talk-line { font-size: 15px; }
 }
-@media (prefers-reduced-motion: reduce) { .shop-merchant-cue { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .shop-merchant-cue, .shop-exit, .shop-exit-arrows { animation: none; } }

@@ -31,6 +31,16 @@ const WALK_KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], Arr
 const pct = (value, of) => `${value / of * 100}%`;
 const disabledError = (error) => /disabled|reading-off/.test(String(error?.code || ""));
 
+// 출구 팻말의 그림 — 열린 문과 밖으로 나가는 화살표(흰 선)
+function ExitDoorIcon() {
+  return (
+    <svg className="shop-exit-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+      <path d="M3.5 2.5h8v15h-8z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <circle cx="9" cy="10.4" r="1" fill="currentColor" />
+      <path d="M13 10h5.2m-2.3-2.6 2.6 2.6-2.6 2.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 function Coin({ amount }) {
   return <span className="shop-coin"><img src={GEULNYANG_ICONS.coin} alt="" width={16} height={16} draggable={false} />{geulnyangText(amount)}</span>;
 }
@@ -164,8 +174,16 @@ export default function ReadingShop({ classId, user, isTeacher = false, characte
       aria-label={talking ? "상인과 이야기하는 중. Esc로 그만합니다." : "소품 상점. 누른 곳으로 걸어가고 방향키로도 걷습니다. 상인 앞에서 A를 누르면 이야기합니다."}
       onClick={walk.onClick} onBlur={walk.stop}>
       <img className="shop-background" src={SHOP_SCENE.background} width={SHOP_SCENE.width} height={SHOP_SCENE.height} alt="짙은 갈색 나무로 지은 소품 상점의 안" draggable={false} />
-      {/* 문턱 — 여기에 서면 책 광장으로 나갑니다 */}
-      <span className="shop-exit" aria-hidden="true" style={{ left: pct(SHOP_EXIT.x, SHOP_SCENE.width), top: pct(SHOP_EXIT.y, SHOP_SCENE.height), width: pct(SHOP_EXIT.rx * 2, SHOP_SCENE.width), height: pct(SHOP_EXIT.ry * 2, SHOP_SCENE.height) }}><em>책 광장으로</em></span>
+      {/* 문턱 — 여기에 서면 책 광장으로 나갑니다. 출구라는 것이 한눈에 보이게(선생님 요청 · 2026년 12월 — 한때 러그 위 점선과
+          작은 '책 광장으로' 글자뿐이라 나가는 곳인지 잘 안 보였음): 바깥 햇빛이 비쳐 드는 듯 빛나는 러그 · 아래로 가리키는 화살표 ·
+          러그 위에 얹은 초록 '출구' 팻말(러그 위쪽은 상점에 막 들어와 선 자리라 캐릭터의 발을 가리지 않게 · 누르면 머리의 '나가기'와 같음 — 무대의 '누른 곳으로 걷기'로 번지지 않게 멈춤). */}
+      <span className="shop-exit" aria-hidden="true" style={{ left: pct(SHOP_EXIT.x, SHOP_SCENE.width), top: pct(SHOP_EXIT.y, SHOP_SCENE.height), width: pct(SHOP_EXIT.rx * 2, SHOP_SCENE.width), height: pct(SHOP_EXIT.ry * 2, SHOP_SCENE.height) }}>
+        <span className="shop-exit-arrows"><i /><i /></span>
+      </span>
+      <button type="button" className="shop-exit-sign" style={{ left: pct(SHOP_EXIT.x, SHOP_SCENE.width), top: pct(SHOP_EXIT.y, SHOP_SCENE.height) }}
+        onClick={(e) => { e.stopPropagation(); walk.stop(); exitRef.current?.(); }} title="책 광장으로 나가요" aria-label="출구 — 책 광장으로 나가기">
+        <ExitDoorIcon /><b>출구</b><small>책 광장으로</small>
+      </button>
       {/* 상인 — 제자리에 서 있습니다. 누르면 그 앞으로 걸어가 이야기합니다 */}
       <button type="button" className={`shop-merchant${near && !talking ? " is-near" : ""}`} disabled={talking}
         style={{ left: pct(SHOP_MERCHANT.x, SHOP_SCENE.width), top: pct(SHOP_MERCHANT.y, SHOP_SCENE.height), width: pct(SHOP_MERCHANT.width, SHOP_SCENE.width), aspectRatio: `${SHOP_MERCHANT.width}/${SHOP_MERCHANT.height}`, zIndex: 100 + SHOP_MERCHANT.y }}
