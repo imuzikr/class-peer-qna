@@ -4,44 +4,43 @@
   color: var(--text, #3d3d3a);
 }
 
+/* 리포트 탭 셋 — 왼쪽에 붙은 서로 떨어진 같은 크기 네모 탭(선생님 요청 · 2026년 12월 — 배움나눔의 대시보드 탭
+   components/DashboardTabs.css와 같은 모양. 한때 가로를 다 쓰는 회색 틀 안의 세 칸이었음). 지금 탭은 살구 바탕에 흰 글씨. */
 .bb-report-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  padding: 5px;
+  gap: 8px;
+  width: min(560px, 100%);
   margin-bottom: 22px;
-  border: 1px solid var(--border, #e8e5dd);
-  border-radius: 14px;
-  background: var(--bg-deep, #f5f4ef);
 }
 
 .bb-report-tab {
   min-width: 0;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: #6b6a61;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--border, #e8e5dd);
+  border-radius: 8px;
+  background: var(--card-bg, #fff);
+  color: var(--text-sub, #6b6a61);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.6;
+  line-height: 1.4;
   word-break: keep-all;
   overflow-wrap: anywhere;
   cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
 }
 
 .bb-report-tab:hover {
-  color: var(--primary-dark, #b85c3f);
-  background: #fffaf6;
+  border-color: var(--primary, #d97757);
+  color: var(--text, #3d3d3a);
 }
 
 .bb-report-tab[aria-selected="true"] {
-  color: var(--primary-dark, #b85c3f);
-  background: var(--card-bg, #fff);
-  border-color: #e6cfc0;
-  box-shadow: 0 2px 6px #754e3110;
+  border-color: var(--primary, #d97757);
+  background: var(--primary, #d97757);
+  color: #fff;
 }
 
 .bb-report-layout {
@@ -264,7 +263,7 @@
 
 @media (max-width: 760px) {
   .bb-report-tabs { margin-bottom: 16px; }
-  .bb-report-tab { padding: 9px 5px; font-size: 12px; }
+  .bb-report-tab { padding: 6px 6px; font-size: 13px; }
   .bb-report-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .bb-report-directory { position: static; padding: 13px 12px 10px; }
   .bb-report-layout:has(> .bb-report-content > .bb-dash-scope-line:first-child) > .bb-report-directory { margin-top: 0; }
@@ -274,6 +273,6 @@
 }
 
 @media (max-width: 380px) {
-  .bb-report-tabs { gap: 3px; padding: 3px; }
-  .bb-report-tab { min-height: 52px; padding: 7px 3px; font-size: 11px; }
+  .bb-report-tabs { gap: 6px; }
+  .bb-report-tab { min-height: 44px; padding: 5px 4px; font-size: 12px; }
 }
