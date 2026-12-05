@@ -123,24 +123,24 @@ const FEATURES = [
     hint: "상단바 가운데에 우리 반 독서 TOP 3(캐릭터 · 레벨 · 이름)를 보여요. 어제까지의 기록으로 날마다 아침 7시에 바뀌어요.",
     on: "독서 TOP 3를 켰어요. 상단바 가운데에 TOP 3가 보여요.", off: "독서 TOP 3를 껐어요. 상단바에서만 숨고, 순위 셈은 그대로예요." },
   { key: "characterEnabled", label: "독서 캐릭터", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
-    hint: "학생이 캐릭터를 골라요(리더보드 · 내 프로필). 끄면 모두 기본 캐릭터예요.",
-    on: "학생이 캐릭터를 고를 수 있어요.", off: "캐릭터 고르기를 껐어요. 모두 기본 캐릭터로 보이고, 고른 캐릭터는 보관됩니다." },
+    hint: "학생이 캐릭터를 골라요(리더보드 · 내 프로필). 끄면 모두 기본 캐릭터로 보이고, 독서 펫도 함께 쉬어요.",
+    on: "학생이 캐릭터를 고를 수 있어요.", off: "캐릭터 고르기를 껐어요. 모두 기본 캐릭터로 보이고 독서 펫도 함께 쉬어요. 고른 캐릭터와 키우던 펫은 보관됩니다." },
   { key: "fruitBasketEnabled", label: "과일 바구니",
     hint: "학생이 받은 과일을 바구니에 담아 이벤트에 응모해요. 끄면 오른쪽 아래 동그라미 메뉴에서도 가려져요.",
     on: "과일 바구니를 켰어요.", off: "과일 바구니를 껐어요. 담긴 과일과 응모 기록은 보관됩니다." },
-  { key: "petEnabled", label: "독서 펫", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
+  { key: "petEnabled", label: "독서 펫", needs: ["readingEnabled", "characterEnabled"], needsText: "독서 캐릭터를 먼저 켜 주세요",
     hint: "학생마다 알을 하나씩 받아 독서 경험치로 키워요. 책 나눔 · 리더보드 · 내 프로필에 보여요. 선생님은 펫이 없어요.",
     on: "독서 펫을 켰어요. 학생마다 알을 하나씩 받아요.", off: "독서 펫을 껐어요. 키우던 펫은 보관되고, 다시 켜면 그대로 이어져요." },
   // 펫 미리보기 — **반마다 따로** 켜고 끕니다(선생님 요청 · 2026년 11월 "펫 미리보기 하나만 반별 설정을" — PER_CLASS_FEATURES).
   // 카드 안에 반마다 한 칸씩 스위치(PerClassSwitches) · 알림은 그 반의 이름으로(onFor · offFor). 학생 펫(모든 반에 한 값)이 꺼져
   // 있으면 카드가 쉽니다(needs). 새 반은 다른 반과 상관없이 꺼진 채 시작합니다.
-  { key: "petPreviewEnabled", label: "펫 미리보기", needs: ["readingEnabled", "petEnabled"], needsText: "독서 펫을 먼저 켜 주세요",
+  { key: "petPreviewEnabled", label: "펫 미리보기", needs: ["readingEnabled", "characterEnabled", "petEnabled"], needsText: "독서 펫을 먼저 켜 주세요",
     hint: "열 가지 펫이 알에서 10단계까지 자라는 모습을 학생이 보고, 알일 때 깨어날 친구를 직접 골라요(책 나눔의 ‘나의 펫’). 반마다 따로 켜고 꺼요. 이미 깨어난 펫은 바꾸지 않고 보기만 해요. 끈 반은 지금 고른 펫 그대로이고, 새로 받는 알은 다시 무작위예요.",
     onFor: (name) => `‘${name}’의 펫 미리보기를 켰어요. 이 반에서 알을 가진 학생이 책 나눔의 ‘나의 펫’에서 깨어날 친구를 골라요.`,
     offFor: (name) => `‘${name}’의 펫 미리보기를 껐어요. 이 반 학생은 지금 고른 펫 그대로 키우고, 새로 받는 알은 다시 무작위예요.`,
     // 카드 안에 '독서 펫 미리보기' — 선생님도 학생과 같은 창을 봅니다(고르는 단추 없이 · 스위치와 상관없이)
     peek: true },
-  { key: "petFeedEnabled", label: "펫 먹이", needs: ["readingEnabled", "petEnabled"], needsText: "독서 펫을 먼저 켜 주세요",
+  { key: "petFeedEnabled", label: "펫 먹이", needs: ["readingEnabled", "characterEnabled", "petEnabled"], needsText: "독서 펫을 먼저 켜 주세요",
     hint: "펫(알 포함)이 날마다 배가 고파져요(하루에 배부름 10). 과일 1개를 먹이면 +10, 그날 독서 발자국을 아래에서 정한 만큼(처음 5쪽 · 250자) 남기면 줄지 않아요. 배부름이 0이 되면 펫이 먹이를 찾아 떠나고, 책을 읽으면 같은 펫이 돌아와요.",
     on: "펫 먹이를 켰어요. 오늘부터 펫이 날마다 배가 고파져요.", off: "펫 먹이를 껐어요. 꺼 둔 동안은 배고파지지 않고 떠난 펫도 곁에 보여요. 다시 켜면 끈 순간의 배부름에서 이어져요.",
     // 켠 날부터 펫이 배고파지고 떠날 수도 있으므로 **켤 때만** 한 번 되묻습니다(끌 때는 곧바로).
@@ -212,8 +212,8 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
     e.preventDefault();
     pick(OPEN_GROUPS[(to + OPEN_GROUPS.length) % OPEN_GROUPS.length].key, true);
   }
-  // 독서 펫이 켜져 있는가 — 켜야 그 아래 펫을 돌보는 설정(PET_DETAILS)이 섭니다(독서 펫은 책 나눔 성장 기능이 켜져 있어야 켬)
-  const petShown = settings.readingEnabled.on && settings.petEnabled.on;
+  // 독서 펫이 켜져 있는가 — 켜야 그 아래 펫을 돌보는 설정(PET_DETAILS)이 섭니다(독서 펫은 책 나눔 성장 기능 · 독서 캐릭터가 켜져 있어야 켬)
+  const petShown = settings.readingEnabled.on && settings.characterEnabled.on && settings.petEnabled.on;
   // 묶음의 켜진 수 — 반마다 따로인 기능은 한 반이라도 켜져 있으면 켜짐으로 셉니다. 먼저 켜야 하는 것이 꺼져 있으면 꺼짐.
   // 펫을 돌보는 설정은 독서 펫을 켰을 때만 세어 줄 수가 화면에 보이는 줄과 같습니다.
   function groupCount(g) {
@@ -386,9 +386,9 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
             {current.key === "square" && petShown && (
               <>
                 <PetReadSettings classes={rows} feedOn={settings.petFeedEnabled.on}
-                  ready={settings.readingEnabled.on && settings.petEnabled.on} onToast={onToast} />
+                  ready={petShown} onToast={onToast} />
                 <PetRestSettings classes={rows} feedOn={settings.petFeedEnabled.on}
-                  ready={settings.readingEnabled.on && settings.petEnabled.on} onToast={onToast} />
+                  ready={petShown} onToast={onToast} />
               </>
             )}
           </div>

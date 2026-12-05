@@ -21,12 +21,12 @@
 .adm-nav-item.is-on .adm-nav-count { color: var(--primary-dark); }
 .adm-nav-desc { font-size: 12px; line-height: 1.45; color: var(--text-faint); word-break: keep-all; }
 .adm-pane { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-/* 고른 묶음 — 흰 상자 하나. 맨 위에 묶음 이름(왼쪽 목록과 위 끝이 맞음), 그 아래 기능마다 한 줄(줄 사이 가는 선) */
+/* 고른 묶음 — 흰 상자 하나. 맨 위에 묶음 이름(왼쪽 목록과 위 끝이 맞음), 그 아래 기능마다 한 줄 */
 .adm-card { border: 1px solid var(--border); border-radius: 16px; background: #fff; overflow: hidden; min-width: 0; }
 .adm-card-title { margin: 0; padding: 16px 18px 14px; font-size: 17px; color: var(--dark); border-bottom: 1px solid var(--border); }
-.adm-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+/* 줄 사이에 선을 긋지 않고 여백으로 가릅니다(선생님 요청 · 2026년 12월 — 한때 줄마다 연한 구분선) */
+.adm-features { list-style: none; margin: 0; padding: 6px 0; display: flex; flex-direction: column; gap: 10px; }
 .adm-feature { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 20px; padding: 16px 18px; }
-.adm-feature + .adm-feature { border-top: 1px solid var(--border); }
 .adm-feature.is-off { background: var(--bg); }
 .adm-feature .adm-switch { justify-self: end; }
 .adm-feature-text .adm-feature-needs { color: var(--primary-dark); }

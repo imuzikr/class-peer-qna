@@ -31,6 +31,9 @@ test("학생 펫 스위치 — 책 나눔이 켜진 반에서, 값이 없으면 
   assert.equal(petEnabled({ readingEnabled: false }), false);
   assert.equal(petEnabled({ readingEnabled: true, archived: true }), false);
   assert.equal(petEnabled(null), false);
+  // 독서 캐릭터를 끈 반은 펫도 쉽니다(선생님 요청 · 2026년 12월 — 펫은 캐릭터에 딸린 기능)
+  assert.equal(petEnabled({ readingEnabled: true, characterEnabled: false }), false);
+  assert.equal(petEnabled({ readingEnabled: true, characterEnabled: true }), true);
 });
 
 test("펫 먹이가 켜지고 꺼지는 쓰기 — 처음 켬 · 끔 · 다시 켬의 '때'(세 스위치 · 반 보관 모두)", () => {
@@ -40,7 +43,7 @@ test("펫 먹이가 켜지고 꺼지는 쓰기 — 처음 켬 · 끔 · 다시 �
   // 처음 켬 — 켠 때(그날부터 셈)
   assert.deepEqual(times({ readingEnabled: true }, { petFeedEnabled: true }), { petFeedFrom: "지금" });
   // 끔 — 끈 때. 세 스위치 · 반 보관 가운데 무엇으로 꺼도 같음
-  for (const patch of [{ petFeedEnabled: false }, { petEnabled: false }, { readingEnabled: false }, { archived: true }]) {
+  for (const patch of [{ petFeedEnabled: false }, { petEnabled: false }, { characterEnabled: false }, { readingEnabled: false }, { archived: true }]) {
     assert.deepEqual(times(running, patch), { petFeedOffAt: "지금" });
   }
   // 다시 켬 — 다시 켠 때(꺼 둔 동안은 세지 않아 끈 순간의 배부름에서 이어짐 · 켠 때는 그대로)
@@ -48,6 +51,7 @@ test("펫 먹이가 켜지고 꺼지는 쓰기 — 처음 켬 · 끔 · 다시 �
   assert.deepEqual(times(off, { petFeedEnabled: true }), { petFeedOnAt: "지금" });
   assert.deepEqual(times({ ...running, petEnabled: false, petFeedOffAt: 5 }, { petEnabled: true }), { petFeedOnAt: "지금" });
   assert.deepEqual(times({ ...running, archived: true, petFeedOffAt: 5 }, { archived: false }), { petFeedOnAt: "지금" });
+  assert.deepEqual(times({ ...running, characterEnabled: false, petFeedOffAt: 5 }, { characterEnabled: true }), { petFeedOnAt: "지금" });
   // 다시 끔 — 지난번 쉰 기간을 목록 끝으로 옮기고 다시 켠 때를 지움
   const back = { ...running, petFeedOffAt: 5, petFeedOnAt: 9, petFeedPauses: [{ off: 2, on: 3 }] };
   assert.deepEqual(times(back, { petEnabled: false }),
