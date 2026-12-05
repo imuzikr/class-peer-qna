@@ -25,7 +25,7 @@
 //   · 펫 미리보기(petPreviewEnabled — 기본 꺼짐, 학생 펫이 켜져 있어야 씀 · **반마다 따로** · 선생님 요청). 켜면 학생이 열 가지 펫이 알에서
 //     10단계까지 자라는 모습을 보고 **알일 때** 깨어날 친구를 직접 고릅니다(책 나눔의 '나의 펫' — components/reading/PetPreview.jsx).
 //     깨어난 펫은 바꾸지 않습니다(선생님 결정 — 보기만). 끄면 지금 고른 그대로 · 새 알은 무작위.
-//     카드의 '열 친구 미리 보기'로 선생님도 같은 창을 봅니다(고르는 단추 없이 · 스위치가 꺼져 있어도).
+//     카드의 '독서 펫 미리보기'로 선생님도 같은 창을 봅니다(고르는 단추 없이 · 스위치가 꺼져 있어도).
 //   · 펫 먹이(petFeedEnabled — 기본 꺼짐, 학생 펫이 켜져 있어야 씀 · lib/petCare.js). 켜면 그날부터 펫(알 포함)이
 //     날마다 배가 고파지고(하루 10), 과일(1개에 +10)과 독서(그날 발자국이 선생님이 정한 쪽수 · 글자 수 이상이면 유지)로 돌봅니다.
 //     0이 되면 먹이를 찾아 떠나고 책을 읽어 다시 부릅니다 — 펫이 떠날 수 있는 기능이라 **켤 때만** 한 번 되묻습니다.
@@ -53,7 +53,7 @@ import PetReadSettings from "./PetReadSettings";
 import PetRestSettings from "./PetRestSettings";
 import { IconGroup } from "./StatusIcons";
 
-// '열 친구 미리 보기'를 누를 때만 내려받습니다(책방 첫 화면에 싣지 않게)
+// '독서 펫 미리보기'를 누를 때만 내려받습니다(책방 첫 화면에 싣지 않게)
 const PetPreviewModal = dynamic(() => import("./reading/PetPreview"), { ssr: false, loading: () => null });
 
 const CAT_KEY = "adm_settings_cat";
@@ -74,18 +74,18 @@ function Switch({ on, disabled, busy, label, describedBy, onClick }) {
 // 보는 요약입니다. 스위치마다 그 반 이름을 읽어 줍니다(aria-label — 여럿이 같은 '켜짐'이라 무엇을 켜는지 모름).
 // ready — 먼저 켜야 하는 스위치(needs — 모든 반에 한 값: 펫 미리보기는 책 나눔 · 학생 펫)가 켜졌는가. 아니면 카드가 쉬고(스위치 꺼짐 ·
 // 누를 수 없음) 저장된 반마다의 값은 그대로 둡니다 — 학생 펫을 다시 켜면 반마다 고른 그대로 돌아옵니다.
-// onPeek — '펫 미리보기'의 '열 친구 미리 보기'(선생님도 학생과 같은 창 · 스위치와 상관없이).
-function PerClassSwitches({ feature: f, rows, busy, ready = true, onToggle, onPeek, sub = false }) {
+// onPeek — '펫 미리보기'의 '독서 펫 미리보기'(선생님도 학생과 같은 창 · 스위치와 상관없이).
+function PerClassSwitches({ feature: f, rows, busy, ready = true, onToggle, onPeek }) {
   const onCount = ready ? rows.filter((c) => featureValue(c, f.key)).length : 0;
   return (
-    <li className={`adm-feature adm-feature--per-class${sub ? " adm-feature--sub" : ""}${ready ? "" : " is-off"}`} title={ready ? undefined : f.needsText}>
+    <li className={`adm-feature adm-feature--per-class${ready ? "" : " is-off"}`} title={ready ? undefined : f.needsText}>
       <div className="adm-feature-text">
         <span className="adm-feature-title">
           <strong>{f.label}</strong>
           <span className="adm-feature-count">{ready ? `켜진 반 ${onCount} / ${rows.length}` : f.needsText}</span>
         </span>
         <small id={`adm-hint-${f.key}`}>{f.hint}</small>
-        {f.peek && onPeek && <button type="button" className="adm-feature-peek" onClick={onPeek}>열 친구 미리 보기</button>}
+        {f.peek && onPeek && <button type="button" className="adm-feature-peek" onClick={onPeek}>독서 펫 미리보기</button>}
       </div>
       <ul className="adm-class-switches" aria-label={`반마다 ${f.label} 켜고 끄기`}>
         {rows.map((c) => {
@@ -138,7 +138,7 @@ const FEATURES = [
     hint: "열 가지 펫이 알에서 10단계까지 자라는 모습을 학생이 보고, 알일 때 깨어날 친구를 직접 골라요(책 나눔의 ‘나의 펫’). 반마다 따로 켜고 꺼요. 이미 깨어난 펫은 바꾸지 않고 보기만 해요. 끈 반은 지금 고른 펫 그대로이고, 새로 받는 알은 다시 무작위예요.",
     onFor: (name) => `‘${name}’의 펫 미리보기를 켰어요. 이 반에서 알을 가진 학생이 책 나눔의 ‘나의 펫’에서 깨어날 친구를 골라요.`,
     offFor: (name) => `‘${name}’의 펫 미리보기를 껐어요. 이 반 학생은 지금 고른 펫 그대로 키우고, 새로 받는 알은 다시 무작위예요.`,
-    // 카드 안에 '열 친구 미리 보기' — 선생님도 학생과 같은 창을 봅니다(고르는 단추 없이 · 스위치와 상관없이)
+    // 카드 안에 '독서 펫 미리보기' — 선생님도 학생과 같은 창을 봅니다(고르는 단추 없이 · 스위치와 상관없이)
     peek: true },
   { key: "petFeedEnabled", label: "펫 먹이", needs: ["readingEnabled", "petEnabled"], needsText: "독서 펫을 먼저 켜 주세요",
     hint: "펫(알 포함)이 날마다 배가 고파져요(하루에 배부름 10). 과일 1개를 먹이면 +10, 그날 독서 발자국을 아래에서 정한 만큼(처음 5쪽 · 250자) 남기면 줄지 않아요. 배부름이 0이 되면 펫이 먹이를 찾아 떠나고, 책을 읽으면 같은 펫이 돌아와요.",
@@ -192,7 +192,7 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
   const [error, setError] = useState("");
   // 켤 때 한 번 되묻는 스위치(책 광장 — FEATURES의 ask)의 되묻는 창
   const [asking, setAsking] = useState(null);
-  // '펫 미리보기' 카드의 '열 친구 미리 보기' — 선생님이 학생과 같은 창을 봄(고르는 단추 없음)
+  // '펫 미리보기' 카드의 '독서 펫 미리보기' — 선생님이 학생과 같은 창을 봄(고르는 단추 없음)
   const [peek, setPeek] = useState(false);
   // 왼쪽에서 고른 묶음 — 이 기기에 기억합니다(다시 열면 보던 묶음). 첫 그림은 맨 위 묶음(서버 그림과 같게) · 읽기는 그린 뒤.
   const [cat, setCat] = useState("");
@@ -276,6 +276,30 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
     }
   }
 
+  // 기능 한 줄 — 이름 · 설명 왼쪽, 스위치 오른쪽(반마다 따로인 기능은 그 아래 반마다 스위치)
+  function featureRow(key) {
+    const f = FEATURES.find((x) => x.key === key);
+    const ready = (f.needs || []).every((k) => settings[k].on);
+    if (isPerClassFeature(f.key)) {
+      return <PerClassSwitches key={f.key} feature={f} rows={rows} busy={busy} onToggle={toggleClass}
+        ready={ready} onPeek={f.peek ? () => setPeek(true) : null} />;
+    }
+    const st = settings[f.key];
+    return (
+      <li key={f.key} className={`adm-feature${ready ? "" : " is-off"}`}>
+        <div className="adm-feature-text">
+          <strong>{f.label}</strong>
+          <small id={`adm-hint-${f.key}`}>{f.hint}</small>
+          {!ready && <small className="adm-feature-needs">{f.needsText}</small>}
+          {st.mixed && <small className="adm-feature-mixed">반마다 다르게 켜져 있어요 — 누르면 모든 반을 같게 맞춰요.</small>}
+          {f.peek && <button type="button" className="adm-feature-peek" onClick={() => setPeek(true)}>독서 펫 미리보기</button>}
+        </div>
+        <Switch on={ready && st.on} disabled={!ready || !!busy} busy={busy === f.key} describedBy={`adm-hint-${f.key}`}
+          label={f.label} onClick={() => toggle(f)} />
+      </li>
+    );
+  }
+
   return (
     <section className="adm-settings" aria-label="책 나눔 설정">
       {error && <p className="form-error" role="alert">{error}</p>}
@@ -311,30 +335,14 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
             <section className="adm-card" aria-labelledby="adm-pane-title">
               <h3 className="adm-card-title" id="adm-pane-title">{current.title}</h3>
               <ul className="adm-features">
-                {current.keys.filter((k) => petShown || !PET_DETAILS.has(k)).map((k) => FEATURES.find((f) => f.key === k)).map((f) => {
-                  const sub = PET_DETAILS.has(f.key);
-                  if (isPerClassFeature(f.key)) {
-                    return <PerClassSwitches key={f.key} feature={f} rows={rows} busy={busy} onToggle={toggleClass} sub={sub}
-                      ready={(f.needs || []).every((k) => settings[k].on)} onPeek={f.peek ? () => setPeek(true) : null} />;
-                  }
-                  const ready = (f.needs || []).every((k) => settings[k].on);
-                  const st = settings[f.key];
-                  return (
-                    <li key={f.key} className={`adm-feature${sub ? " adm-feature--sub" : ""}${ready ? "" : " is-off"}`}>
-                      <div className="adm-feature-text">
-                        <strong>{f.label}</strong>
-                        <small id={`adm-hint-${f.key}`}>{f.hint}</small>
-                        {!ready && <small className="adm-feature-needs">{f.needsText}</small>}
-                        {st.mixed && <small className="adm-feature-mixed">반마다 다르게 켜져 있어요 — 누르면 모든 반을 같게 맞춰요.</small>}
-                        {f.peek && <button type="button" className="adm-feature-peek" onClick={() => setPeek(true)}>열 친구 미리 보기</button>}
-                      </div>
-                      <Switch on={ready && st.on} disabled={!ready || !!busy} busy={busy === f.key} describedBy={`adm-hint-${f.key}`}
-                        label={f.label} onClick={() => toggle(f)} />
-                    </li>
-                  );
-                })}
+                {current.keys.filter((k) => !PET_DETAILS.has(k)).map(featureRow)}
               </ul>
             </section>
+            {/* 독서 펫을 켜면 그 아래에 이어서 — 펫 미리보기 · 과일 바구니 · 펫 먹이가 저마다 제 카드(선생님 요청 · 2026년 12월 — 한때 위 상자 안에
+                들여 쓴 줄이었음). 아래의 독서량 · 쉬는 날 상자와 같은 모양입니다. */}
+            {petShown && current.keys.filter((k) => PET_DETAILS.has(k)).map((k) => (
+              <ul key={k} className="adm-features adm-card adm-card--detail">{featureRow(k)}</ul>
+            ))}
             {current.key === "ranking" && stageOpen(2) && (
               <section className="adm-group adm-map-group" aria-labelledby={`${mapId}-title`}>
                 <header className="adm-group-head">

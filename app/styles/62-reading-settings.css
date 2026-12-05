@@ -30,9 +30,7 @@
 .adm-feature.is-off { background: var(--bg); }
 .adm-feature .adm-switch { justify-self: end; }
 .adm-feature-text .adm-feature-needs { color: var(--primary-dark); }
-/* 독서 펫을 켜야 그 아래 이어서 서는 줄(펫 미리보기 · 과일 바구니 · 펫 먹이) — 들여 쓰고 왼쪽에 가는 선 */
-.adm-feature--sub { position: relative; padding-left: 40px; background: #fdfbf7; }
-.adm-feature--sub::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: var(--primary-light); }
+/* 독서 펫을 켜면 그 아래 이어서 서는 펫 미리보기 · 과일 바구니 · 펫 먹이 — 저마다 제 카드(.adm-card--detail · 줄 하나짜리 흰 상자) */
 /* 반마다 따로인 기능(책방 · 펫 미리보기) — 이름 · 설명 아래 줄을 다 쓰는 반 스위치 격자 */
 .adm-feature--per-class { grid-template-columns: minmax(0, 1fr); }
 /* 독서 맵 · 펫 먹이의 독서량 · 쉬는 날 — 목록 상자 아래 같은 모양의 상자(머리는 위, 내용은 아래) */
@@ -60,7 +58,7 @@
 .adm-feature-text strong { font-size: 14px; color: var(--dark); }
 .adm-feature-text small { font-size: 12px; color: var(--text-faint); line-height: 1.45; word-break: keep-all; }
 .adm-feature-text .adm-feature-mixed { color: var(--primary-dark); }
-/* '펫 미리보기' 카드의 '열 친구 미리 보기' — 스위치가 꺼져 있어도 누릅니다(선생님이 먼저 보고 켤지 정하게). 글자 단추라 카드의
+/* '펫 미리보기' 카드의 '독서 펫 미리보기' — 스위치가 꺼져 있어도 누릅니다(선생님이 먼저 보고 켤지 정하게). 글자 단추라 카드의
    모양(설명 → 스위치)을 흔들지 않습니다. */
 .adm-feature-text .adm-feature-peek { align-self: flex-start; margin-top: 2px; padding: 4px 10px; border: 1px solid #e3b48f; border-radius: 999px; background: #fffaf4; color: var(--primary-dark); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .adm-feature-text .adm-feature-peek:hover { background: #fff1e4; }
