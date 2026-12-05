@@ -168,3 +168,5 @@
 .bb-ar-xw-board .xw-grid { margin: 0 auto; }
 .bb-dashboard-main .bb-ar-xw-board .xw-cell:disabled { opacity: 1; }
 .bb-ar-bingo-legend .is-key { border: 1.5px solid #d9b77a; background: #fbf0dc; }
+/* 마인드맵 숫자 세 칸 — 빙고 · 가로세로와 같은 띠, 아래 판과 간격 */
+.bb-ar-map-facts { margin-bottom: 14px; }

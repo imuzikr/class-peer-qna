@@ -138,3 +138,5 @@
 .bb-ar-bingo-card:focus-visible, .bb-ar-bingo-strip-nav button:focus-visible { outline: 2px solid var(--primary, #d97757); outline-offset: 2px; }
 /* 카드 안의 작은 판 — 빙고 · 가로세로 모두 가운데, 판 크기가 달라도 이름 줄이 카드마다 같은 자리에 오게 */
 .bb-ar-bingo-card-board { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 72px; max-width: 100%; }
+/* 마인드맵 카드의 작은 그림(MindmapMini) — 카드 폭 안에서 가로세로 비율 그대로 */
+.bb-ar-map-mini { display: block; width: 140px; height: 80px; }

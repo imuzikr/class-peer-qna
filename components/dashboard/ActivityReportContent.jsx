@@ -110,13 +110,19 @@ function MindmapDialog({ map, fitKey, studentName, onClose }) {
   </dialog>;
 }
 
-function ReportMindmap({ map, fitKey, studentName }) {
+function ReportMindmap({ map, stats, fitKey, studentName }) {
   const [expanded, setExpanded] = useState(false);
   return <div className="bb-ar-map-block">
     <div className="bb-ar-map-caption">
       <p>학생이 작성한 노드와 연결 관계를 앱의 배치 그대로 보여 줍니다.</p>
       <button type="button" className="btn-ghost bb-ar-map-open" onClick={() => setExpanded(true)}>마인드맵 크게 보기</button>
     </div>
+    {/* 숫자 세 칸 — 낱말 빙고 · 가로세로와 같은 모양(선생님 요청 · 2026년 12월) */}
+    {stats && <dl className="bb-ar-bingo-facts bb-ar-map-facts">
+      <div><dt>가지</dt><dd>{number(stats.branches)}<span>개</span></dd></div>
+      <div><dt>가장 깊은 단계</dt><dd>{number(stats.depth)}<span>단계</span></dd></div>
+      <div><dt>그림</dt><dd>{number(stats.images)}<span>장</span></dd></div>
+    </dl>}
     <div className="bb-ar-content-map"><MindmapCanvas map={map} fitKey={fitKey} /></div>
     {expanded && <MindmapDialog map={map} fitKey={fitKey} studentName={studentName} onClose={() => setExpanded(false)} />}
   </div>;
@@ -188,7 +194,7 @@ export default function ActivityReportContent({ activity, studentName = "", scop
   if (!report) return null;
 
   return <div className={`bb-ar-content is-${activity.type || "activity"}`}>
-    {hasMap && <ReportMindmap key={`${scopeKey}:${activity.id}`} map={report.map} fitKey={`${scopeKey}:${activity.id}`} studentName={studentName} />}
+    {hasMap && <ReportMindmap key={`${scopeKey}:${activity.id}`} map={report.map} stats={report.mapStats} fitKey={`${scopeKey}:${activity.id}`} studentName={studentName} />}
     {hasText(report.image?.url) && <figure className="bb-ar-report-image">
       <SecureImage src={report.image.url} alt={text(report.image.caption) || "학생이 선택한 활동 대표 이미지"} className="bb-ar-report-image-media" />
       {(hasText(report.image.caption) || hasText(report.image.credit)) && <figcaption>

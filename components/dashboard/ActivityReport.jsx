@@ -5,6 +5,7 @@ import Link from "next/link";
 import ActivityReportContent from "./ActivityReportContent";
 import BingoGrid from "../BingoGrid";
 import CrosswordGrid from "../CrosswordGrid";
+import { layoutPositions, levelMap, levelStyle } from "@/lib/mindmap";
 import { stateLabels } from "./DashboardParts";
 import "./ActivityReport.css";
 
@@ -22,7 +23,32 @@ function updatedDate(value) {
 // 카드를 누르면 그 원래 활동으로 갑니다. 지금 보고 있는 활동은 테두리로 표시합니다. 넘기기는 가로 스크롤(손가락 · 휠 ·
 // 트랙패드)과 양옆 단추 둘.
 const STRIP_TINT = { bg: "#cfe8d4", border: "#8fc49b" };
+// 마인드맵 카드의 작은 그림 — 앱과 같은 배치(layoutPositions)로 노드는 단계 색의 작은 네모, 연결은 선(글자 없음).
+// 카드에서는 진짜 MindmapCanvas(끌기 · 확대가 있는 큰 판)를 쓰지 않습니다.
+function MindmapMini({ map }) {
+  const nodes = array(map?.nodes);
+  if (!nodes.length) return null;
+  let positions;
+  try { positions = layoutPositions(map); } catch { return null; }
+  const levels = levelMap(nodes);
+  const points = nodes.map((node) => ({ node, p: positions.get(node.id) })).filter((item) => item.p && Number.isFinite(item.p.x) && Number.isFinite(item.p.y));
+  if (!points.length) return null;
+  const xs = points.map((item) => item.p.x); const ys = points.map((item) => item.p.y);
+  // 노드 네모의 크기(unit)를 먼저 정하고, 가장자리 노드가 잘리지 않게 그 크기만큼 여백을 둡니다
+  const unit = Math.max((Math.max(...xs) - Math.min(...xs)) / 100, (Math.max(...ys) - Math.min(...ys)) / 56, 4);
+  const padX = unit * 20; const padY = unit * 9;
+  const minX = Math.min(...xs) - padX; const minY = Math.min(...ys) - padY;
+  const w = Math.max(...xs) + padX - minX; const h = Math.max(...ys) + padY - minY;
+  const at = new Map(points.map((item) => [item.node.id, item.p]));
+  return <svg className="bb-ar-map-mini" viewBox={`${minX} ${minY} ${w} ${h}`} aria-hidden="true">
+    {points.filter((item) => item.node.parentId && at.has(item.node.parentId)).map(({ node, p }) => { const q = at.get(node.parentId);
+      return <line key={`l-${node.id}`} x1={q.x} y1={q.y} x2={p.x} y2={p.y} stroke="#cbbfb3" strokeWidth={unit * 1.2} />; })}
+    {points.map(({ node, p }) => { const style = levelStyle(levels.get(node.id) ?? 1); const s = unit * (node.parentId ? 9 : 13);
+      return <rect key={`n-${node.id}`} x={p.x - s * 1.4} y={p.y - s / 2} width={s * 2.8} height={s} rx={s / 3} fill={style.bg} stroke={style.border} strokeWidth={unit} />; })}
+  </svg>;
+}
 function BoardMini({ item }) {
+  if (item.type === "mindmap") return <MindmapMini map={item.report?.map} />;
   if (item.type === "bingo") {
     const b = item.report?.bingo || {};
     return <BingoGrid mini size={b.size} cells={array(b.words)} marked={new Set(array(b.marked))} lines={array(b.lineKeys)} tint={STRIP_TINT} />;
@@ -32,6 +58,10 @@ function BoardMini({ item }) {
     fixed={new Map(array(x.fixed))} solvedKeys={new Set(array(x.solvedKeys))} tint={STRIP_TINT} />;
 }
 function boardSummary(item) {
+  if (item.type === "mindmap") {
+    const m = item.report?.mapStats || {};
+    return `가지 ${m.branches ?? 0}개 · ${m.depth ?? 0}단계`;
+  }
   if (item.type === "bingo") {
     const b = item.report?.bingo || {};
     return b.playing ? `${b.lines ?? 0}줄 / 목표 ${b.goal ?? 3}줄` : `판 ${b.filled ?? 0} / ${b.total ?? 25}칸`;
@@ -76,8 +106,9 @@ export default function ActivityReport({ activities = [], subject, classroom }) 
   const shown = showAll ? participated : current ? [current] : [];
   const indexOf = (activity) => participated.indexOf(activity);
   // 판 카드 띠 — 같은 종류끼리(낱말 빙고는 빙고끼리, 가로세로는 가로세로끼리)
-  const boardsOf = (type) => participated.filter((activity) => activity.type === type && (type === "bingo" ? activity.report?.bingo : activity.report?.crossword));
-  const stripLabel = { bingo: "낱말 빙고", crossword: "가로세로 낱말 퀴즈" };
+  const boardsOf = (type) => participated.filter((activity) => activity.type === type
+    && (type === "bingo" ? activity.report?.bingo : type === "crossword" ? activity.report?.crossword : array(activity.report?.map?.nodes).length > 0));
+  const stripLabel = { bingo: "낱말 빙고", crossword: "가로세로 낱말 퀴즈", mindmap: "마인드맵" };
 
   function moveToActivity(event, index) {
     const section = document.getElementById(anchor(index));
