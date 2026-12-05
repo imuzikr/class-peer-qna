@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   CLASSROOM_HIDEOUT_PORTAL, CLASSROOM_HIDEOUT_RETURN, CLASSROOM_HIDEOUT_ROOM, CLASSROOM_PORTAL, CLASSROOM_ROOM, CLASSROOM_SEATS,
-  PLAZA_DOOR_ROOM, PLAZA_H, PLAZA_HIDEOUT_PORTAL, PLAZA_HIDEOUT_RETURN, PLAZA_HIDEOUT_ROOM, PLAZA_NEAR, PLAZA_PORTAL, PLAZA_ROOM, PLAZA_W, PORTAL_ART,
+  PLAZA_DOOR_ROOM, PLAZA_H, PLAZA_HIDEOUT_PORTAL, PLAZA_HIDEOUT_RETURN, PLAZA_HIDEOUT_ONLY_ROOM, PLAZA_HIDEOUT_ROOM, PLAZA_NEAR, PLAZA_PORTAL, PLAZA_ROOM, PLAZA_W, PORTAL_ART,
   plazaArrival, plazaClear, plazaPath, plazaPortalAt, plazaPortalClicked, plazaRoomOf, plazaSpotNear, plazaWalkable,
 } from "../../lib/readingPlazaMap.js";
 import { classroomSeatAround } from "../../lib/readingClassroom.js";
@@ -18,16 +18,22 @@ function assertRoute(from, to, room) {
   assert.ok(Math.hypot(previous.x - to.x, previous.y - to.y) < 1, "목적지까지 걸어감");
 }
 
-test("개인 아지트 입구 — 교실과 아지트가 모두 켜진 교실·광장 변형에만 나타남", () => {
+test("개인 아지트 입구 — 아지트를 켠 광장(교실과 따로)과 교실 변형에 나타남", () => {
   assert.equal(plazaRoomOf("classroom", true, true), CLASSROOM_HIDEOUT_ROOM);
   assert.equal(plazaRoomOf("classroom", true, false), CLASSROOM_ROOM);
   assert.equal(plazaRoomOf("classroom", true), CLASSROOM_ROOM);
-  assert.equal(plazaRoomOf("classroom", false, true), PLAZA_ROOM);
+  assert.equal(plazaRoomOf("classroom", false, true), PLAZA_HIDEOUT_ONLY_ROOM, "교실을 끈 반은 광장 하나 — 아지트 포털만");
+  assert.equal(plazaRoomOf("classroom", false), PLAZA_ROOM);
   assert.equal(plazaRoomOf("plaza", true, true), PLAZA_HIDEOUT_ROOM);
   assert.equal(plazaRoomOf("plaza", true, false), PLAZA_DOOR_ROOM);
   assert.equal(plazaRoomOf("plaza", true), PLAZA_DOOR_ROOM);
-  assert.equal(plazaRoomOf("plaza", false, true), PLAZA_ROOM);
-  assert.deepEqual(PLAZA_ROOM.portals, [], "교실을 끄면 광장 아지트 포털도 없음");
+  assert.equal(plazaRoomOf("plaza", false, true), PLAZA_HIDEOUT_ONLY_ROOM);
+  assert.equal(plazaRoomOf("plaza", false, false), PLAZA_ROOM);
+  assert.deepEqual(PLAZA_ROOM.portals, [], "교실 · 아지트를 모두 끄면 광장에 포털이 없음");
+  assert.deepEqual(PLAZA_HIDEOUT_ONLY_ROOM.portals.map((gate) => gate.to), ["hideout"], "교실을 끄고 아지트만 켜면 아지트 포털만");
+  assert.equal(PLAZA_HIDEOUT_ONLY_ROOM.id, "plaza");
+  assert.deepEqual(PLAZA_HIDEOUT_ONLY_ROOM.portals[0], PLAZA_HIDEOUT_ROOM.portals[1], "아지트 포털의 자리는 교실을 켰을 때와 같음");
+  assert.deepEqual(plazaArrival(PLAZA_HIDEOUT_ONLY_ROOM, "hideout"), { ...PLAZA_HIDEOUT_RETURN }, "아지트에서 돌아오면 포털 밖");
   assert.deepEqual(PLAZA_DOOR_ROOM.portals.map((gate) => gate.to), ["classroom"], "아지트를 끄면 교실 포털만 남음");
   assert.deepEqual(PLAZA_HIDEOUT_ROOM.portals.map((gate) => gate.to), ["classroom", "hideout"]);
   assert.deepEqual(CLASSROOM_ROOM.portals.map((gate) => gate.to), ["plaza"], "기본 공용 교실은 바뀌지 않음");

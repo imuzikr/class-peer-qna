@@ -122,8 +122,10 @@ const FEATURES = [
   { key: "readingTopEnabled", label: "독서 TOP 3", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
     hint: "상단바 가운데에 우리 반 독서 TOP 3(캐릭터 · 레벨 · 이름)를 보여요. 어제까지의 기록으로 날마다 아침 7시에 바뀌어요.",
     on: "독서 TOP 3를 켰어요. 상단바 가운데에 TOP 3가 보여요.", off: "독서 TOP 3를 껐어요. 상단바에서만 숨고, 순위 셈은 그대로예요." },
+  // 독서 캐릭터 — 책 광장 묶음 안에 서지만 **책 광장과 따로** 켜고 끕니다(선생님 결정 · 2026년 12월 — 캐릭터는 리더보드 ·
+  // 독서 TOP 3 · 내 프로필에도 나옴). 끄면 모두 기본 캐릭터, 켜면 학생이 여러 캐릭터 가운데 직접 고릅니다.
   { key: "characterEnabled", label: "독서 캐릭터", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
-    hint: "학생이 캐릭터를 골라요(리더보드 · 내 프로필). 끄면 모두 기본 캐릭터로 보이고, 독서 펫도 함께 쉬어요.",
+    hint: "켜면 학생이 여러 캐릭터 가운데 직접 골라요(내 프로필). 끄면 모두 기본 캐릭터로 보여요. 책 광장과 상관없이 리더보드 · 독서 TOP 3에도 나오고, 끄면 독서 펫도 함께 쉬어요.",
     on: "학생이 캐릭터를 고를 수 있어요.", off: "캐릭터 고르기를 껐어요. 모두 기본 캐릭터로 보이고 독서 펫도 함께 쉬어요. 고른 캐릭터와 키우던 펫은 보관됩니다." },
   { key: "fruitBasketEnabled", label: "과일 바구니",
     hint: "학생이 받은 과일을 바구니에 담아 이벤트에 응모해요. 끄면 오른쪽 아래 동그라미 메뉴에서도 가려져요.",
@@ -159,9 +161,10 @@ const FEATURES = [
   { key: "classroomEnabled", label: "교실", needs: ["readingEnabled", "plazaEnabled"], needsText: "책 광장을 먼저 켜 주세요",
     hint: "책 광장 왼쪽 아래에 교실로 가는 포털이 생겨요. 학생이 ‘자리 배정하기’의 제 책상 옆에서 A → 앉기(S)로 앉고, 선생님이 칠판에 붙인 출석부 앞에서 A → 출석시작(S)을 누르면 그 순간 앉아 있던 학생만 출석으로 확인돼요.",
     on: "교실을 켰어요. 책 광장 왼쪽 아래의 포털로 교실에 들어가요.", off: "교실을 껐어요. 교실로 가는 포털이 사라지고, 출석 기록은 그대로예요." },
-  { key: "hideoutEnabled", label: "개인 아지트", needs: ["readingEnabled", "plazaEnabled", "classroomEnabled"], needsText: "책 광장과 교실을 먼저 켜 주세요",
-    hint: "책 광장 오른쪽 위나 교실 오른쪽 아래 포털로 학생과 선생님이 자신의 아지트에 들어가요. 학생은 책을 읽어 모은 글냥으로 책 광장의 소품 상점에서 산 소품으로, 선생님은 모든 소품으로 꾸며요. 돌아오는 포털은 들어온 광장이나 교실로 이어져요. 학생의 방은 본인과 담당 교사만 확인해요.",
-    on: "개인 아지트를 켰어요. 책 광장 오른쪽 위와 교실 오른쪽 아래에 아지트 포털이 생기고, 책 광장의 소품 상점이 문을 열어요.", off: "개인 아지트를 껐어요. 입구와 소품 상점은 닫고, 저장한 꾸미기와 글냥은 보관해요." },
+  // 개인 아지트 — 책 광장만 켜져 있으면 됩니다(교실과 따로 · 선생님 요청 · 2026년 12월 — 한때 교실도 켜야 했음).
+  { key: "hideoutEnabled", label: "개인 아지트", needs: ["readingEnabled", "plazaEnabled"], needsText: "책 광장을 먼저 켜 주세요",
+    hint: "책 광장 오른쪽 위 포털(교실을 켠 반은 교실 오른쪽 아래 포털도)로 학생과 선생님이 자신의 아지트에 들어가요. 교실을 켜지 않아도 돼요. 학생은 책을 읽어 모은 글냥으로 책 광장의 소품 상점에서 산 소품으로, 선생님은 모든 소품으로 꾸며요. 돌아오는 포털은 들어온 광장이나 교실로 이어져요. 학생의 방은 본인과 담당 교사만 확인해요.",
+    on: "개인 아지트를 켰어요. 책 광장 오른쪽 위(교실을 켠 반은 교실 오른쪽 아래에도)에 아지트 포털이 생기고, 책 광장의 소품 상점이 문을 열어요.", off: "개인 아지트를 껐어요. 입구와 소품 상점은 닫고, 저장한 꾸미기와 글냥은 보관해요." },
 ];
 
 // 성격이 같은 기능끼리 묶습니다 — 왼쪽 목록에 묶음(이름 · 설명 · 켜진 수), 오른쪽에 고른 묶음의 기능이 한 줄씩 섭니다
@@ -171,17 +174,30 @@ const GROUPS = [
   { key: "reading", title: "독서 기록", desc: "학생의 책꽂이와 책 정보", keys: ["readingEnabled", "bookSearchEnabled"] },
   // 리더보드 — 상단바 리더보드 · 독서 TOP 3 · 독서 맵(지도 고르기는 스위치 목록 아래 상자)
   { key: "ranking", title: "리더보드", desc: "상단바 리더보드 · 독서 TOP 3 · 독서 맵", keys: ["rankingEnabled", "readingTopEnabled"] },
-  // 독서 광장 — 캐릭터와 펫(선생님 요청 · 2026년 12월 — 한때 '리더보드 · 꾸미기'와 '교실 보상'으로 나뉘었음). 펫을 돌보는 설정
+  // 책 광장 — 책 광장을 먼저 묻고 그 아래 광장 대화 · 교실 · 개인 아지트(셋 다 책 광장을 켜야 켬 · 서로는 따로), 이어서 독서
+  // 캐릭터(책 광장과 따로) → 독서 펫(캐릭터를 켜야 켬)(선생님 요청 · 2026년 12월 — 한때 '독서 광장'(캐릭터 · 펫)과 '함께 읽기'
+  // (책 광장 · 대화 · 교실 · 아지트) 두 묶음이었음. '독서 광장'은 책 광장의 옛 이름이라 쓰지 않습니다). 펫을 돌보는 설정
   // (PET_DETAILS · 펫 먹이의 독서량 · 쉬는 날)은 독서 펫을 켜야 그 아래에 이어서 섭니다.
-  { key: "square", title: "독서 광장", desc: "독서 캐릭터와 펫 · 펫을 돌보는 과일과 먹이", keys: ["characterEnabled", "petEnabled", "petPreviewEnabled", "fruitBasketEnabled", "petFeedEnabled"] },
-  { key: "share", title: "함께 읽기", desc: "책 광장 · 친구와 나누는 대화 · 함께 앉는 교실 · 나만의 아지트", keys: ["plazaEnabled", "plazaTalkEnabled", "classroomEnabled", "hideoutEnabled"] },
+  // 상자는 둘 — 책 광장(광장 · 대화 · 교실 · 아지트)과 독서 캐릭터 · 펫(책 광장과 따로 켜고 끄는 것이 보이게).
+  { key: "square", title: "책 광장", desc: "책 광장 · 광장 대화 · 교실 · 아지트 · 독서 캐릭터와 펫",
+    keys: ["plazaEnabled", "plazaTalkEnabled", "classroomEnabled", "hideoutEnabled", "characterEnabled", "petEnabled", "petPreviewEnabled", "fruitBasketEnabled", "petFeedEnabled"],
+    cards: [
+      { title: "책 광장", keys: ["plazaEnabled", "plazaTalkEnabled", "classroomEnabled", "hideoutEnabled"] },
+      { title: "독서 캐릭터와 펫", keys: ["characterEnabled", "petEnabled"] },
+    ] },
 ];
+// 예전 묶음의 이름(이 기기에 기억된 것) — 합쳐진 묶음으로 엽니다
+const GROUP_ALIAS = { share: "square" };
 // 독서 펫을 켜야 그 아래에 이어서 서는 설정(선생님 요청 · 2026년 12월 — 한때 '교실 보상' 묶음). 펫이 꺼져 있으면 줄도 그리지 않습니다.
 const PET_DETAILS = new Set(["petPreviewEnabled", "fruitBasketEnabled", "petFeedEnabled"]);
 
 // 배움나눔 — 열린 단계의 스위치만 보여 줍니다(lib/readingRollout.js). 책이을에만 있는 스위치(책방 · 과일 바구니)와
 // 아직 열지 않은 단계의 기능은 카드도 묶음도 그리지 않습니다.
-const OPEN_GROUPS = GROUPS.map((g) => ({ ...g, keys: g.keys.filter(featureOpen) })).filter((g) => g.keys.length > 0);
+const OPEN_GROUPS = GROUPS.map((g) => ({
+  ...g, keys: g.keys.filter(featureOpen),
+  // 상자를 나눈 묶음(책 광장)은 상자마다도 거르고, 열린 기능이 없는 상자는 빼냅니다
+  ...(g.cards ? { cards: g.cards.map((c) => ({ ...c, keys: c.keys.filter(featureOpen) })).filter((c) => c.keys.length > 0) } : {}),
+})).filter((g) => g.keys.length > 0);
 
 export default function AdminSettingsPanel({ classes = [], onToast }) {
   const rows = useMemo(() => classes.filter((c) => !c.archived).slice().sort(byName), [classes]);
@@ -199,7 +215,7 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
   useEffect(() => {
     try { const saved = localStorage.getItem(CAT_KEY); if (saved) setCat(saved); } catch { /* 저장소를 못 쓰면 맨 위 묶음 */ }
   }, []);
-  const current = OPEN_GROUPS.find((g) => g.key === cat) || OPEN_GROUPS[0];
+  const current = OPEN_GROUPS.find((g) => g.key === (GROUP_ALIAS[cat] || cat)) || OPEN_GROUPS[0];
   function pick(key, focus = false) {
     setCat(key);
     try { localStorage.setItem(CAT_KEY, key); } catch { /* 기억만 못 함 */ }
@@ -332,12 +348,15 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
           {/* 오른쪽 — 고른 묶음의 설정. 기능마다 한 줄(이름 · 설명 왼쪽, 스위치 오른쪽), 반마다 따로인 기능은 그 아래 반마다 스위치. */}
           <div className="adm-pane" id="adm-pane" role="tabpanel" aria-labelledby="adm-pane-title">
             {/* 묶음 이름은 목록 상자 안 맨 위 — 왼쪽 목록과 상자의 위 끝이 맞습니다(선생님 요청 · 2026년 12월 — 한때 상자 위에 제목 · 설명이 따로 섰음) */}
-            <section className="adm-card" aria-labelledby="adm-pane-title">
-              <h3 className="adm-card-title" id="adm-pane-title">{current.title}</h3>
-              <ul className="adm-features">
-                {current.keys.filter((k) => !PET_DETAILS.has(k)).map(featureRow)}
-              </ul>
-            </section>
+            {/* 묶음이 상자를 나누면(cards — 책 광장) 상자마다 제 이름 · 첫 상자의 이름이 이 칸의 이름 */}
+            {(current.cards || [{ title: current.title, keys: current.keys }]).map((card, i) => (
+              <section key={card.title} className="adm-card" aria-labelledby={i === 0 ? "adm-pane-title" : `adm-card-${current.key}-${i}`}>
+                <h3 className="adm-card-title" id={i === 0 ? "adm-pane-title" : `adm-card-${current.key}-${i}`}>{card.title}</h3>
+                <ul className="adm-features">
+                  {card.keys.filter((k) => !PET_DETAILS.has(k)).map(featureRow)}
+                </ul>
+              </section>
+            ))}
             {/* 독서 펫을 켜면 그 아래에 이어서 — 펫 미리보기 · 과일 바구니 · 펫 먹이가 저마다 제 카드(선생님 요청 · 2026년 12월 — 한때 위 상자 안에
                 들여 쓴 줄이었음). 아래의 독서량 · 쉬는 날 상자와 같은 모양입니다. */}
             {petShown && current.keys.filter((k) => PET_DETAILS.has(k)).map((k) => (
@@ -382,7 +401,7 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
                 </div>
               </section>
             )}
-            {/* 펫 먹이의 '읽은 날' 기준(쪽수 · 글자 수) · '배고파지지 않는 날' — 독서 광장에서 독서 펫을 켰을 때 목록 아래 */}
+            {/* 펫 먹이의 '읽은 날' 기준(쪽수 · 글자 수) · '배고파지지 않는 날' — 책 광장 묶음에서 독서 펫을 켰을 때 목록 아래 */}
             {current.key === "square" && petShown && (
               <>
                 <PetReadSettings classes={rows} feedOn={settings.petFeedEnabled.on}

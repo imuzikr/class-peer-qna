@@ -227,7 +227,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
         {plazaOn && (
           <button type="button" className="reading-teacher-plaza" onClick={() => openPlaza()}>
             <strong>책 광장 들어가기 <span aria-hidden="true">→</span></strong>
-            <small>{hubProps.classroom?.on ? "광장의 포털로 교실에도 가요" : "학생들의 책과 글을 함께 봐요"}</small>
+            <small>{hubProps.classroom?.on ? "광장의 포털로 교실에도 가요" : hubProps.hideoutOn ? "광장의 포털로 나의 아지트에도 가요" : "학생들의 책과 글을 함께 봐요"}</small>
           </button>
         )}
         <h3>학생 명단 <span>{roster.length}</span></h3>

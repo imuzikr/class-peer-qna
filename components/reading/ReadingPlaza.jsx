@@ -229,7 +229,8 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
   // 광장 대화 — 반 설정을 켰고, 이 배포가 함께 보기(실시간)를 쓸 때만(대화는 같은 연결로 오감)
   const talkLive = !!talkOn && plazaLiveConfigured() && !!myUid;
   const classroomOn = !!classroom?.on;
-  const hideoutEntryOn = classroomOn && hideoutOn === true && typeof onEnterHideout === "function";
+  // 아지트 포털은 교실과 따로입니다(선생님 요청 · 2026년 12월 — 교실을 끈 반도 광장 오른쪽 위 포털로 들어감)
+  const hideoutEntryOn = hideoutOn === true && typeof onEnterHideout === "function";
   const returningFromHideout = initialRoom === "plaza" || (initialRoom === "classroom" && classroomOn);
   const [shelves, setShelves] = useState(null);
   const [error, setError] = useState("");

@@ -86,7 +86,7 @@ export function TeacherPlaza({ classId, user, characterOn = true, classroom = nu
   const [plazaReturn, setPlazaReturn] = useState(null);
   const sequence = useRef(0);
   const seenCall = useRef(plazaCall);
-  const canHideout = hideoutOn && !!classroom?.on && !!user?.uid;
+  const canHideout = hideoutOn && !!user?.uid;
   // 소품 상점 — 선생님도 들어가 진열을 둘러봅니다(사지는 않음 · 아지트를 켠 반). 나오면 광장의 상점 문 앞에 섭니다.
   const [inShopNow, setInShop] = useState(false);
   const enterShop = useCallback(() => { if (canHideout) setInShop(true); }, [canHideout]);
@@ -246,13 +246,13 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
   const [hideoutOrigin, setHideoutOrigin] = useState("classroom");
   const returnSequence = useRef(0);
   const enterHideout = useCallback((origin = "classroom") => {
-    if (!canHideout || !classroom?.on) return;
+    if (!canHideout) return;
     if (readOnly) { onOpenOwnHideout?.(origin); return; }
     setHideoutOrigin(origin === "plaza" ? "plaza" : "classroom");
     setDialog(null);
     setError("");
     setTab("hideout");
-  }, [canHideout, readOnly, classroom?.on, onOpenOwnHideout]);
+  }, [canHideout, readOnly, onOpenOwnHideout]);
   // to — "plaza"면 들어온 곳과 상관없이 책 광장으로(아지트 머리의 '광장으로'), 아니면 들어온 곳(포털 · 그 밖의 나가기)
   const leaveHideout = useCallback((to) => {
     setPlazaJump(null);
@@ -266,7 +266,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
     if (tab === "hideout" && !canHideout) leaveHideout();
   }, [tab, canHideout, leaveHideout]);
   // 소품 상점(책 광장의 건물 안) — 학생 본인이 아지트를 켠 반에서 들어갑니다. 나오면 광장의 상점 문 앞에 섭니다.
-  const canShop = canHideout && !readOnly && !!classroom?.on && plazaOn;
+  const canShop = canHideout && !readOnly && plazaOn;
   const enterShop = useCallback(() => {
     if (!canShop) return;
     setDialog(null);

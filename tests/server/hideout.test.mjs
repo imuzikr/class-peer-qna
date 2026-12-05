@@ -75,7 +75,7 @@ test("opening a basic hideout returns free base furniture and thirty fixed slots
 
 test("the hideout switch and its parent features block reads and writes without erasing the room", async () => {
   await roomRef.set(room({}, 3));
-  for (const feature of ["hideoutEnabled", "classroomEnabled", "plazaEnabled", "readingEnabled"]) {
+  for (const feature of ["hideoutEnabled", "plazaEnabled", "readingEnabled"]) {
     await db.doc(`classes/${classId}`).update({ [feature]: false });
     try {
       const code = feature === "readingEnabled" ? "reading/disabled" : "reading/hideout-disabled";

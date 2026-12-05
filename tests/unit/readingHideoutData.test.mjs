@@ -134,7 +134,7 @@ test("feature changes and withdrawal invalidate queued demo saves", async () => 
 test("demo reads and writes obey hideout and parent switches, suspension and unlocks", async () => {
   const env = await demo({ lowLevel: true });
   const first = await env.module.fetchReadingHideout("class");
-  for (const feature of ["hideoutEnabled", "classroomEnabled", "plazaEnabled"]) {
+  for (const feature of ["hideoutEnabled", "plazaEnabled"]) {
     env.cls[feature] = false;
     await assert.rejects(() => env.module.fetchReadingHideout("class"), (e) => e.code === "reading/hideout-disabled");
     await assert.rejects(() => env.module.saveReadingHideout("class", first.room), (e) => e.code === "reading/hideout-disabled");
@@ -185,7 +185,7 @@ test("teacher room follows the same account across owned demo classes and reject
   assert.deepEqual((await env.module.fetchReadingHideout("second")).room, saved.room);
   await assert.rejects(() => env.module.fetchReadingHideout("foreign"), (e) => e.code === "permission-denied");
   await assert.rejects(() => env.module.saveReadingHideout("foreign", saved.room), (e) => e.code === "permission-denied");
-  for (const feature of ["hideoutEnabled", "classroomEnabled", "plazaEnabled", "readingEnabled"]) {
+  for (const feature of ["hideoutEnabled", "plazaEnabled", "readingEnabled"]) {
     env.cls[feature] = false;
     await assert.rejects(() => env.module.fetchReadingHideout("class"));
     await assert.rejects(() => env.module.saveReadingHideout("class", saved.room));
