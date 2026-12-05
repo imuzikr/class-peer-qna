@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import MindmapCanvas from "../MindmapCanvas";
 import BingoGrid from "../BingoGrid";
+import CrosswordGrid from "../CrosswordGrid";
 import SecureImage from "../SecureImage";
 import { RaftFeedbackText } from "../RaftFeedback";
 import { placeFeedbackNotes } from "@/lib/raftFeedback";
@@ -154,6 +155,27 @@ function BingoResult({ result }) {
   </div>;
 }
 
+// 가로세로 낱말 퀴즈 — 실제 퍼즐판을 읽기 전용으로(낱말 빙고와 같은 모양 · 선생님 요청 2026년 12월). 우리 모둠 낱말은 열쇠 칸(베이지),
+// 맞힌 낱말은 초록, 적어 둔 글자는 그대로 — 학생 화면과 같은 CrosswordGrid.
+function CrosswordResult({ result }) {
+  const puzzle = { rows: result.rows, cols: result.cols, entries: list(result.entries) };
+  const fixed = new Map(list(result.fixed).filter((pair) => Array.isArray(pair) && pair.length === 2));
+  const group = result.groupResult === true;
+  return <div className="bb-ar-bingo bb-ar-xw">
+    <p className="bb-ar-bingo-caption">{group ? "모둠이 함께 푼 퍼즐판입니다." : "학생이 푼 퍼즐판입니다."}
+      {result.stage === "solve" ? "" : " 아직 낱말 채우기 전이라 힌트를 쓰는 중이에요"}</p>
+    <dl className="bb-ar-bingo-facts">
+      <div><dt>맞힌 낱말</dt><dd>{number(result.solved)} / {number(result.total)}<span>개</span></dd></div>
+      <div><dt>{group ? "우리 모둠 낱말" : "나의 낱말"}</dt><dd>{number(result.groupWords)}<span>개</span></dd></div>
+      <div><dt>내가 쓴 힌트</dt><dd>{number(result.myHintsDone)} / {number(result.myHints)}<span>개</span></dd></div>
+    </dl>
+    {list(result.entries).length > 0 && <div className="bb-ar-bingo-board bb-ar-xw-board">
+      <CrosswordGrid puzzle={puzzle} letters={result.letters && typeof result.letters === "object" ? result.letters : {}} fixed={fixed} solvedKeys={new Set(list(result.solvedKeys))} />
+      <p className="bb-ar-bingo-legend"><span className="is-key" aria-hidden="true" />{group ? "우리 모둠 낱말" : "나의 낱말"} <span className="is-marked" aria-hidden="true" />맞힌 낱말</p>
+    </div>}
+  </div>;
+}
+
 export default function ActivityReportContent({ activity, studentName = "", scopeKey = "" }) {
   const report = activity?.report;
   const sections = list(report?.sections);
@@ -175,6 +197,7 @@ export default function ActivityReportContent({ activity, studentName = "", scop
       </figcaption>}
     </figure>}
     {report.bingo && <BingoResult result={report.bingo} />}
+    {report.crossword && <CrosswordResult result={report.crossword} />}
     <div className="bb-ar-section-grid">{sections.map((section, index) => {
       const plan = activity.type === "raft" && section.id === "plan";
       const prose = activity.type === "raft" && section.id === "writing";

@@ -164,3 +164,7 @@
 /* 판의 칸은 누를 수 없는 단추(disabled)라 대시보드의 '꺼진 단추는 흐리게'(dashboard.css의 .bb-dashboard-main button:disabled)에
    걸려 글자가 옅어졌습니다 — 판은 읽는 자리라 흐리지 않습니다 */
 .bb-dashboard-main .bb-ar-bingo-board .bingo-cell:disabled { opacity: 1; }
+/* 가로세로 낱말 퀴즈 — 실제 퍼즐판(components/CrosswordGrid.jsx · 색은 가로세로 화면과 같은 CSS). 판은 가운데, 칸은 44px까지 */
+.bb-ar-xw-board .xw-grid { margin: 0 auto; }
+.bb-dashboard-main .bb-ar-xw-board .xw-cell:disabled { opacity: 1; }
+.bb-ar-bingo-legend .is-key { border: 1.5px solid #d9b77a; background: #fbf0dc; }
