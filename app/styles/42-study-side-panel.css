@@ -1,8 +1,8 @@
 /* 공부방 왼쪽 사이드 패널 — 원래 app/globals.css 23914~24753줄. 차례는 globals.css의 @import 순서가 정합니다. */
 /* =============================================================
    공부방 왼쪽 사이드 패널 — 프로젝트 활동 추가 (StudyActivityPanel)
-   KWL 패널(.kwl-panel)과 같은 자리를 씁니다 — 어두운 사이드바 톤을
-   그대로 이어받아 KWL 패널을 다시 켜도 나란히 어색하지 않게 맞춥니다.
+   어두운 사이드바 톤입니다(한때 같은 자리에 서던 KWL 패널은 공부방 하루
+   KWLS와 함께 걷었습니다 · 2026년 12월).
    ============================================================= */
 .study-activity-panel {
   width: 300px;
@@ -590,10 +590,10 @@
 }
 .today-feed-counts {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
-/* 네 칸은 누르는 버튼입니다 — 눌러야 '아직 안 한 학생' 명단이 펼쳐집니다 */
+/* 세 칸은 누르는 버튼입니다 — 눌러야 '아직 안 한 학생' 명단이 펼쳐집니다 */
 .today-feed-chip {
   display: flex;
   flex-direction: column;
@@ -754,7 +754,7 @@
 }
 
 @media (max-width: 768px) {
-  /* 프로젝트 활동 패널 — KWL 패널과 같은 왼쪽 슬라이드인 오버레이 방식 */
+  /* 프로젝트 활동 패널 — 왼쪽 슬라이드인 오버레이 방식 */
   .study-activity-panel {
     display: none;
     position: fixed;
@@ -815,7 +815,8 @@
   }
   .study-activity-fab:active { background: #c86844; transform: scale(0.96); }
 
-  /* 모달이 열려 있으면 FAB를 숨깁니다 (kwl-fab과 같은 이유) */
+  /* 모달이 열려 있으면 FAB를 숨깁니다 — FAB가 모달 배경보다 위라, 그대로
+     두면 모달 오른쪽 아래 단추를 가리고 누름까지 가로챕니다. */
   body:has(.modal-backdrop) .study-activity-fab,
   body:has(.confirm-backdrop) .study-activity-fab {
     display: none;

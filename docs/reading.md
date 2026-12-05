@@ -82,7 +82,7 @@
   - `leaderboard` — `components/reading/ReadingLeaderboard.jsx`(독서 맵 · 독서 랭킹 — 리더보드를 끄지 않은 반).
   - `settings` — `components/AdminSettingsPanel.jsx`(교사만).
   - 세 화면은 열 때만 내려받습니다(`dynamic`) — 책 나눔을 안 쓰는 반의 책방 첫 화면이 무거워지지 않게.
-  - 이 영역에서는 왼쪽 '오늘' 패널과 KWLS 칸을 접습니다. 오른쪽 '멋진 순간'은 그대로입니다.
+  - 이 영역에서는 왼쪽 '오늘' 패널을 접습니다(KWLS 칸은 2026년 12월에 걷음). 오른쪽 '멋진 순간'은 그대로입니다.
 - **책 나눔 설정**으로 가는 길: 교사 프로필 메뉴의 **'책 나눔 설정'**(`components/UserProfile.jsx`의 `onOpenReadingSettings`). 책이을에서는 상단바 단추('관리자 설정')였는데, 배움나눔 상단바에는 자리가 없고 같은 이름의 메뉴(역할 관리)가 이미 있어 이름과 자리를 바꿨습니다.
 - **성장·뱃지**: 책 나눔 화면의 **'성장·뱃지' 단추**(`components/reading/ReadingBadgeButton.jsx`)가 화면 오른쪽 아래에 창을 엽니다. 책이을에서는 떠 있는 동그라미의 행성이었는데, 배움나눔의 동그라미는 행성이 이미 여덟이라(하나 더하면 서로 겹침) 단추로 바꿨습니다. 창은 같은 것(`components/reading/ReadingBadgePanel.jsx` · 틀 `components/HubPanel.jsx`)이고, 자료는 책 나눔이 들고 있는 뱃지를 `lib/readingBadgeBridge.js`로 받아 그립니다(읽기 0).
 - **소개 카드의 대표 뱃지 · 펫은 누르면 상세 창이 뜹니다**(선생님 요청 · 2026-12 — 한때 교사 화면의 두 카드는 보기만 하는 칸이라 눌러도 아무 일이 없었음). 대표 뱃지 카드는 뱃지가 있을 때 단추(`.reading-featured--open` → '성장·뱃지' 창에서 뱃지를 눌렀을 때와 같은 뱃지 상세 창 — 학생은 '대표 뱃지로 선택'까지 · 선생님은 읽기만), 선생님이 보는 학생의 펫 카드(`components/reading/PetCard.jsx`의 `StudentPetSummary`)는 '나의 펫'과 같은 자세히 보기 창을 **읽기만**(먹이 주기 · 알 깨우기 · 다시 부르기 단추 없음 — `mine={false}`). 읽는 문서는 안 늡니다.

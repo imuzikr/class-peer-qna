@@ -532,7 +532,7 @@ button.msgr-receipt:hover { color: var(--text-sub); }
 }
 .msgr-hint { margin: 0; padding: 0 14px 10px; font-size: 11px; color: var(--text-faint); flex-shrink: 0; }
 
-/* 768px 아래 — 공부방의 다른 떠 있는 단추(KWLS · 오늘 패널)가 아래쪽을 쓰므로
+/* 768px 아래 — 공부방의 다른 떠 있는 단추(활동 패널)가 아래쪽을 쓰므로
    한 칸 위로, 메신저 창은 화면 폭을 거의 다 씁니다. */
 @media (max-width: 768px) {
   .hub-root { --hub-right: 14px; --hub-bottom: 76px; }

@@ -220,7 +220,7 @@
   }
 
   /* ──────────────────────────────────────────────────────────
-     발표 모드 · KWL 전체 보기 모달: 좁은 화면 대응
+     발표 모드: 좁은 화면 대응
      — 헤더가 한 줄에 안 들어가 화살표·닫기가 화면 밖으로 밀리던 문제
      ────────────────────────────────────────────────────────── */
   .present-modal {
@@ -247,9 +247,6 @@
   }
   .present-name { font-size: 18px; white-space: normal; }
   .present-avatar { font-size: 22px; }
-  .kwlfs-date-nav { flex-wrap: wrap; row-gap: 6px; }
-  .kwlfs-head-actions { gap: 8px; }
-  .kwlfs-refresh-btn { font-size: 12px; padding: 5px 9px; }
   .present-body { padding: 16px 14px; }
   .present-slide { padding: 28px 22px; border-radius: 18px; }
   .present-slide-title { font-size: 24px; margin-bottom: 18px; }
@@ -298,85 +295,8 @@
     border-top: 1px solid var(--border);
   }
 
-  /* ──────────────────────────────────────────────────────────
-     KWL 패널: 왼쪽에서 슬라이드인 오버레이
-     ────────────────────────────────────────────────────────── */
-  .kwl-panel {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; bottom: 0;
-    z-index: 500;
-    width: 88vw;
-    max-width: 320px;
-    padding-top: 52px;
-    overflow-y: auto;
-    box-shadow: 6px 0 32px rgba(0,0,0,0.4);
-  }
-
   /* 참여 보상 패널은 모바일에서 숨김(교사 관리용, 데스크톱 전용) */
   .reward-panel { display: none; }
-  .kwl-panel.kwl-panel--open { display: flex; }
-  /* 모바일에선 패널이 position: fixed로 떠오르므로 슬롯은 폭을 벌리지
-     않습니다(벌리면 본문이 밀린 채 빈 칸만 생깁니다) */
-  .study-kwl-slot.open { width: 0; }
-  .study-kwl-slot { overflow: visible; }
-
-  .kwl-mobile-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 499;
-    background: rgba(0,0,0,0.45);
-  }
-
-  .kwl-mobile-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    top: 56px;
-    right: 10px;
-    width: 28px;
-    height: 28px;
-    background: rgba(255,255,255,0.12);
-    border: none;
-    border-radius: 50%;
-    color: var(--sidebar-text);
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .kwl-fab {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    position: fixed;
-    bottom: 20px;
-    right: 16px;
-    z-index: 300;
-    background: var(--primary, #d97757);
-    color: #fff;
-    border: none;
-    border-radius: 24px;
-    padding: 11px 18px;
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: 0 4px 18px rgba(217,119,87,0.45);
-    cursor: pointer;
-    transition: transform 0.15s, background 0.15s;
-  }
-  .kwl-fab:active { background: #c86844; transform: scale(0.96); }
-
-  /* 모달이 열려 있으면 FAB를 숨깁니다 — FAB(z-index 300)가 모달 배경
-     (z-index 100)보다 위에 있어, 그대로 두면 모달 오른쪽 아래 버튼
-     ('저장하고 닫기' 등)을 가리고 탭까지 가로챕니다.
-     공부방에서 열리는 모달이 여러 컴포넌트에 흩어져 있어 페이지에서
-     일일이 상태로 추적하기 어려우므로 :has()로 한 번에 처리합니다. */
-  body:has(.modal-backdrop) .kwl-fab,
-  body:has(.confirm-backdrop) .kwl-fab {
-    display: none;
-  }
 
   /* ──────────────────────────────────────────────────────────
      프로젝트 머리말 버튼 — 데스크톱 기준 24~27px이라 손가락으로는 너무
@@ -540,7 +460,6 @@
   /* 파이썬 실행기의 세 단추 — 위 규칙이 .btn-primary에만 걸려 그 하나만
      44px가 되고 나머지 둘은 34px로 남습니다. 셋을 함께 올립니다. */
   .py-actions button { height: 44px; min-height: 44px; font-size: 13px; }
-  .kwl-save-btn { min-height: 44px; }
   .filter-btn { min-height: 40px; }
   .vote-btn { min-height: 40px; min-width: 40px; }
 
@@ -565,7 +484,6 @@
   .topbar-left .logo { font-size: 15px; }
   .topnav-drop-btn { font-size: 12px; padding: 4px 8px; }
   .modal { padding: 16px 14px 32px; }
-  .kwl-panel { width: 92vw; max-width: 92vw; }
   /* 우리 모둠 — 두 칸을 나란히 둘 폭이 없어 위아래로 풉니다. 목록은 높이를
      제한해(구름) 아래 대화가 화면 밖으로 밀리지 않게 하고, 창이 통째로
      구르도록 되돌립니다(좁은 화면에서 칸마다 구르면 어느 것을 만지는지
@@ -580,6 +498,5 @@
     border-bottom: 1px solid var(--border);
   }
   .gmemo-main { overflow-y: visible; }
-  .kwl-fab { bottom: 16px; right: 12px; padding: 10px 14px; font-size: 13px; }
 }
 

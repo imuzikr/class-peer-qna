@@ -1067,10 +1067,6 @@
 }
 
 @media (max-width: 820px) {
-  /* 좁은 화면에서는 최근 활동·KWL을 세로로 */
-  .admin-bottom-row {
-    grid-template-columns: 1fr;
-  }
   .study-report-item {
     grid-template-columns: auto 1fr;
   }

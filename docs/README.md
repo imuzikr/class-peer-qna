@@ -12,7 +12,7 @@
 | 질문방 · 답변 · 해결 표시 · 질문 읽기 범위 | [board.md](board.md) |
 | 공부방 프로젝트 · 원본(`studyTemplates`) · 개인 카드 · 활동 열기 | [study.md](study.md) |
 | 파이썬 셀 창 · 예시 코드 · 실행 엔진 · 실행기 2단 | [python.md](python.md) |
-| 수업 노트(코넬) · KWLS 기록 · 기록 관리 · 수업 중 내보내기와 서랍 · 활동보기 · 수업 메모 | [lesson.md](lesson.md) |
+| 수업 노트(코넬) · KWLS 기록(책방 활동만 — 공부방 하루 KWLS는 걷음) · 기록 관리 · 수업 중 내보내기와 서랍 · 활동보기 · 수업 메모 | [lesson.md](lesson.md) |
 | 책방 공통(교사 세 칸 화면 · 모둠 진행 · 동료 평가 · 한 눈에 보기 · 수업 화면 창 · 전광판 · 휴지통) | [books.md](books.md) |
 | 독서 활동 하나하나(닿소리 · RAFT · 마인드맵 · 내 생각은요 · 물음표 · 해시태그 · 가로세로 · 브레인 라이팅 · 낱말 빙고) | [books-activities.md](books-activities.md) |
 | 출석 · 자리표 · 반 관리 · 모둠 · 과일 · 과일 바구니 | [classroom.md](classroom.md) |

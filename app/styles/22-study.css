@@ -15,7 +15,7 @@
   /* padding은 study-head와 study-cols-wrap에서 각각 처리 */
 }
 
-/* KWL 패널 + 보드 컬럼 나란히 */
+/* 왼쪽 사이드 패널 + 보드 컬럼 나란히 */
 .study-body {
   flex: 1;
   display: flex;

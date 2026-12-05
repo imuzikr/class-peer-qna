@@ -87,8 +87,6 @@ import NewQuestionForm from "@/components/NewQuestionForm";
 import ClassEntry from "@/components/ClassEntry";
 import ClassManagerModal from "@/components/ClassManagerModal";
 import Toast from "@/components/Toast";
-import KwlPanel from "@/components/KwlPanel";
-import TeacherKwlPanel from "@/components/TeacherKwlPanel";
 import LessonManagerModal from "@/components/LessonManagerModal";
 import StudyAttendanceModal from "@/components/StudyAttendanceModal";
 import CornellNoteViewerModal from "@/components/CornellNoteViewerModal";
@@ -126,11 +124,6 @@ function PreloadLessonMode() {
   }, []);
   return null;
 }
-
-// 왼쪽 사이드 패널 — 현재는 프로젝트 활동 추가 패널(StudyActivityPanel)이
-// KWL 패널 자리를 대신합니다. KWL 패널은 삭제하지 않고 잠시 보관 중이며,
-// 이 값을 true로 되돌리면 다시 켤 수 있습니다.
-const KWL_PANEL_ENABLED = false;
 
 export default function StudyPage() {
   // useSearchParams()는 정적 프리렌더 시 Suspense 경계가 필요합니다 —
@@ -185,12 +178,8 @@ function StudyPageInner() {
   const [seatLayout, setSeatLayout] = useState(null);
   const [askKeyword, setAskKeyword] = useState(null); // "질문하기"로 새 질문 작성
   const [askCode, setAskCode] = useState(null);     // 파이썬 실행기에서 넘어온 코드
-  const [askKwlW, setAskKwlW] = useState(null);    // KWL W칸에서 넘어온 텍스트
   const [pyOpen, setPyOpen] = useState(false);      // 파이썬 실행 패널
   const [cardModalOpen, setCardModalOpen] = useState(false); // StudyProjectView 모달
-  const [kwlMobileOpen, setKwlMobileOpen] = useState(false); // 모바일 KWL 패널 (현재 보관 중)
-  // 학생용 KWLS 차트 패널 — 왼쪽에서 폭을 벌리며 밀고 들어옵니다(떠 있지 않음)
-  const [kwlPanelOpen, setKwlPanelOpen] = useState(false);
   const [activityPanelMobileOpen, setActivityPanelMobileOpen] = useState(false); // 모바일 활동 패널
   const [toast, setToast] = useState("");
   const [directory, setDirectory] = useState([]);   // 교사: uid→실명 등 프로필
@@ -613,15 +602,16 @@ function StudyPageInner() {
     router.replace("/study");
   }, [memoParam, router]);
 
-  // ── 떠 있는 동그라미에서 온 바로가기 (?open=kwl|notes|attendance|fruit) ──
+  // ── 떠 있는 동그라미에서 온 바로가기 (?open=notes|attendance|fruit) ──
   // components/FloatingHub.jsx가 이 주소로 보냅니다 — 같은 창을 그쪽에 한 벌
   // 더 만들지 않고 이 화면의 창을 엽니다. 연 뒤 `open`만 지웁니다(남겨 두면
   // 창을 닫고 새로 고칠 때마다 다시 열립니다). 다른 값(project 등)은 그대로.
   const openParam = searchParams.get("open");
   useEffect(() => {
     if (!openParam) return;
-    if (openParam === "kwl") setKwlPanelOpen(true);
-    else if (openParam === "notes" && !admin) setNoteViewerOpen(true);
+    // 공부방 하루 KWLS(KWLS 차트)는 걷었습니다(선생님 요청 · 2026년 12월) —
+    // 옛 주소의 open=kwl은 아무 창도 열지 않고 `open`만 지웁니다.
+    if (openParam === "notes" && !admin) setNoteViewerOpen(true);
     else if (openParam === "attendance") setAttendanceOpen(true);
     else if (openParam === "fruit") setFruitBasketOpen(true);
     const rest = new URLSearchParams(searchParams.toString());
@@ -889,49 +879,6 @@ function StudyPageInner() {
         <main className="study-main">
           {/* 본문 — 왼쪽 사이드 패널(프로젝트 활동 추가) + 보드 컬럼 (사이드바와 동일 높이) */}
           <div className="study-body">
-            {KWL_PANEL_ENABLED && (
-              <KwlPanel
-                classId={classId}
-                user={user}
-                isTeacher={admin && !currentClass?.archived}
-                onAsk={(text) => setAskKwlW(text)}
-                mobileOpen={kwlMobileOpen}
-                onMobileClose={() => setKwlMobileOpen(false)}
-              />
-            )}
-
-            {/* KWLS 차트 (학생) — 떠 있는 오버레이가 아니라 플렉스 칸을 차지해,
-                폭이 0에서 벌어지며 오른쪽 화면을 밀어냅니다. 칸(슬롯)은 늘
-                자리에 있고 폭만 바뀌므로 여닫이가 부드럽게 이어집니다. */}
-            {classId && user && (
-              <div
-                className={`study-kwl-slot${kwlPanelOpen ? " open" : ""}`}
-                aria-hidden={!kwlPanelOpen}
-              >
-                {kwlPanelOpen &&
-                  (admin ? (
-                    // 교사 — 내가 쓰는 곳이 아니라 '반이 어디까지 썼나'를 봅니다
-                    <TeacherKwlPanel
-                      classId={classId}
-                      user={user}
-                      roster={roster}
-                      onAward={currentClass?.archived ? null : awardReward}
-                      onClose={() => setKwlPanelOpen(false)}
-                    />
-                  ) : (
-                    <KwlPanel
-                      classId={classId}
-                      user={user}
-                      isTeacher={false}
-                      onAsk={(text) => setAskKwlW(text)}
-                      /* 모바일에선 폭을 벌릴 자리가 없어 예전처럼 떠 있는
-                         패널로 열립니다(.kwl-panel--open) */
-                      mobileOpen={kwlPanelOpen}
-                      onMobileClose={() => setKwlPanelOpen(false)}
-                    />
-                  ))}
-              </div>
-            )}
             <StudyActivityPanel
               board={activeProject}
               isTeacher={admin && !currentClass?.archived}
@@ -1007,18 +954,6 @@ function StudyPageInner() {
                         >
                           수업 노트
                         </button>
-                        <button
-                          className={`btn-ghost${kwlPanelOpen ? " active" : ""}`}
-                          onClick={() => setKwlPanelOpen((v) => !v)}
-                          aria-pressed={kwlPanelOpen}
-                          title={
-                            kwlPanelOpen
-                              ? "KWLS 차트를 닫습니다"
-                              : "KWLS 차트를 왼쪽에 펼칩니다"
-                          }
-                        >
-                          KWLS 차트
-                        </button>
                       </>
                     )}
                     {admin && currentClass?.archived ? (
@@ -1076,20 +1011,6 @@ function StudyPageInner() {
                         roster={roster}
                         user={user}
                       />
-                    )}
-                    {admin && currentClass && (
-                      <button
-                        className={`btn-ghost${kwlPanelOpen ? " active" : ""}`}
-                        onClick={() => setKwlPanelOpen((v) => !v)}
-                        aria-pressed={kwlPanelOpen}
-                        title={
-                          kwlPanelOpen
-                            ? "KWLS 차트를 닫습니다"
-                            : "KWLS 차트를 왼쪽에 펼칩니다 — 작성 현황·궁금한 점 모아보기"
-                        }
-                      >
-                        KWLS 차트
-                      </button>
                     )}
                     {/* 과일 바구니 단추는 걷었습니다(선생님 요청) — 떠 있는 동그라미
                         (FloatingHub)가 /study?open=fruit로 같은 창을 엽니다. */}
@@ -1184,33 +1105,6 @@ function StudyPageInner() {
             )}
           </div>
         </main>
-      )}
-
-      {/* 모바일 KWLS 열기 버튼 (FAB) — KWL 패널과 함께 잠시 보관 중 */}
-      {KWL_PANEL_ENABLED && classId && user && !kwlMobileOpen && (
-        <button
-          className="kwl-fab"
-          onClick={() => setKwlMobileOpen(true)}
-          aria-label="KWLS 패널 열기"
-        >
-          📝 KWLS
-        </button>
-      )}
-
-      {/* 학생 KWLS 차트 — 모바일에서 떠 있을 때의 배경(누르면 닫힘) */}
-      {kwlPanelOpen && (
-        <div
-          className="kwl-mobile-backdrop"
-          onClick={() => setKwlPanelOpen(false)}
-        />
-      )}
-
-      {/* KWLS 패널 열릴 때 배경 오버레이 */}
-      {KWL_PANEL_ENABLED && kwlMobileOpen && (
-        <div
-          className="kwl-mobile-backdrop"
-          onClick={() => setKwlMobileOpen(false)}
-        />
       )}
 
       {/* 모바일 프로젝트 활동 패널 열기 버튼 (FAB) — 교사 전용 */}
@@ -1464,19 +1358,16 @@ function StudyPageInner() {
         />
       )}
 
-      {(askKeyword !== null || askCode !== null || askKwlW !== null) && (
+      {(askKeyword !== null || askCode !== null) && (
         <NewQuestionForm
           defaultKeyword={askKeyword ?? ""}
           keywords={keywordNames}
           initialContent={
-            askCode ? codeBlockHtml(askCode) :
-            askKwlW ? `<p>${askKwlW}</p>` :
-            ""
+            askCode ? codeBlockHtml(askCode) : ""
           }
           onClose={(submitted) => {
             setAskKeyword(null);
             setAskCode(null);
-            setAskKwlW(null);
             if (submitted === true) {
               setToast("질문이 게시판에 등록됐어요. 공부방에서 계속 활동하세요!");
             }

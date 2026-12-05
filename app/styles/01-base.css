@@ -48,7 +48,7 @@ body {
    학생이 '이미 쓰여 있는 글'로 읽습니다. 이건 쓰는 순간 사라지는 예시라
    살짝 보이기만 하면 됩니다.
    어두운 패널의 입력칸(.kw-edit-input · .study-activity-row-input ·
-   .kwl-textarea · .mm-node-input)은 아래에 제 규칙이 있어 그것이 이깁니다 —
+   .mm-node-input)은 아래에 제 규칙이 있어 그것이 이깁니다 —
    이 규칙을 그 아래로 옮기지 마세요.
    opacity를 함께 두는 까닭: 파이어폭스는 placeholder 기본 opacity가 0.54라,
    색만 정하면 여기서 한 번 더 옅어져 거의 안 보입니다. */

@@ -10,7 +10,6 @@ import {
   subscribeStudyBoards,
   subscribeMyStudyCards,
   subscribeMyMemberships,
-  subscribeUserKwl,
   subscribeMyCornellNotes,
   toDate,
 } from "@/lib/store";
@@ -33,10 +32,6 @@ import { IconRecord, IconInsight } from "@/components/StatusIcons";
 const ActivityHeatmap = dynamic(() => import("@/components/ActivityHeatmap"), {
   ssr: false,
 });
-const KwlSemesterHeatmap = dynamic(
-  () => import("@/components/KwlSemesterHeatmap"),
-  { ssr: false }
-);
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -157,7 +152,6 @@ function StudentReportPageInner() {
   const [studyBoards, setStudyBoards] = useState([]);
   const [myCards, setMyCards] = useState([]); // 내가 낸 공부방 카드(전체)
   const [myMemberships, setMyMemberships] = useState([]); // 내가 속한 반
-  const [myKwl, setMyKwl] = useState([]); // 내 KWLS 기록(전 기간)
   const [myNotes, setMyNotes] = useState([]); // 내 수업 노트(코넬)
   const [openNoteId, setOpenNoteId] = useState(null); // 펼쳐 둔 노트
 
@@ -202,13 +196,6 @@ function StudentReportPageInner() {
   useEffect(() => {
     if (!uid) { setMyMemberships([]); return; }
     return subscribeMyMemberships(uid, setMyMemberships);
-  }, [uid]);
-
-  // 내 KWLS 기록 — 반 무관 전 기간. 리포트는 반을 고르는 화면이 아니라
-  // subscribeMyAllKwl(classId 필요) 대신 이쪽을 씁니다(규칙상 본인 것은 읽힘).
-  useEffect(() => {
-    if (!uid) { setMyKwl([]); return; }
-    return subscribeUserKwl(uid, setMyKwl);
   }, [uid]);
 
   const keywordNames = useMemo(
@@ -493,8 +480,7 @@ function StudentReportPageInner() {
           questions={myQuestions}
           answerEvents={myAnswerEvents}
           /* 잔디는 질문·답변만이 아니라 그날 '몇 갈래로 참여했나'를 봅니다.
-             넷 다 이 화면이 이미 받아 둔 것이라 새로 읽는 문서가 없습니다. */
-          kwl={myKwl}
+             셋 다 이 화면이 이미 받아 둔 것이라 새로 읽는 문서가 없습니다. */
           notes={myNotes}
           overviewValues={overviewValues}
         />
@@ -732,19 +718,6 @@ function StudentReportPageInner() {
             </>
           )}
         </section>
-
-        {/* KWLS 학기 히트맵 — 공부방 패널의 그 격자를 밝은 바탕으로.
-            '나는 꾸준한가'는 리포트가 답해야 할 물음인데 지금까지는
-            질문·답변 잔디만 있었습니다. */}
-        {myKwl.length > 0 && (
-          <section className="study-report report-kwl">
-            <div className="admin-panel-head">
-              <h2>📒 KWLS 성찰</h2>
-              <span>{myKwl.length}건</span>
-            </div>
-            <KwlSemesterHeatmap entries={myKwl} tone="light" />
-          </section>
-        )}
 
         {/* 수업 노트 — 서랍에서 세로로 쌓아 적은 것을 여기서 **본래 코넬 2단**
             으로 폅니다. 서랍은 380px라 좌우로 가를 수 없었고, 이 화면은 넓어서

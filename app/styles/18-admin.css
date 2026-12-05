@@ -928,63 +928,12 @@
   background: var(--primary, #e07a5f);
 }
 
-.study-stats-table .rate-fill.kwl {
-  background: #5c9e68;
-}
-
 .study-stats-table .rate-cell span {
   font-size: 11px;
   color: var(--text-sub);
   white-space: nowrap;
   min-width: 30px;
   text-align: right;
-}
-
-/* ── 학생 KWL 기록 패널 (관리자) ── */
-.kwl-record-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 4px;
-}
-
-.kwl-record-day {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.kwl-record-date {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-sub);
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 4px;
-}
-
-.kwl-record-entry {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 10px;
-  background: var(--card-bg, #faf9f6);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.kwl-record-entry .kwl-history-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-
-.kwl-record-entry .kwl-history-row p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.4;
-  white-space: pre-wrap;
-  word-break: keep-all;
-  overflow-wrap: break-word;
 }
 
 /* ── 접속 시간 추이 (선 그래프) ── */
@@ -1153,10 +1102,11 @@
   gap: 8px;
 }
 
-/* 최근 활동 + KWL 기록 — 2열 나란히 (넓은 화면) */
+/* 최근 활동 — 한때 옆 칸에 학생별 KWL 기록이 섰는데, 공부방 하루 KWLS를
+   걷으며(2026년 12월) 그 칸도 걷어 이제 한 칸입니다. */
 .admin-bottom-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 14px;
   align-items: start;
 }

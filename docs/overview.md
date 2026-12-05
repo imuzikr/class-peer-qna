@@ -30,7 +30,7 @@
 - **프레임워크**: Next.js 15.5 App Router, React 18 (Client Components)
 - **DB**: Firebase Firestore (실서비스) / 브라우저 인메모리 Mock (데모 모드)
 - **스타일**: 단일 CSS 파일 `app/globals.css` (CSS Variables + Flexbox)
-  > 지금은 `app/globals.css`가 `app/styles/`의 파일 63개를 차례대로 불러오는 입구입니다([ui.md](ui.md) 'CSS 파일 구조').
+  > 지금은 `app/globals.css`가 `app/styles/`의 파일 61개를 차례대로 불러오는 입구입니다([ui.md](ui.md) 'CSS 파일 구조').
 - **배포**: Vercel
 
 ## 실행
@@ -94,7 +94,7 @@ Firebase를 import하는 `lib/store.js`·`lib/data/*`도 못 읽습니다 — �
 |------|------|
 | `/` | 랜딩 — 수업 코드 입력 |
 | `/board` | 질문 게시판 (3단 레이아웃: 키워드·피드·공지) |
-| `/study` | 공부방 (프로젝트 대시보드 → 프로젝트 → 개인 카드 + KWL 패널) |
+| `/study` | 공부방 (프로젝트 대시보드 → 프로젝트 → 개인 카드) |
 | `/admin` | 관리자 대시보드 |
 | `/report` | 학생 학습 리포트 |
 
@@ -111,7 +111,6 @@ Firebase를 import하는 `lib/store.js`·`lib/data/*`도 못 읽습니다 — �
 | `app/globals.css` | 전체 스타일. 모바일 반응형은 파일 하단 `@media (max-width: 768px)` (→ 지금은 입구 파일, 아래 안내) |
 | `components/QuestionModal.jsx` | 질문 상세 모달 (2열 데스크톱 / 단일스크롤 모바일) |
 | `components/RichTextEditor.jsx` | 서식 입력 에디터 (variant: full/chat) |
-| `components/KwlPanel.jsx` | KWL 사이드 패널 (오늘 탭 + 기록 탭) |
 | `components/ActivityHeatmap.jsx` | 52주 잔디 히트맵 + ActivityOverview 통합 패널 |
 | `components/ActivityOverview.jsx` | 오각형 레이더 차트 + 막대 요약 (학습 균형) |
 | `components/PythonRunner.jsx` | Python 코드 실행기 (코드 복사 버튼 포함) |
@@ -133,11 +132,8 @@ Firebase를 import하는 `lib/store.js`·`lib/data/*`도 못 읽습니다 — �
 | `components/CornellNoteDrawer.jsx` | 수업 노트 서랍 (학생 전용) — 오른쪽 손잡이 → 코넬 세 칸 · 오늘의 활동과 날개로 나란히 |
 | `components/LessonAnswerPanel.jsx` | 활동보기 — 수업 중 자리표의 첫 탭, 내보낸 활동의 학생 답을 한 명씩 |
 | `components/CornellNoteSheet.jsx` | 수업 노트 한 장 — **읽기 전용 코넬 2단**(리포트·교사 열람 공용) |
-| `components/CornellNoteViewerModal.jsx` | 내 노트 크게 보기 (학생) — 수업 노트 · KWLS 두 탭, **지난 노트를 고치는 유일한 자리** |
+| `components/CornellNoteViewerModal.jsx` | 내 노트 크게 보기 (학생) — 수업 노트만(KWLS 노트 탭은 걷음), **지난 노트를 고치는 유일한 자리** |
 | `components/CornellNoteEditSheet.jsx` | 수업 노트 한 장 — **고치는** 코넬 2단 (위 창에서만) |
-| `components/MyKwlsNotes.jsx` | 위 창의 'KWLS 노트' 탭 — 내 KWLS 넘겨 보기 |
-| `components/KwlsNoteSheet.jsx` | KWLS 한 장 — 읽기 전용 K·W·L·S 2×2 |
-| `components/KwlDateCalendar.jsx` | KWLS 날짜 달력 (교사 전체 화면 · 학생 KWLS 탭 공용) |
 | `components/CornellNotesPanel.jsx` | '기록 관리'의 수업 노트 탭 — 날짜 하나로 반 전체 |
 | `components/CornellNoteReadModal.jsx` | 한 학생의 지난 노트 넘겨 보기 + 피드백 (교사 전용) |
 | `components/OpinionBoard.jsx` | 책방 '내 생각은요...' — 영역 위 파스텔 메모판 (교사·학생 공용) + 크게 보기 창, 셈은 `lib/opinion.js` |
@@ -170,7 +166,7 @@ Firebase를 import하는 `lib/store.js`·`lib/data/*`도 못 읽습니다 — �
 '＋ 독서 활동 만들기'는 제목 줄이 아니라 **활동 목록의 오른쪽, 첫 카드와 같은
 높이**에 둡니다(`.book-activity-top` — `minmax(0,1fr) auto` 격자, 단추는
 `.book-activity-make`) — 공부방의 '＋ 프로젝트 가져오기'(`.study-project-dash-top`)와
-같은 자리·같은 모양입니다. 제목 줄에 함께 두었을 때는 반 고르개·KWLS 차트·기록
+같은 자리·같은 모양입니다. 제목 줄에 함께 두었을 때는 반 고르개·기록
 관리 사이에 섞여 '보는 단추'와 '새로 만드는 단추'가 구분되지 않았고, 한때 제목 줄
 아래 제 줄(`.books-head-make`, 걷음)에 두었을 때는 그 줄만큼 카드가 내려앉았습니다
 (선생님 요청). 단추가 머리말 밖이라 38px 크기 규칙을 `.book-activity-make`에 따로
@@ -183,19 +179,18 @@ Firebase를 import하는 `lib/store.js`·`lib/data/*`도 못 읽습니다 — �
 `app/books/page.js`에서 **한 번 만들어** `classTools` prop으로 각 보드에
 내려 줍니다 — 보드마다 명단·반 정보를 따로 구독하지 않으려고요.
 
-왼쪽 **'📌 오늘' 패널**(오늘 이 반의 출석·카드·성찰·과일)도 공부방과 책방이
+왼쪽 **'📌 오늘' 패널**(오늘 이 반의 출석·카드·과일 — 성찰 칸은 공부방 하루 KWLS와 함께 걷음)도 공부방과 책방이
 같은 컴포넌트를 씁니다 — `StudyActivityPanel`에 `board={null}`을 주면 그
 모습이 됩니다. 책방은 `.books-body`(가로 flex)로 감싸 왼쪽에 놓았고,
 `studyBoards`·출석은 책방 페이지에서 따로 구독합니다. 첫 줄 안내는
 `todayNote`로 바꿉니다(책방에서는 이 자리가 활동 관리로 바뀌지 않으므로).
 접힘 상태는 두 화면이 같은 localStorage 키를 공유합니다.
 
-**'KWLS 차트' 패널**도 두 화면이 같습니다 — 머리말의 단추로 왼쪽 끝에서 폭을
-벌리며 열리고(`.study-kwl-slot`), 교사는 `TeacherKwlPanel`('반이 어디까지
-썼나'), 학생은 `KwlPanel`('내가 쓰는 곳')입니다. 책방 KWLS 활동도 공부방과
-같은 `kwl` 컬렉션에 쌓이므로, 오늘 현황을 보러 화면을 옮길 이유가 없습니다.
-책방에서는 **활동 목록 화면에서만** 답니다 — 활동을 열면 그 화면이 가로를 다
-쓰는 데다 여는 단추(머리말)가 사라져 닫을 길이 없어집니다(연 상태는 기억).
+**'KWLS 차트' 패널은 걷었습니다**(선생님 요청 · 2026년 12월 — 되살리지 마세요).
+한때 공부방 · 책방 머리말의 단추로 왼쪽 끝에서 폭을 벌리며 열렸습니다
+(교사 `TeacherKwlPanel` · 학생 `KwlPanel`). 공부방 하루 KWLS와 그 분석 화면을
+통째로 걷은 경위는 [lesson.md](lesson.md)의 'KWLS 기록' 절입니다 — 책방
+'KWLS로 성찰하기' 활동은 그대로입니다.
 
 ## 첫 화면 — '아직 모름'과 '없음'을 가릅니다
 
@@ -235,7 +230,7 @@ Firebase를 import하는 `lib/store.js`·`lib/data/*`도 못 읽습니다 — �
 ## 역할 구분
 
 - **교사(isTeacher)**: 프로젝트 만들기, 공지 작성, 전체 학생 카드 열람, 프로젝트 설정, 정렬
-- **학생**: 질문 1개 작성, 프로젝트당 개인 카드 1개 작성, KWL 작성
+- **학생**: 질문 1개 작성, 프로젝트당 개인 카드 1개 작성
 - **관리자(isAdmin)**: 실명 확인, 답변 이해 표시, 회고 현황 확인
 
 역할 전환 (개발용): `RoleSwitcher` 컴포넌트 (`role-switch` CSS 클래스, 모바일에서 숨김)
@@ -292,8 +287,9 @@ Firebase를 import하는 `lib/store.js`·`lib/data/*`도 못 읽습니다 — �
   붙이면 되고, 고칠 값 자리에 함수를 주면 지금 문서를 보고 셉니다
   (`(q) => ({ answerCount: q.answerCount + 1 })`). 새 객체는 **목록의 같은
   자리**에 들어갑니다 — 빼고 뒤에 다시 넣으면 화면 차례가 바뀝니다.
-- `saveKwl` (upsert)은 제거됨 — `addKwl` (append)만 사용
-- `subscribeMyKwl` (단일 반환)은 제거됨 — `subscribeMyTodayKwl` (배열 반환)만 사용
+- 공부방 하루 KWLS의 자료 함수(`addKwl` · `updateKwl` · `deleteKwl` · `subscribeMyTodayKwl` ·
+  `subscribeAllKwl` · `subscribeUserKwl` …)는 걷었습니다(2026년 12월) — `kwl`의 자료 함수는
+  책방 활동이 쓰는 `saveKwlsActivityEntry` · `subscribeActivityKwl` 둘뿐입니다
 - CSS `@media (max-width: 760px)` 블록이 별도 존재함 — 768px 블록에서 필요 시 덮어쓸 것
 - 채팅 입력: Enter 단독은 줄바꿈, **Ctrl/⌘+Enter는 전송** (전송 버튼도 유지)
 - **pdf.js는 반드시 `legacy` 빌드**를 쓸 것 (`pdfjs-dist/legacy/build/…`).

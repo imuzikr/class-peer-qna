@@ -91,7 +91,7 @@
   font-weight: 600;
 }
 
-/* 눌러서 켜 두는 btn-ghost(예: KWLS 차트 토글) — 지금 켜져 있음을 색으로 */
+/* 눌러서 켜 두는 btn-ghost(켜고 끄는 토글 단추) — 지금 켜져 있음을 색으로 */
 .btn-ghost.active {
   background: var(--primary-light);
   border-color: var(--primary);
@@ -133,9 +133,7 @@
 .study-code-btn,
 .joincode-regen,
 .study-form-title-pen,
-.notice-author,
-.kwl-entry-edit-btn,
-.kwl-tab {
+.notice-author {
   display: inline-flex;
   align-items: center;
   justify-content: center;

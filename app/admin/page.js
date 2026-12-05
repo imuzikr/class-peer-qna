@@ -8,12 +8,9 @@ import {
   subscribeAnswers,
   subscribeKeywords,
   subscribeQuestions,
-  subscribeUserKwl,
   subscribeClasses,
   subscribeStudyBoards,
   subscribeStudyCards,
-  subscribeKwlAll,
-  subscribeKwlForClasses,
   subscribeUserDirectory,
   subscribeStudentNotes,
   subscribeStudentRewardTotal,
@@ -37,9 +34,6 @@ import StudentEditModal from "@/components/StudentEditModal";
 import ConfirmModal from "@/components/ConfirmModal";
 import StudentNotesThread from "@/components/StudentNotesThread";
 import RewardFruits, { rewardStars } from "@/components/RewardFruits";
-import StudentKwlPanel from "@/components/StudentKwlPanel";
-import KwlOutcome from "@/components/KwlOutcome";
-import KwlClassGrid from "@/components/KwlClassGrid";
 import BookActivityStats from "@/components/BookActivityStats";
 import ClassOverview from "@/components/ClassOverview";
 import ClassRewardTrend from "@/components/ClassRewardTrend";
@@ -397,7 +391,6 @@ function AdminDashboardPageInner() {
   const [withdrawBusy, setWithdrawBusy] = useState(false);
   const [withdrawError, setWithdrawError] = useState("");
   const [activeStatKey, setActiveStatKey] = useState(null); // 통계 카드 드릴다운
-  const [selectedKwl, setSelectedKwl] = useState([]); // 선택 학생 KWL 기록
   const [selectedNotes, setSelectedNotes] = useState([]); // 선택 학생 멋진 순간(누가기록)
   const [selectedFruits, setSelectedFruits] = useState(0); // 선택 학생 받은 과일 총합
   const [allRewards, setAllRewards] = useState([]); // 전체 반 과일 보상(학급 통계용)
@@ -421,7 +414,6 @@ function AdminDashboardPageInner() {
   const [classes, setClasses] = useState([]);
   const [studyBoards, setStudyBoards] = useState([]);
   const [cardsByBoard, setCardsByBoard] = useState({});
-  const [allKwl, setAllKwl] = useState([]);
   const [directory, setDirectory] = useState([]); // users 디렉터리(실명·이메일)
 
   // 관리자 대시보드는 교사·관리자 전용 — 학생 보기로 바뀌면 학습 리포트로 이동
@@ -432,7 +424,7 @@ function AdminDashboardPageInner() {
     if (isStudent) router.replace("/report");
   }, [isStudent, router]);
 
-  // 관리자 전용 구독(디렉터리·KWL 등)은 역할이 확인된 뒤에만 실행합니다.
+  // 관리자 전용 구독(디렉터리 등)은 역할이 확인된 뒤에만 실행합니다.
   // 학생이 /admin에 직접 접근해도 permission-denied 오류가 나지 않도록 게이트.
   useEffect(() => {
     if (!canView) return;
@@ -480,7 +472,7 @@ function AdminDashboardPageInner() {
   }, [myClasses]);
 
   // 학급별 분석: 고른 반의 소속 학생(memberships) 구독.
-  // 공부방·KWL 참여 기록이 아니라 실제 소속을 봐야, 아직 활동이 없는
+  // 공부방 참여 기록이 아니라 실제 소속을 봐야, 아직 활동이 없는
   // 학생도 그 반 명단에 함께 나옵니다.
   useEffect(() => {
     if (!analysisClassId) {
@@ -498,19 +490,14 @@ function AdminDashboardPageInner() {
     return studyBoards.filter((b) => ids.has(b.classId));
   }, [studyBoards, myClasses, superAdmin]);
 
-  // 소유 반의 과일·KWL 구독 — 규칙상 교사는 전체 나열 불가라 반별로 나눠 구독.
+  // 소유 반의 과일 구독 — 규칙상 교사는 전체 나열 불가라 반별로 나눠 구독.
   // 최고 관리자는 전체를 한 번에 구독(broad).
+  // (공부방 하루 KWLS를 걷으며 함께 받던 kwl 구독도 걷었습니다 — 2026년 12월)
   useEffect(() => {
-    if (!canView) { setAllRewards([]); setAllKwl([]); return; }
-    if (superAdmin) {
-      const unsubR = subscribeAllRewards(setAllRewards);
-      const unsubKwl = subscribeKwlAll(setAllKwl);
-      return () => { unsubR(); unsubKwl(); };
-    }
+    if (!canView) { setAllRewards([]); return; }
+    if (superAdmin) return subscribeAllRewards(setAllRewards);
     const ids = myClassIdKey ? myClassIdKey.split(",") : [];
-    const unsubR = subscribeRewardsForClasses(ids, setAllRewards);
-    const unsubKwl = subscribeKwlForClasses(ids, setAllKwl);
-    return () => { unsubR(); unsubKwl(); };
+    return subscribeRewardsForClasses(ids, setAllRewards);
   }, [canView, superAdmin, myClassIdKey]);
 
   // 공부방 보드별 카드 구독 — 소유 반 보드만 (보드 id 집합이 바뀔 때 재연결)
@@ -715,7 +702,7 @@ function AdminDashboardPageInner() {
   );
 
   // 학급 전체 통계 — 선택한 반(selectedClassId)의 참여 학생 집합.
-  // 질문은 반 구분이 없으므로, "그 반의 공부방/KWL에 참여한 학생"을 반의
+  // 질문은 반 구분이 없으므로, "그 반의 공부방에 참여한 학생"을 반의
   // 명부로 보고 그들의 (전역) 질문·답변을 집계합니다. null = 전체 학급.
   const classParticipantIds = useMemo(() => {
     if (!selectedClassId) return null;
@@ -729,13 +716,8 @@ function AdminDashboardPageInner() {
           if (c.authorId && !isTeacherAuthoredCard(c)) ids.add(c.authorId);
         })
       );
-    allKwl
-      .filter((e) => e.classId === selectedClassId)
-      .forEach((e) => {
-        if (e.userId && !String(e.userId).startsWith("teacher_")) ids.add(e.userId);
-      });
     return ids;
-  }, [selectedClassId, myBoards, cardsByBoard, allKwl]);
+  }, [selectedClassId, myBoards, cardsByBoard]);
 
   // 손들기 이력 — '손들기 흐름'과 '참여의 폭' 두 칸이 나눠 씁니다.
   // 컴포넌트마다 구독하면 같은 컬렉션을 두 번 읽게 되어 여기서 한 번만 받습니다.
@@ -759,10 +741,6 @@ function AdminDashboardPageInner() {
       .flatMap((b) => cardsByBoard[b.id] ?? [])
       .filter((c) => c.authorId && !isTeacherAuthoredCard(c));
   }, [selectedClassId, myBoards, cardsByBoard]);
-  const classKwl = useMemo(
-    () => (selectedClassId ? allKwl.filter((e) => e.classId === selectedClassId) : []),
-    [selectedClassId, allKwl]
-  );
 
   const overviewStudents = classParticipantIds
     ? students.filter((s) => classParticipantIds.has(s.id))
@@ -823,15 +801,6 @@ function AdminDashboardPageInner() {
     setSelectedId(classStudents[0]?.id ?? null);
     setActiveStatKey(null);
   }, [view, classMemberIds, classStudents, selectedId]);
-
-  // 선택한 학생의 KWL 기록 구독 (반 무관)
-  useEffect(() => {
-    if (!selectedId) {
-      setSelectedKwl([]);
-      return;
-    }
-    return subscribeUserKwl(selectedId, setSelectedKwl);
-  }, [selectedId]);
 
   // 선택한 학생의 멋진 순간(누가기록) 구독 — 대시보드에서는 읽기 전용
   useEffect(() => {
@@ -1171,7 +1140,6 @@ function AdminDashboardPageInner() {
                 classes={myClasses}
                 boards={myBoards}
                 cardsByBoard={cardsByBoard}
-                kwl={allKwl}
                 classId={selectedClassId}
               />
               {/* 과일 흐름도 반 단위 — 이력이 반마다 따로 있는 하위
@@ -1193,13 +1161,7 @@ function AdminDashboardPageInner() {
                   loaded={signalsLoaded}
                 />
               )}
-              {/* 배움의 끝자리 — KWLS의 L·S만. classKwl은 이미 받아 둔
-                  배열이라 읽기가 늘지 않습니다. 손들기 흐름 아래에 두어
-                  '학생이 물은 것' 다음에 '학생이 알게 된 것'을 읽습니다. */}
-              {selectedClassId && (
-                <KwlOutcome kwl={classKwl} roster={overviewStudents} loaded />
-              )}
-              {/* 참여의 폭 — 다섯 갈래를 모으는 칸이라 이미 받아 둔 자료를
+              {/* 참여의 폭 — 네 갈래를 모으는 칸이라 이미 받아 둔 자료를
                   전부 끌어다 씁니다(새 구독은 손들기 하나뿐). */}
               {selectedClassId && (
                 <ParticipationBreadth
@@ -1207,7 +1169,6 @@ function AdminDashboardPageInner() {
                   questions={overviewQuestions}
                   answerEvents={overviewAnswerEvents}
                   cards={classCards}
-                  kwl={classKwl}
                   signalEvents={signalEvents}
                   loaded={signalsLoaded}
                 />
@@ -1215,16 +1176,6 @@ function AdminDashboardPageInner() {
               {/* 책방도 반 단위 — 게다가 활동 하나씩만 집계할 수 있습니다
                   (words·entries에 collectionGroup 규칙이 없음) */}
               {selectedClassId && <BookActivityStats classId={selectedClassId} />}
-              {/* KWLS 종합 격자 — 세로 학생, 가로 'KWLS를 쓴 날'. 칸을 누르면
-                  그 학생·그 날짜의 K·W·L·S가 크게 열립니다. classKwl은 위
-                  패널들이 이미 쓰는 배열이라 읽기가 늘지 않습니다. */}
-              {selectedClassId && (
-                <KwlClassGrid
-                  classId={selectedClassId}
-                  kwl={classKwl}
-                  roster={overviewStudents}
-                />
-              )}
             </>
           ) : selected ? (
             <>
@@ -1257,11 +1208,9 @@ function AdminDashboardPageInner() {
               <ActivityHeatmap
                 questions={selectedQuestions}
                 answerEvents={selectedAnswers}
-                /* 이 화면은 고른 학생의 KWLS까지 이미 받아 둡니다.
-                   수업 노트는 여기서 안 받으므로 넘기지 않습니다 —
+                /* 수업 노트는 여기서 안 받으므로 넘기지 않습니다 —
                    그만큼 잔디가 옅게 나오는데, 없는 것을 있는 척하는
                    것보다 낫습니다(학생 리포트에는 함께 들어갑니다). */
-                kwl={selectedKwl}
                 overviewValues={overviewValues}
               />
 
@@ -1469,8 +1418,6 @@ function AdminDashboardPageInner() {
                     </div>
                   )}
                 </section>
-
-                <StudentKwlPanel entries={selectedKwl} />
               </div>
             </>
           ) : (

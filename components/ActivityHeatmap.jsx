@@ -10,7 +10,6 @@
 //
 // 그래서 세는 단위를 바꿨습니다. **그날 몇 갈래로 참여했나**를 셉니다.
 //   질문 1건 = 1 (하루 최대 2)   답변 1건 = 1 (하루 최대 2)
-//   KWLS  읽기 전(K·W) 1 + 읽은 뒤(L·S) 1        네 칸을 다 채우면 +1
 //   수업 노트 한 장 = 1                          세 칸을 다 채우면 +1
 // 색의 뜻이 '얼마나 많이 썼나'에서 '무엇을 얼마나 골고루 했나'로 바뀝니다.
 // 그래서 범례도 '적음–많음'이 아니라 '한 가지–여러 가지'입니다.
@@ -18,14 +17,17 @@
 // **끝까지 마친 것에만 +1**을 줍니다. 개수를 더 세는 대신 마무리에 색을 주면
 // '많이 쓴 사람'이 아니라 '끝낸 사람'이 짙어집니다.
 //
+// [공부방 하루 KWLS는 걷었습니다](선생님 요청 · 2026년 12월) — 그 갈래는
+// 더 세지 않습니다. kwl 컬렉션에 남는 책방 'KWLS로 성찰하기' 기록도 아래
+// '책방 활동' 원칙대로 안 셉니다.
+//
 // [책방 활동은 넣지 않습니다]
 // 가짓수는 많지만 수시로 되풀이하는 활동이 아니라, 넣으면 그 활동을 한 날만
 // 도드라지고 나머지 날의 차이가 묻힙니다. 읽기 비용도 그렇습니다 — 여기 드는
-// 넷은 리포트가 **이미 받아 둔 것**이라 새로 읽는 문서가 하나도 없습니다.
+// 셋은 리포트가 **이미 받아 둔 것**이라 새로 읽는 문서가 하나도 없습니다.
 // =============================================================
 import { toDate } from "@/lib/store";
 import { stripHtml } from "@/lib/html";
-import { KWLS_COLUMNS, kwlsAnswersFromEntry } from "@/lib/kwls";
 import ActivityOverview from "./ActivityOverview";
 
 const WEEKS = 52;
@@ -37,10 +39,6 @@ const MONTH_NAMES = ["1월","2월","3월","4월","5월","6월","7월","8월","9�
 // 한 갈래가 하루에 가져갈 수 있는 최대치. 질문을 열 개 한 날이 열흘치보다
 // 진해지지 않게 하는 뚜껑입니다.
 const PER_KIND_CAP = 2;
-
-const BEFORE_KEYS = KWLS_COLUMNS.filter((c) => c.phase === "before").map((c) => c.key);
-const AFTER_KEYS = KWLS_COLUMNS.filter((c) => c.phase === "after").map((c) => c.key);
-const ALL_KWLS_KEYS = KWLS_COLUMNS.map((c) => c.key);
 
 function getLevel(score) {
   if (!score) return 0;
@@ -54,7 +52,7 @@ function dayKey(date) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
-// 'YYYY-MM-DD'(KWLS·수업 노트가 쓰는 형식) → 같은 열쇠.
+// 'YYYY-MM-DD'(수업 노트가 쓰는 형식) → 같은 열쇠.
 // 로컬 자정 기준으로 읽습니다 — UTC로 읽으면 한국에서 하루가 밀립니다.
 function dayKeyFromDateStr(str) {
   const d = new Date(`${String(str ?? "")}T00:00:00`);
@@ -63,7 +61,7 @@ function dayKeyFromDateStr(str) {
 
 function bump(map, key, field, by = 1) {
   if (!key) return;
-  const slot = (map[key] ??= { q: 0, a: 0, kwl: [], notes: [] });
+  const slot = (map[key] ??= { q: 0, a: 0, notes: [] });
   if (Array.isArray(slot[field])) return;
   slot[field] += by;
 }
@@ -84,23 +82,6 @@ function scoreDay(slot) {
     parts.push(`답변 ${slot.a}`);
   }
 
-  if (slot.kwl.length > 0) {
-    const filled = new Set();
-    slot.kwl.forEach((e) => {
-      const answers = kwlsAnswersFromEntry(e);
-      ALL_KWLS_KEYS.forEach((k) => {
-        if (String(answers[k] ?? "").trim()) filled.add(k);
-      });
-    });
-    const before = BEFORE_KEYS.some((k) => filled.has(k));
-    const after = AFTER_KEYS.some((k) => filled.has(k));
-    const done = ALL_KWLS_KEYS.every((k) => filled.has(k));
-    if (before) score += 1;
-    if (after) score += 1;
-    if (done) score += 1; // 네 칸을 다 채운 날
-    if (before || after) parts.push(done ? "KWLS 완성" : "KWLS");
-  }
-
   if (slot.notes.length > 0) {
     const full = slot.notes.some(
       (n) =>
@@ -118,9 +99,8 @@ function scoreDay(slot) {
 export default function ActivityHeatmap({
   questions = [],
   answerEvents = [],
-  // 아래 둘은 없으면 그냥 안 셉니다 — 관리자 화면처럼 받아 두지 않은
+  // 없으면 그냥 안 셉니다 — 관리자 화면처럼 받아 두지 않은
   // 자료가 있는 곳에서도 그대로 쓸 수 있게.
-  kwl = [],
   notes = [],
   overviewValues,
 }) {
@@ -129,15 +109,10 @@ export default function ActivityHeatmap({
   const slots = {};
   questions.forEach((q) => bump(slots, dayKey(toDate(q.createdAt)), "q"));
   answerEvents.forEach((e) => bump(slots, dayKey(toDate(e.answer.createdAt)), "a"));
-  kwl.forEach((e) => {
-    const k = dayKeyFromDateStr(e.date);
-    if (!k) return;
-    (slots[k] ??= { q: 0, a: 0, kwl: [], notes: [] }).kwl.push(e);
-  });
   notes.forEach((n) => {
     const k = dayKeyFromDateStr(n.date);
     if (!k) return;
-    (slots[k] ??= { q: 0, a: 0, kwl: [], notes: [] }).notes.push(n);
+    (slots[k] ??= { q: 0, a: 0, notes: [] }).notes.push(n);
   });
 
   const activity = {};
@@ -175,7 +150,6 @@ export default function ActivityHeatmap({
   const activeDays = Object.values(activity).filter(Boolean).length;
   // 머리말 숫자는 '무엇을 몇 번' 그대로 — 점수 합계를 적으면 그 숫자가
   // 무엇인지 아무도 모릅니다(점수는 색으로만 씁니다).
-  const kwlDays = new Set(kwl.map((e) => dayKeyFromDateStr(e.date)).filter(Boolean)).size;
   const noteDays = new Set(notes.map((n) => dayKeyFromDateStr(n.date)).filter(Boolean)).size;
 
   return (
@@ -186,7 +160,6 @@ export default function ActivityHeatmap({
           {activeDays}일 활동
           {questions.length > 0 && ` · 질문 ${questions.length}`}
           {answerEvents.length > 0 && ` · 답변 ${answerEvents.length}`}
-          {kwlDays > 0 && ` · KWLS ${kwlDays}일`}
           {noteDays > 0 && ` · 노트 ${noteDays}일`}
         </span>
       </div>

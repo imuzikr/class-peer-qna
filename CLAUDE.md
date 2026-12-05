@@ -19,7 +19,7 @@
   `lib/firebase.js`의 `isFirebaseConfigured`가 거짓이면 저절로, 새로고침하면 초기화)
 - **파일**: Cloud Storage — 게이트웨이 함수를 거치는 보호된 첨부([docs/attachments.md](docs/attachments.md))
 - **서버**: Cloud Functions(`functions/`, 서울 리전, `maxInstances: 10`) · 책 나눔과 닿소리의 모둠 ↔ 개별 바꾸기는 Vercel API(`app/api/reading/` · `app/api/books/regroup/` — `firebase-admin` 13.x, [docs/reading.md](docs/reading.md) · [docs/books-activities.md](docs/books-activities.md))
-- **스타일**: `app/globals.css`(입구) → `app/styles/NN-*.css` 63개를 **차례대로** `@import` (CSS 변수는 `01-base.css`)
+- **스타일**: `app/globals.css`(입구) → `app/styles/NN-*.css` 61개를 **차례대로** `@import` (CSS 변수는 `01-base.css`)
 - **배포**: 앱은 `main` 푸시 때 Vercel이 자동 배포 · 규칙과 함수는 `npm run deploy`
 
 ## 실행 · 시험
@@ -81,7 +81,7 @@ npm run test:reading-server     # 책 나눔 서버 함수 에뮬레이터 검�
   `useClassMembers`. 디렉터리·과일은 페이지가 이미 구독한 것을 받아 씁니다.
 - **교사 안내 카드 판정은 `isTeacherAuthoredCard` 한 곳**(`lib/activities.js`). uid 접두만
   보면 실서비스에서 샙니다. 같은 식을 다른 파일에 베껴 쓰지 않습니다.
-- `saveKwl`·`subscribeMyKwl`은 없습니다 — `addKwl` · `subscribeMyTodayKwl`을 씁니다.
+- **공부방 하루 KWLS는 걷었습니다**(선생님 요청 · 2026년 12월 — 되살리지 마세요). `kwl`의 자료 함수는 책방 활동의 `saveKwlsActivityEntry` · `subscribeActivityKwl` 둘뿐이고, 옛 하루 기록은 반 삭제 · 탈퇴만 지웁니다([docs/lesson.md](docs/lesson.md)).
 
 ### Firestore 함정
 
@@ -200,7 +200,7 @@ npm run test:reading-server     # 책 나눔 서버 함수 에뮬레이터 검�
 | 질문방 · 답변 · 질문 읽기 범위 | [docs/board.md](docs/board.md) |
 | 공부방 프로젝트 · 원본 · 개인 카드 | [docs/study.md](docs/study.md) |
 | 파이썬 셀 창 · 예시 코드 · 실행 엔진 · 실행기 2단 | [docs/python.md](docs/python.md) |
-| 수업 노트 · KWLS 기록 · 기록 관리 · 내보내기와 서랍 · 활동보기 · 수업 메모 | [docs/lesson.md](docs/lesson.md) |
+| 수업 노트 · KWLS 기록(책방 활동만) · 기록 관리 · 내보내기와 서랍 · 활동보기 · 수업 메모 | [docs/lesson.md](docs/lesson.md) |
 | 책방 공통(교사 세 칸 · 모둠 진행 · 동료 평가 · 수업 화면 창 · 전광판 · 휴지통) | [docs/books.md](docs/books.md) |
 | 독서 활동별(닿소리 · RAFT · 마인드맵 · 내 생각은요 · 물음표 · 해시태그 · 가로세로 · 브레인 라이팅 · 낱말 빙고) | [docs/books-activities.md](docs/books-activities.md) |
 | 출석 · 자리표 · 반 관리 · 모둠 · 과일 · 과일 바구니 | [docs/classroom.md](docs/classroom.md) |
