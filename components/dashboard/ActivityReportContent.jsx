@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import MindmapCanvas from "../MindmapCanvas";
+import BingoGrid from "../BingoGrid";
 import SecureImage from "../SecureImage";
 import { RaftFeedbackText } from "../RaftFeedback";
 import { placeFeedbackNotes } from "@/lib/raftFeedback";
@@ -131,16 +132,25 @@ function FeedbackNotes({ notes }) {
   </section>;
 }
 
+// 낱말 빙고 — 실제 판을 읽기 전용으로 그립니다(불린 칸 · 완성된 줄의 붉은 직선 — 학생 화면과 같은 BingoGrid ·
+// 선생님 요청 2026년 12월). 한때 '판에 담긴 낱말'을 글자로만 늘어놓았습니다. 판을 그릴 자료(marked · lineKeys)가 없는
+// 옛 응답이면 글자 목록으로 둡니다.
 function BingoResult({ result }) {
   const group = result.groupResult === true;
+  const words = list(result.words).map(text);
+  const hasBoard = Array.isArray(result.marked) && words.some(Boolean);
   return <div className="bb-ar-bingo">
-    <p className="bb-ar-bingo-caption">{group ? "모둠이 함께 만든 판의 결과입니다." : "학생이 작성한 빙고판의 결과입니다."}</p>
+    <p className="bb-ar-bingo-caption">{group ? "모둠이 함께 만든 판의 결과입니다." : "학생이 작성한 빙고판의 결과입니다."}
+      {result.playing ? ` 지금까지 부른 낱말 ${number(result.called)}개` : " 아직 빙고를 시작하지 않았어요"}</p>
     <dl className="bb-ar-bingo-facts">
       <div><dt>판 채우기</dt><dd>{number(result.filled)} / {number(result.total)}<span>칸</span></dd></div>
       <div><dt>빙고 목표</dt><dd>{number(result.goal)}<span>줄</span></dd></div>
       <div><dt>{group ? "모둠 결과" : "나의 결과"}</dt><dd>{number(result.lines)}<span>줄</span></dd></div>
     </dl>
-    {list(result.words).some(hasText) && <div className="bb-ar-bingo-words"><h4>판에 담긴 낱말</h4><p>{result.words.filter(hasText).map(text).join(" · ")}</p></div>}
+    {hasBoard ? <div className="bb-ar-bingo-board">
+      <BingoGrid size={result.size} cells={words} marked={new Set(list(result.marked))} lines={list(result.lineKeys)} />
+      <p className="bb-ar-bingo-legend"><span className="is-marked" aria-hidden="true" />부른 낱말 <span className="is-line" aria-hidden="true" />완성한 줄</p>
+    </div> : words.some(hasText) && <div className="bb-ar-bingo-words"><h4>판에 담긴 낱말</h4><p>{words.filter(hasText).join(" · ")}</p></div>}
   </div>;
 }
 

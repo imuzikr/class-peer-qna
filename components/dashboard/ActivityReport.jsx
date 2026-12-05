@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import ActivityReportContent from "./ActivityReportContent";
+import BingoGrid from "../BingoGrid";
 import { stateLabels } from "./DashboardParts";
 import "./ActivityReport.css";
 
@@ -14,6 +15,25 @@ function updatedDate(value) {
   if (!value) return "";
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(date) : "";
+}
+
+// 낱말 빙고가 둘 이상이면 판 카드를 좌우로 넘겨 봅니다(선생님 요청 · 2026년 12월). 카드를 누르면 그 원래 활동으로 갑니다.
+// 지금 보고 있는 빙고는 테두리로 표시합니다. 넘기기는 가로 스크롤(손가락 · 휠 · 트랙패드)과 양옆 단추 둘.
+function BingoStrip({ items, currentId }) {
+  const ref = useRef(null);
+  const slide = (dir) => { const box = ref.current; if (box) box.scrollBy({ left: dir * Math.max(200, box.clientWidth * 0.8), behavior: "smooth" }); };
+  return <section className="bb-ar-bingo-strip" aria-label={`이 학생의 낱말 빙고 ${items.length}개`}>
+    <div className="bb-ar-bingo-strip-head"><h4>낱말 빙고 {items.length}개</h4><span>카드를 누르면 그 활동으로 가요</span>
+      <div className="bb-ar-bingo-strip-nav"><button type="button" onClick={() => slide(-1)} aria-label="이전 빙고">‹</button><button type="button" onClick={() => slide(1)} aria-label="다음 빙고">›</button></div>
+    </div>
+    <ul ref={ref} className="bb-ar-bingo-strip-list">{items.map((item) => { const b = item.report?.bingo || {}; return <li key={item.id}>
+      <Link href={item.href} className={`bb-ar-bingo-card${item.id === currentId ? " is-current" : ""}`} aria-current={item.id === currentId ? "true" : undefined}>
+        <BingoGrid mini size={b.size} cells={array(b.words)} marked={new Set(array(b.marked))} lines={array(b.lineKeys)} tint={{ bg: "#cfe8d4", border: "#8fc49b" }} />
+        <strong>{item.title || "낱말 빙고"}</strong>
+        <small>{b.playing ? `${b.lines ?? 0}줄 / 목표 ${b.goal ?? 3}줄` : `판 ${b.filled ?? 0} / ${b.total ?? 25}칸`}</small>
+      </Link>
+    </li>; })}</ul>
+  </section>;
 }
 
 export default function ActivityReport({ activities = [], subject, classroom }) {
@@ -35,6 +55,7 @@ export default function ActivityReport({ activities = [], subject, classroom }) 
   const current = showAll ? null : participated.find((a) => a.id === view) || participated[0] || null;
   const shown = showAll ? participated : current ? [current] : [];
   const indexOf = (activity) => participated.indexOf(activity);
+  const bingos = participated.filter((activity) => activity.type === "bingo" && activity.report?.bingo);
 
   function moveToActivity(event, index) {
     const section = document.getElementById(anchor(index));
@@ -101,6 +122,7 @@ export default function ActivityReport({ activities = [], subject, classroom }) 
             {activity.report?.topic && <span className="bb-ar-topic">{activity.report.topic}</span>}
             {updatedDate(activity.report?.updatedAt) && <span>마지막 작성 {updatedDate(activity.report.updatedAt)}</span>}
           </div>
+          {activity.type === "bingo" && bingos.length > 1 && <BingoStrip items={bingos} currentId={activity.id} />}
           <ActivityReportContent activity={activity} studentName={subject?.name || "학생"} scopeKey={scopeKey} />
           <footer className="bb-ar-activity-foot"><Link href={activity.href} className="bb-ar-original-link">원래 활동 열기 <span aria-hidden="true">→</span></Link></footer>
         </article>; })}

@@ -152,3 +152,15 @@
   .bb-ar-bingo-facts > div + div { border-left: 0; border-top: 1px solid var(--border); }
   .bb-ar-bingo-facts dd { margin: 0; }
 }
+
+/* 낱말 빙고 — 실제 판(읽기 전용 · components/BingoGrid.jsx · 색과 직선은 빙고 화면과 같은 CSS)과 아래 범례(선생님 요청 · 2026년 12월) */
+.bb-ar-bingo-board { margin-top: 18px; }
+.bb-ar-bingo-board .bingo-grid { width: min(100%, 440px); }
+.bb-ar-bingo-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; margin: 8px 0 0; color: var(--ar-muted, #696a60); font-size: 12px; }
+.bb-ar-bingo-legend span { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+.bb-ar-bingo-legend span + span, .bb-ar-bingo-legend .is-line { margin-left: 8px; }
+.bb-ar-bingo-legend .is-marked { border: 1.5px solid #a6d8b6; background: #e8f7ed; }
+.bb-ar-bingo-legend .is-line { height: 4px; border-radius: 2px; background: rgba(224, 49, 49, 0.6); }
+/* 판의 칸은 누를 수 없는 단추(disabled)라 대시보드의 '꺼진 단추는 흐리게'(dashboard.css의 .bb-dashboard-main button:disabled)에
+   걸려 글자가 옅어졌습니다 — 판은 읽는 자리라 흐리지 않습니다 */
+.bb-dashboard-main .bb-ar-bingo-board .bingo-cell:disabled { opacity: 1; }

@@ -118,3 +118,21 @@
   .bb-ar-state { margin-left: 43px; }
   .bb-ar-header h2 { font-size: 25px; }
 }
+
+/* 낱말 빙고가 둘 이상일 때 — 판 카드를 좌우로 넘겨 보는 띠(components/dashboard/ActivityReport.jsx의 BingoStrip · 선생님 요청 ·
+   2026년 12월). 카드는 같은 크기 · 가로 스크롤 + 붙는 자리(scroll-snap) · 양옆 단추. 카드를 누르면 그 원래 활동으로. */
+.bb-ar-bingo-strip { margin: 4px 0 18px; padding: 12px 14px 14px; border: 1px solid var(--border, #e8e5dd); border-radius: 12px; background: var(--bg, #faf9f5); }
+.bb-ar-bingo-strip-head { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.bb-ar-bingo-strip-head h4 { margin: 0; font-size: 14px; color: var(--text, #3d3d3a); }
+.bb-ar-bingo-strip-head > span { color: var(--text-faint, #a09f96); font-size: 12px; }
+.bb-ar-bingo-strip-nav { display: flex; gap: 6px; margin-left: auto; }
+.bb-ar-bingo-strip-nav button { width: 30px; height: 30px; border: 1px solid var(--border, #e8e5dd); border-radius: 8px; background: #fff; color: var(--text-sub, #6b6b63); font-size: 18px; line-height: 1; cursor: pointer; }
+.bb-ar-bingo-strip-nav button:hover { border-color: var(--primary, #d97757); color: var(--primary-dark, #b85c3f); }
+.bb-ar-bingo-strip-list { display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 10px; margin: 0; padding: 2px 2px 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+.bb-ar-bingo-strip-list > li { scroll-snap-align: start; min-width: 0; }
+.bb-ar-bingo-card { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; padding: 12px 10px; border: 1px solid var(--border, #e8e5dd); border-radius: 10px; background: #fff; color: var(--text, #3d3d3a); text-decoration: none; box-sizing: border-box; }
+.bb-ar-bingo-card:hover { border-color: var(--primary, #d97757); }
+.bb-ar-bingo-card.is-current { border: 2px solid var(--primary, #d97757); padding: 11px 9px; }
+.bb-ar-bingo-card strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.bb-ar-bingo-card small { color: var(--text-sub, #6b6b63); font-size: 12px; }
+.bb-ar-bingo-card:focus-visible, .bb-ar-bingo-strip-nav button:focus-visible { outline: 2px solid var(--primary, #d97757); outline-offset: 2px; }
