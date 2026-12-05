@@ -75,10 +75,10 @@ function Switch({ on, disabled, busy, label, describedBy, onClick }) {
 // ready — 먼저 켜야 하는 스위치(needs — 모든 반에 한 값: 펫 미리보기는 책 나눔 · 학생 펫)가 켜졌는가. 아니면 카드가 쉬고(스위치 꺼짐 ·
 // 누를 수 없음) 저장된 반마다의 값은 그대로 둡니다 — 학생 펫을 다시 켜면 반마다 고른 그대로 돌아옵니다.
 // onPeek — '펫 미리보기'의 '열 친구 미리 보기'(선생님도 학생과 같은 창 · 스위치와 상관없이).
-function PerClassSwitches({ feature: f, rows, busy, ready = true, onToggle, onPeek }) {
+function PerClassSwitches({ feature: f, rows, busy, ready = true, onToggle, onPeek, sub = false }) {
   const onCount = ready ? rows.filter((c) => featureValue(c, f.key)).length : 0;
   return (
-    <li className={`adm-feature adm-feature--per-class${ready ? "" : " is-off"}`} title={ready ? undefined : f.needsText}>
+    <li className={`adm-feature adm-feature--per-class${sub ? " adm-feature--sub" : ""}${ready ? "" : " is-off"}`} title={ready ? undefined : f.needsText}>
       <div className="adm-feature-text">
         <span className="adm-feature-title">
           <strong>{f.label}</strong>
@@ -122,25 +122,25 @@ const FEATURES = [
   { key: "readingTopEnabled", label: "독서 TOP 3", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
     hint: "상단바 가운데에 우리 반 독서 TOP 3(캐릭터 · 레벨 · 이름)를 보여요. 어제까지의 기록으로 날마다 아침 7시에 바뀌어요.",
     on: "독서 TOP 3를 켰어요. 상단바 가운데에 TOP 3가 보여요.", off: "독서 TOP 3를 껐어요. 상단바에서만 숨고, 순위 셈은 그대로예요." },
-  { key: "characterEnabled", label: "학생 캐릭터", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
+  { key: "characterEnabled", label: "독서 캐릭터", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
     hint: "학생이 캐릭터를 골라요(리더보드 · 내 프로필). 끄면 모두 기본 캐릭터예요.",
     on: "학생이 캐릭터를 고를 수 있어요.", off: "캐릭터 고르기를 껐어요. 모두 기본 캐릭터로 보이고, 고른 캐릭터는 보관됩니다." },
   { key: "fruitBasketEnabled", label: "과일 바구니",
     hint: "학생이 받은 과일을 바구니에 담아 이벤트에 응모해요. 끄면 오른쪽 아래 동그라미 메뉴에서도 가려져요.",
     on: "과일 바구니를 켰어요.", off: "과일 바구니를 껐어요. 담긴 과일과 응모 기록은 보관됩니다." },
-  { key: "petEnabled", label: "학생 펫", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
+  { key: "petEnabled", label: "독서 펫", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
     hint: "학생마다 알을 하나씩 받아 독서 경험치로 키워요. 책 나눔 · 리더보드 · 내 프로필에 보여요. 선생님은 펫이 없어요.",
-    on: "학생 펫을 켰어요. 학생마다 알을 하나씩 받아요.", off: "학생 펫을 껐어요. 키우던 펫은 보관되고, 다시 켜면 그대로 이어져요." },
+    on: "독서 펫을 켰어요. 학생마다 알을 하나씩 받아요.", off: "독서 펫을 껐어요. 키우던 펫은 보관되고, 다시 켜면 그대로 이어져요." },
   // 펫 미리보기 — **반마다 따로** 켜고 끕니다(선생님 요청 · 2026년 11월 "펫 미리보기 하나만 반별 설정을" — PER_CLASS_FEATURES).
   // 카드 안에 반마다 한 칸씩 스위치(PerClassSwitches) · 알림은 그 반의 이름으로(onFor · offFor). 학생 펫(모든 반에 한 값)이 꺼져
   // 있으면 카드가 쉽니다(needs). 새 반은 다른 반과 상관없이 꺼진 채 시작합니다.
-  { key: "petPreviewEnabled", label: "펫 미리보기", needs: ["readingEnabled", "petEnabled"], needsText: "학생 펫을 먼저 켜 주세요",
+  { key: "petPreviewEnabled", label: "펫 미리보기", needs: ["readingEnabled", "petEnabled"], needsText: "독서 펫을 먼저 켜 주세요",
     hint: "열 가지 펫이 알에서 10단계까지 자라는 모습을 학생이 보고, 알일 때 깨어날 친구를 직접 골라요(책 나눔의 ‘나의 펫’). 반마다 따로 켜고 꺼요. 이미 깨어난 펫은 바꾸지 않고 보기만 해요. 끈 반은 지금 고른 펫 그대로이고, 새로 받는 알은 다시 무작위예요.",
     onFor: (name) => `‘${name}’의 펫 미리보기를 켰어요. 이 반에서 알을 가진 학생이 책 나눔의 ‘나의 펫’에서 깨어날 친구를 골라요.`,
     offFor: (name) => `‘${name}’의 펫 미리보기를 껐어요. 이 반 학생은 지금 고른 펫 그대로 키우고, 새로 받는 알은 다시 무작위예요.`,
     // 카드 안에 '열 친구 미리 보기' — 선생님도 학생과 같은 창을 봅니다(고르는 단추 없이 · 스위치와 상관없이)
     peek: true },
-  { key: "petFeedEnabled", label: "펫 먹이", needs: ["readingEnabled", "petEnabled"], needsText: "학생 펫을 먼저 켜 주세요",
+  { key: "petFeedEnabled", label: "펫 먹이", needs: ["readingEnabled", "petEnabled"], needsText: "독서 펫을 먼저 켜 주세요",
     hint: "펫(알 포함)이 날마다 배가 고파져요(하루에 배부름 10). 과일 1개를 먹이면 +10, 그날 독서 발자국을 아래에서 정한 만큼(처음 5쪽 · 250자) 남기면 줄지 않아요. 배부름이 0이 되면 펫이 먹이를 찾아 떠나고, 책을 읽으면 같은 펫이 돌아와요.",
     on: "펫 먹이를 켰어요. 오늘부터 펫이 날마다 배가 고파져요.", off: "펫 먹이를 껐어요. 꺼 둔 동안은 배고파지지 않고 떠난 펫도 곁에 보여요. 다시 켜면 끈 순간의 배부름에서 이어져요.",
     // 켠 날부터 펫이 배고파지고 떠날 수도 있으므로 **켤 때만** 한 번 되묻습니다(끌 때는 곧바로).
@@ -169,10 +169,15 @@ const FEATURES = [
 const GROUPS = [
   { key: "books", title: "독서 활동", desc: "책방의 열한 가지 활동 · 반마다 따로", keys: ["bookActivitiesEnabled"] },
   { key: "reading", title: "독서 기록", desc: "학생의 책꽂이와 책 정보", keys: ["readingEnabled", "bookSearchEnabled"] },
-  { key: "growth", title: "리더보드 · 꾸미기", desc: "반 친구와 함께 보는 성장 · 캐릭터와 펫", keys: ["rankingEnabled", "readingTopEnabled", "characterEnabled", "petEnabled", "petPreviewEnabled"] },
+  // 리더보드 — 상단바 리더보드 · 독서 TOP 3 · 독서 맵(지도 고르기는 스위치 목록 아래 상자)
+  { key: "ranking", title: "리더보드", desc: "상단바 리더보드 · 독서 TOP 3 · 독서 맵", keys: ["rankingEnabled", "readingTopEnabled"] },
+  // 독서 광장 — 캐릭터와 펫(선생님 요청 · 2026년 12월 — 한때 '리더보드 · 꾸미기'와 '교실 보상'으로 나뉘었음). 펫을 돌보는 설정
+  // (PET_DETAILS · 펫 먹이의 독서량 · 쉬는 날)은 독서 펫을 켜야 그 아래에 이어서 섭니다.
+  { key: "square", title: "독서 광장", desc: "독서 캐릭터와 펫 · 펫을 돌보는 과일과 먹이", keys: ["characterEnabled", "petEnabled", "petPreviewEnabled", "fruitBasketEnabled", "petFeedEnabled"] },
   { key: "share", title: "함께 읽기", desc: "책 광장 · 친구와 나누는 대화 · 함께 앉는 교실 · 나만의 아지트", keys: ["plazaEnabled", "plazaTalkEnabled", "classroomEnabled", "hideoutEnabled"] },
-  { key: "reward", title: "교실 보상", desc: "과일 모으기와 이벤트 · 펫의 먹이", keys: ["fruitBasketEnabled", "petFeedEnabled"] },
 ];
+// 독서 펫을 켜야 그 아래에 이어서 서는 설정(선생님 요청 · 2026년 12월 — 한때 '교실 보상' 묶음). 펫이 꺼져 있으면 줄도 그리지 않습니다.
+const PET_DETAILS = new Set(["petPreviewEnabled", "fruitBasketEnabled", "petFeedEnabled"]);
 
 // 배움나눔 — 열린 단계의 스위치만 보여 줍니다(lib/readingRollout.js). 책이을에만 있는 스위치(책방 · 과일 바구니)와
 // 아직 열지 않은 단계의 기능은 카드도 묶음도 그리지 않습니다.
@@ -207,14 +212,18 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
     e.preventDefault();
     pick(OPEN_GROUPS[(to + OPEN_GROUPS.length) % OPEN_GROUPS.length].key, true);
   }
+  // 독서 펫이 켜져 있는가 — 켜야 그 아래 펫을 돌보는 설정(PET_DETAILS)이 섭니다(독서 펫은 책 나눔 성장 기능이 켜져 있어야 켬)
+  const petShown = settings.readingEnabled.on && settings.petEnabled.on;
   // 묶음의 켜진 수 — 반마다 따로인 기능은 한 반이라도 켜져 있으면 켜짐으로 셉니다. 먼저 켜야 하는 것이 꺼져 있으면 꺼짐.
+  // 펫을 돌보는 설정은 독서 펫을 켰을 때만 세어 줄 수가 화면에 보이는 줄과 같습니다.
   function groupCount(g) {
-    const on = g.keys.filter((k) => {
+    const keys = g.keys.filter((k) => petShown || !PET_DETAILS.has(k));
+    const on = keys.filter((k) => {
       const f = FEATURES.find((x) => x.key === k);
       if (!(f?.needs || []).every((n) => settings[n].on)) return false;
       return isPerClassFeature(k) ? rows.some((c) => featureValue(c, k)) : settings[k].on;
     }).length;
-    return { on, total: g.keys.length };
+    return { on, total: keys.length };
   }
 
   async function toggle(f, confirmed = false) {
@@ -269,12 +278,6 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
 
   return (
     <section className="adm-settings" aria-label="책 나눔 설정">
-      <p className="adm-settings-lead">
-        {stageOpen(2)
-          ? <><strong>펫 미리보기</strong>는 반마다 따로 켜고 끄고, 나머지 설정은 선생님의 <strong>모든 반</strong>에 같이 적용돼요. 학생 화면에 곧바로 반영돼요.</>
-          : <>설정은 선생님의 <strong>모든 반</strong>에 같이 적용돼요. 학생 화면에 곧바로 반영돼요.</>}
-        {rows.length > 0 && <span className="adm-settings-classes"> 적용되는 반: {rows.map((c) => c.name).join(" · ")}</span>}
-      </p>
       {error && <p className="form-error" role="alert">{error}</p>}
       {rows.length === 0 ? (
         <p className="adm-settings-empty">운영 중인 반이 없어요. 반 관리하기에서 반을 만들어 주세요.</p>
@@ -303,35 +306,36 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
             </ul>
           </nav>
           {/* 오른쪽 — 고른 묶음의 설정. 기능마다 한 줄(이름 · 설명 왼쪽, 스위치 오른쪽), 반마다 따로인 기능은 그 아래 반마다 스위치. */}
-          <div className="adm-pane" id="adm-pane" role="tabpanel" aria-labelledby={`adm-tab-${current.key}`}>
-            <header className="adm-pane-head">
-              <h3>{current.title}</h3>
-              <p>{current.desc}</p>
-            </header>
-            <ul className="adm-features">
-              {current.keys.map((k) => FEATURES.find((f) => f.key === k)).map((f) => {
-                if (isPerClassFeature(f.key)) {
-                  return <PerClassSwitches key={f.key} feature={f} rows={rows} busy={busy} onToggle={toggleClass}
-                    ready={(f.needs || []).every((k) => settings[k].on)} onPeek={f.peek ? () => setPeek(true) : null} />;
-                }
-                const ready = (f.needs || []).every((k) => settings[k].on);
-                const st = settings[f.key];
-                return (
-                  <li key={f.key} className={`adm-feature${ready ? "" : " is-off"}`}>
-                    <div className="adm-feature-text">
-                      <strong>{f.label}</strong>
-                      <small id={`adm-hint-${f.key}`}>{f.hint}</small>
-                      {!ready && <small className="adm-feature-needs">{f.needsText}</small>}
-                      {st.mixed && <small className="adm-feature-mixed">반마다 다르게 켜져 있어요 — 누르면 모든 반을 같게 맞춰요.</small>}
-                      {f.peek && <button type="button" className="adm-feature-peek" onClick={() => setPeek(true)}>열 친구 미리 보기</button>}
-                    </div>
-                    <Switch on={ready && st.on} disabled={!ready || !!busy} busy={busy === f.key} describedBy={`adm-hint-${f.key}`}
-                      label={f.label} onClick={() => toggle(f)} />
-                  </li>
-                );
-              })}
-            </ul>
-            {current.key === "growth" && stageOpen(2) && (
+          <div className="adm-pane" id="adm-pane" role="tabpanel" aria-labelledby="adm-pane-title">
+            {/* 묶음 이름은 목록 상자 안 맨 위 — 왼쪽 목록과 상자의 위 끝이 맞습니다(선생님 요청 · 2026년 12월 — 한때 상자 위에 제목 · 설명이 따로 섰음) */}
+            <section className="adm-card" aria-labelledby="adm-pane-title">
+              <h3 className="adm-card-title" id="adm-pane-title">{current.title}</h3>
+              <ul className="adm-features">
+                {current.keys.filter((k) => petShown || !PET_DETAILS.has(k)).map((k) => FEATURES.find((f) => f.key === k)).map((f) => {
+                  const sub = PET_DETAILS.has(f.key);
+                  if (isPerClassFeature(f.key)) {
+                    return <PerClassSwitches key={f.key} feature={f} rows={rows} busy={busy} onToggle={toggleClass} sub={sub}
+                      ready={(f.needs || []).every((k) => settings[k].on)} onPeek={f.peek ? () => setPeek(true) : null} />;
+                  }
+                  const ready = (f.needs || []).every((k) => settings[k].on);
+                  const st = settings[f.key];
+                  return (
+                    <li key={f.key} className={`adm-feature${sub ? " adm-feature--sub" : ""}${ready ? "" : " is-off"}`}>
+                      <div className="adm-feature-text">
+                        <strong>{f.label}</strong>
+                        <small id={`adm-hint-${f.key}`}>{f.hint}</small>
+                        {!ready && <small className="adm-feature-needs">{f.needsText}</small>}
+                        {st.mixed && <small className="adm-feature-mixed">반마다 다르게 켜져 있어요 — 누르면 모든 반을 같게 맞춰요.</small>}
+                        {f.peek && <button type="button" className="adm-feature-peek" onClick={() => setPeek(true)}>열 친구 미리 보기</button>}
+                      </div>
+                      <Switch on={ready && st.on} disabled={!ready || !!busy} busy={busy === f.key} describedBy={`adm-hint-${f.key}`}
+                        label={f.label} onClick={() => toggle(f)} />
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+            {current.key === "ranking" && stageOpen(2) && (
               <section className="adm-group adm-map-group" aria-labelledby={`${mapId}-title`}>
                 <header className="adm-group-head">
                   <h3 id={`${mapId}-title`}>독서 맵</h3>
@@ -370,8 +374,8 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
                 </div>
               </section>
             )}
-            {/* 펫 먹이의 '읽은 날' 기준(쪽수 · 글자 수) · '배고파지지 않는 날' — 교실 보상 묶음의 스위치 아래 */}
-            {current.key === "reward" && (
+            {/* 펫 먹이의 '읽은 날' 기준(쪽수 · 글자 수) · '배고파지지 않는 날' — 독서 광장에서 독서 펫을 켰을 때 목록 아래 */}
+            {current.key === "square" && petShown && (
               <>
                 <PetReadSettings classes={rows} feedOn={settings.petFeedEnabled.on}
                   ready={settings.readingEnabled.on && settings.petEnabled.on} onToast={onToast} />

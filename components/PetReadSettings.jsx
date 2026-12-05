@@ -50,7 +50,7 @@ export default function PetReadSettings({ classes = [], feedOn = false, ready = 
 
   const isDefault = draft.pages === CARE_READ_PAGES && draft.chars === CARE_READ_CHARS;
   const shown = valid ? careReadLabel(draft) : careReadLabel(saved);
-  const hint = !ready ? "학생 펫을 먼저 켜 주세요."
+  const hint = !ready ? "독서 펫을 먼저 켜 주세요."
     : `그날 남긴 독서 발자국을 합쳐 ${shown} 이상이면 그날은 펫의 배부름이 줄지 않아요.${feedOn ? "" : " 펫 먹이를 켜면 적용돼요."}`;
 
   function revert() {

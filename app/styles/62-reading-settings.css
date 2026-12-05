@@ -8,7 +8,7 @@
    흩어졌음 · 되돌리지 마세요). 왼쪽은 묶음 이름 · 설명 · 켜진 수, 누르면 오른쪽에 그 묶음만 섭니다. 오른쪽은 기능마다 한 줄
    (이름 · 설명 왼쪽, 스위치 오른쪽)인 흰 목록 상자. 설정 칸이 좁으면(680px 아래) 왼쪽 목록이 위로 올라가 가로로 구르는 알약 줄. ── */
 .adm-layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 20px; align-items: start; }
-.adm-nav { position: sticky; top: 72px; min-width: 0; }
+.adm-nav { position: sticky; top: 0; min-width: 0; }
 .adm-nav-list { list-style: none; margin: 0; padding: 6px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--border); border-radius: 16px; background: #fff; }
 .adm-nav-item { width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border: 0; border-radius: 11px; background: transparent; text-align: left; font: inherit; color: var(--text); cursor: pointer; transition: background .15s; }
 .adm-nav-item:hover { background: var(--bg); }
@@ -21,16 +21,18 @@
 .adm-nav-item.is-on .adm-nav-count { color: var(--primary-dark); }
 .adm-nav-desc { font-size: 12px; line-height: 1.45; color: var(--text-faint); word-break: keep-all; }
 .adm-pane { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.adm-pane-head { display: flex; flex-direction: column; gap: 4px; padding: 2px 2px 0; }
-.adm-pane-head h3 { margin: 0; font-size: 19px; color: var(--dark); }
-.adm-pane-head p { margin: 0; font-size: 13px; color: var(--text-sub); word-break: keep-all; }
-/* 기능 목록 — 흰 상자 하나에 한 줄씩(줄 사이 가는 선) */
-.adm-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 16px; background: #fff; overflow: hidden; }
+/* 고른 묶음 — 흰 상자 하나. 맨 위에 묶음 이름(왼쪽 목록과 위 끝이 맞음), 그 아래 기능마다 한 줄(줄 사이 가는 선) */
+.adm-card { border: 1px solid var(--border); border-radius: 16px; background: #fff; overflow: hidden; min-width: 0; }
+.adm-card-title { margin: 0; padding: 16px 18px 14px; font-size: 17px; color: var(--dark); border-bottom: 1px solid var(--border); }
+.adm-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .adm-feature { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 20px; padding: 16px 18px; }
 .adm-feature + .adm-feature { border-top: 1px solid var(--border); }
 .adm-feature.is-off { background: var(--bg); }
 .adm-feature .adm-switch { justify-self: end; }
 .adm-feature-text .adm-feature-needs { color: var(--primary-dark); }
+/* 독서 펫을 켜야 그 아래 이어서 서는 줄(펫 미리보기 · 과일 바구니 · 펫 먹이) — 들여 쓰고 왼쪽에 가는 선 */
+.adm-feature--sub { position: relative; padding-left: 40px; background: #fdfbf7; }
+.adm-feature--sub::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: var(--primary-light); }
 /* 반마다 따로인 기능(책방 · 펫 미리보기) — 이름 · 설명 아래 줄을 다 쓰는 반 스위치 격자 */
 .adm-feature--per-class { grid-template-columns: minmax(0, 1fr); }
 /* 독서 맵 · 펫 먹이의 독서량 · 쉬는 날 — 목록 상자 아래 같은 모양의 상자(머리는 위, 내용은 아래) */

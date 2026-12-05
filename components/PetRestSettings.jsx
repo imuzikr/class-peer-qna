@@ -82,7 +82,7 @@ export default function PetRestSettings({ classes = [], feedOn = false, ready = 
       </header>
       <div className="adm-rest">
         <p className="adm-rest-hint">
-          {ready ? (feedOn ? todayLine : "펫 먹이를 켜면 적용돼요. 기간은 미리 넣어 둘 수 있어요.") : "학생 펫을 먼저 켜 주세요."}
+          {ready ? (feedOn ? todayLine : "펫 먹이를 켜면 적용돼요. 기간은 미리 넣어 둘 수 있어요.") : "독서 펫을 먼저 켜 주세요."}
           {saved.mixed && <strong> 반마다 다르게 저장되어 있어요 — 저장하면 모든 반을 같게 맞춰요.</strong>}
         </p>
         {rows.length > 0 && (
