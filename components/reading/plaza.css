@@ -648,3 +648,11 @@
   .talk-history-lines li b { grid-column: 1 / -1; }
 }
 
+
+/* ── 익명 광장(이름 표시가 익명인 반 · PlazaPanel.jsx — 선생님 요청 2026년 12월) ──
+   학생에게는 별명만(이름표 자리 그대로), 선생님에게는 실명 옆에 학생 화면의 별명(.plaza-nick-hint) · 책의 반(.plaza-card-class). */
+.plaza-anon-note { margin: 0 0 12px; padding: 9px 12px; border-radius: 10px; background: #f4f1ea; color: var(--text-sub); font-size: 12.5px; line-height: 1.5; word-break: keep-all; }
+.plaza-card-class { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #eef3ea; color: #3f704b; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.plaza-nick-hint { margin-left: 6px; padding: 1px 8px; border: 1px dashed #d9cfbd; border-radius: 999px; color: var(--text-sub); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.plaza-comment-tag { padding: 1px 7px; border-radius: 999px; background: #eef3ea; color: #3f704b; font-size: 11px; font-style: normal; font-weight: 600; white-space: nowrap; }
+.plaza-comment-tag--me { background: var(--primary-light); color: var(--primary-dark); }

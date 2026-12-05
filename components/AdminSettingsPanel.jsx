@@ -45,12 +45,13 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { setPerClassFeature, setTeacherFeature, setTeacherReadingMapTheme } from "@/lib/store";
-import { featureValue, isPerClassFeature, teacherFeatureSettings } from "@/lib/reading";
+import { featureValue, isPerClassFeature, teacherFeatureSettings, teacherPlazaShareSettings } from "@/lib/reading";
 import { featureOpen, stageOpen } from "@/lib/readingRollout";
 import { READING_MAP_THEMES, readingMapThemeSettings } from "@/lib/readingMapCatalog";
 import ConfirmModal from "./ConfirmModal";
 import PetReadSettings from "./PetReadSettings";
 import PetRestSettings from "./PetRestSettings";
+import PlazaShareSettings, { PlazaNameChooser } from "./PlazaShareSettings";
 import { IconGroup } from "./StatusIcons";
 
 // '독서 펫 미리보기'를 누를 때만 내려받습니다(책방 첫 화면에 싣지 않게)
@@ -149,7 +150,7 @@ const FEATURES = [
     ask: { title: "펫 먹이를 켤까요?", confirmLabel: "켜기", icon: "fruit",
       description: "켜면 오늘부터 모든 학생의 펫(알 포함)이 날마다 배가 고파져요. 책을 읽지도 과일을 주지도 않으면 열흘쯤 뒤에 펫이 먹이를 찾아 떠나요(책을 읽으면 같은 펫이 돌아와요)." } },
   { key: "plazaEnabled", label: "책 광장", needs: ["readingEnabled"], needsText: "책 나눔 성장 기능을 먼저 켜 주세요",
-    hint: "책 나눔의 셋째 탭이 ‘우리 반 랭킹’ 대신 ‘책 광장’이 돼요. 켜면 학생들이 이 반에서 쓴 독서 발자국과 ‘한 권의 책’이 모두 반 친구들에게 보이고(켜기 전에 쓴 글도 · 학생이 따로 고르지 않아요) 서로 댓글을 남겨요. 끄면 자기 글은 본인과 선생님만 봐요. 순위는 상단바 리더보드에서 봐요.",
+    hint: "책 나눔의 셋째 탭이 ‘우리 반 랭킹’ 대신 ‘책 광장’이 돼요. 켜면 학생들이 이 반에서 쓴 독서 발자국과 ‘한 권의 책’이 모두 반 친구들에게 보이고(켜기 전에 쓴 글도 · 학생이 따로 고르지 않아요) 서로 댓글을 남겨요. 이름을 실명으로 보일지 별명(익명)으로 보일지, 반별로 읽을지 모든 반이 함께 읽을지는 바로 아래에서 정해요. 끄면 자기 글은 본인과 선생님만 봐요. 순위는 상단바 리더보드에서 봐요.",
     on: "책 광장을 켰어요. 학생들이 쓴 독서 발자국과 ‘한 권의 책’이 모두 반 친구들에게 보여요.", off: "책 광장을 껐어요. 이제 자기 글은 본인과 선생님만 봐요. 광장의 글과 댓글은 보관되고, 책 나눔에는 ‘우리 반 랭킹’ 탭이 다시 서요.",
     // 켜는 순간 학생들이 지금까지 써 둔 글이 반 친구에게 보이므로(되돌려도 이미 본 것은 못 물림), **켤 때만** 한 번 되묻습니다.
     // 끌 때는 곧바로 끕니다(보이는 범위를 좁히는 쪽).
@@ -203,6 +204,10 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
   const rows = useMemo(() => classes.filter((c) => !c.archived).slice().sort(byName), [classes]);
   const settings = useMemo(() => teacherFeatureSettings(rows), [rows]);
   const mapSetting = useMemo(() => readingMapThemeSettings(rows), [rows]);
+  // 책 광장의 이름 표시(실명 · 익명) · 함께 읽기 범위(반별 · 모든 반 함께) — 스위치가 아니라 둘 중 하나를 고르는 줄(PlazaShareSettings)
+  const share = useMemo(() => teacherPlazaShareSettings(rows), [rows]);
+  // 이름 표시를 고르는 창 — { preset, then(정한 뒤 이어서 켤 스위치 — 책 광장을 처음 켤 때) }
+  const [naming, setNaming] = useState(null);
   const mapId = useId();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -248,6 +253,8 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
     const enabled = !settings[f.key].on;
     // 되묻는 창을 띄울 때는 떠 있던 알림 줄을 걷습니다 — 좁은 화면에서 창의 단추를 가립니다(실측 420px)
     if (enabled && f.ask && !confirmed) { onToast?.(""); setAsking(f); return; }
+    // 책 광장을 켜는데 이름 표시(실명 · 익명)를 아직 고르지 않았으면 **켜기 전에** 고릅니다 — 켠 뒤에 고르면 그사이 실명이 보입니다.
+    if (enabled && f.key === "plazaEnabled" && share.name.pending && confirmed !== "named") { onToast?.(""); setNaming({ preset: null, then: f }); return; }
     setBusy(f.key);
     setError("");
     try {
@@ -301,7 +308,7 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
         ready={ready} onPeek={f.peek ? () => setPeek(true) : null} />;
     }
     const st = settings[f.key];
-    return (
+    const row = (
       <li key={f.key} className={`adm-feature${ready ? "" : " is-off"}`}>
         <div className="adm-feature-text">
           <strong>{f.label}</strong>
@@ -314,6 +321,10 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
           label={f.label} onClick={() => toggle(f)} />
       </li>
     );
+    // 책 광장 바로 아래 — 이름 표시 · 함께 읽기 범위(책 광장을 켜야 고름)
+    if (f.key !== "plazaEnabled") return row;
+    return [row, <PlazaShareSettings key="plazaShare" rows={rows} share={share} on={ready && st.on}
+      onChooseName={(preset) => { onToast?.(""); setNaming({ preset, then: null }); }} onToast={onToast} onError={setError} />];
   }
 
   return (
@@ -415,11 +426,22 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
       )}
       <p className="adm-settings-foot">보관된 반은 바꿀 수 없어 빼고 적용해요. {stageOpen(2) ? "새로 만드는 반은 펫 미리보기가 꺼진 채 시작하고, 나머지는 지금 설정을 따라요." : "새로 만드는 반은 지금 설정을 따라요."}</p>
       {peek && <PetPreviewModal mode="teacher" onClose={() => setPeek(false)} />}
+      {naming && (
+        <PlazaNameChooser rows={rows} preset={naming.preset} chosen={share.name.pending ? null : share.name.value}
+          thenLabel={naming.then ? "정하고 책 광장 켜기" : null}
+          onClose={() => setNaming(null)}
+          onDone={(mode) => {
+            const then = naming.then;
+            setNaming(null);
+            if (then) toggle(then, "named");
+            else onToast?.(mode === "anon" ? "책 광장의 이름 표시를 익명으로 정했어요. 학생들에게는 별명으로 보여요." : "책 광장의 이름 표시를 실명으로 정했어요. 학번 · 이름으로 보여요.");
+          }} />
+      )}
       {asking && (
         <ConfirmModal
           icon={asking.ask.icon === "fruit" ? <span className="adm-ask-fruit" aria-hidden="true">🍊</span> : <IconGroup size={30} />}
           title={asking.ask.title}
-          description={`${asking.ask.description}${rows.length > 1 && asking.key !== "petFeedEnabled" ? ` 선생님의 반 ${rows.length}개 모두에 적용돼요.` : ""}`}
+          description={`${asking.ask.description}${asking.key === "plazaEnabled" && share.name.pending ? " 이어서 이름을 실명 · 익명(별명) 가운데 어떻게 보일지 골라요." : ""}${rows.length > 1 && asking.key !== "petFeedEnabled" ? ` 선생님의 반 ${rows.length}개 모두에 적용돼요.` : ""}`}
           confirmLabel={asking.ask.confirmLabel}
           onConfirm={() => { const f = asking; setAsking(null); toggle(f, true); }}
           onClose={() => setAsking(null)}

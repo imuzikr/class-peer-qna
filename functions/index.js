@@ -353,6 +353,8 @@ async function purgeStudentData(uid, warnings) {
         db.doc(`classes/${classId}/readingMembers/${uid}`).delete(),
         db.doc(`classes/${classId}/readingRank/current`).delete(),
         db.doc(`classes/${classId}/readingTop/current`).delete(),
+        // 익명 광장의 목록 묶음(서버만 읽음) — 지워 두면 다음 조회가 그 학생 없이 다시 만듭니다
+        db.doc(`classes/${classId}/readingRank/plazaFeed`).delete(),
         // 책 광장의 공유 사본 — 그 학생의 책 목록 · 책 · 그 학생이 쓴 댓글과 그 학생 책에 달린 댓글 · 댓글 이력
         db.doc(`classes/${classId}/plazaShelves/${uid}`).delete(),
       ]);
@@ -368,6 +370,26 @@ async function purgeStudentData(uid, warnings) {
       } catch (e) {
         warnings.push(`책 광장 실시간 자료: ${e && e.message}`);
       }
+    }
+    // 익명 광장의 '모든 반 함께' — 그 학생이 **다른 반의 책**에 단 댓글과 그 이력은 그 책의 반에 적혀 있습니다.
+    // 그 학생이 든 반의 선생님이 만든 다른 익명 반에서, 그 학생이 쓴 것을 찾아 지웁니다(docs/reading.md의 '익명 · 모든 반 함께').
+    try {
+      const joined = new Set(mine.docs.map((m) => m.data().classId).filter(Boolean));
+      const owners = new Set();
+      for (const classId of joined) {
+        const c = await db.doc(`classes/${classId}`).get();
+        if (c.exists && typeof c.data().createdBy === "string") owners.add(c.data().createdBy);
+      }
+      for (const owner of owners) {
+        const others = await db.collection("classes").where("createdBy", "==", owner).get();
+        for (const c of others.docs) {
+          if (joined.has(c.id) || c.data().plazaNameMode !== "anon") continue;
+          await deleteByQuery(db.collection(`classes/${c.id}/plazaComments`).where("uid", "==", uid), warnings, "책 광장 댓글(다른 반의 책)");
+          await deleteByQuery(db.collection(`classes/${c.id}/plazaCommentLog`).where("uid", "==", uid), warnings, "책 광장 댓글 이력(다른 반의 책)");
+        }
+      }
+    } catch (e) {
+      warnings.push(`책 광장 댓글(다른 반의 책): ${e && e.message}`);
     }
     await db.recursiveDelete(db.collection(`users/${uid}/reading`));
     await db.recursiveDelete(db.collection(`users/${uid}/readingRequests`));

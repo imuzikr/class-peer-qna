@@ -206,7 +206,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
       <>
       {introHeading && <div className="books-head">{introHeading}</div>}
       <div className="reading-teacher">
-        <TeacherPlaza key={classId} classId={classId} user={user} characterOn={hubProps.characterOn} classroom={hubProps.classroom} hideoutOn={hubProps.hideoutOn} initialHideout={startInHideout} initialHideoutRoom={startInHideoutRoom} startRoom={startRoom} plazaCall={plazaCall} talkOn={plazaOn && !!hubProps.talkOn}
+        <TeacherPlaza key={classId} classId={classId} user={user} characterOn={hubProps.characterOn} classroom={hubProps.classroom} hideoutOn={hubProps.hideoutOn} initialHideout={startInHideout} initialHideoutRoom={startInHideoutRoom} startRoom={startRoom} plazaCall={plazaCall} talkOn={plazaOn && !!hubProps.talkOn} plazaShare={hubProps.plazaShare}
           onExit={() => { setStartInHideout(false); setPlazaOpen(false); }} />
       </div>
       </>
@@ -287,7 +287,7 @@ export default function TeacherReadingView({ classId, user, roster = [], ownClas
         <HistoryCloseContext.Provider value={{ onClose: closeHistory, title: historyFor.kind === "talk" ? "광장 대화" : "댓글 이력" }}>
           {historyFor.kind === "talk"
             ? <PlazaTalkHistory classId={classId} student={historyFor.student} onClose={closeHistory} />
-            : <PlazaCommentHistory classId={classId} student={historyFor.student} roster={roster} onClose={closeHistory} />}
+            : <PlazaCommentHistory classId={classId} student={historyFor.student} roster={roster} group={hubProps.plazaShare?.group ?? null} onClose={closeHistory} />}
         </HistoryCloseContext.Provider>
       )}
     </div>

@@ -142,6 +142,9 @@ npm run test:reading-server     # 책 나눔 서버 함수 에뮬레이터 검�
   고치면 main 전에 **Vercel 미리 보기**에서 확인합니다.
 - 기능은 **단계별로** 엽니다(`lib/readingRollout.js`) · 반마다 기본 꺼짐 · 이름은 실명. 자세한 것은
   [docs/reading.md](docs/reading.md).
+- 책 광장의 글 · 댓글만은 선생님이 **익명**(별명)을 고를 수 있고, 익명이면 같은 선생님의 반들이 함께 읽을 수 있습니다.
+  익명인 반의 학생에게 uid · 이름 · 학번 · 반이 닿지 않게 **서버가 걸러 건넵니다** — 규칙의 `plazaOpenHere`를 풀거나
+  건네는 칸을 늘리지 않습니다([docs/reading.md](docs/reading.md) '책 광장 — 익명 · 모든 반 함께').
 
 ### 선생님과 정한 것
 

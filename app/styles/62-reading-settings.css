@@ -148,3 +148,35 @@
   .adm-rest-dates, .adm-rest-note { grid-column: 1 / -1; }
   .adm-rest-dates input { width: auto; flex: 1 1 0; }
 }
+
+/* ── 책 광장의 이름 표시 · 함께 읽기 범위(components/PlazaShareSettings.jsx · 선생님 요청 2026년 12월) ──
+   스위치가 아니라 둘 가운데 하나를 고르는 줄 — 이어 놓인 두 단추는 같은 크기(격자 1fr 1fr), 고른 쪽이 살구.
+   줄은 책 광장 스위치에 딸린 것이라 조금 들여 씁니다(.adm-feature--sub). */
+.adm-feature--sub { padding-left: 34px; position: relative; }
+.adm-feature--sub::before { content: ""; position: absolute; left: 18px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px; background: var(--primary-light); }
+.adm-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); justify-self: end; min-width: 208px; }
+.adm-seg-btn { height: 34px; padding: 0 10px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-sub); cursor: pointer; white-space: nowrap; }
+.adm-seg-btn:hover:not(:disabled):not(.is-on) { background: #fff; }
+.adm-seg-btn.is-on { background: var(--primary); color: #fff; cursor: default; }
+.adm-seg-btn:disabled { cursor: not-allowed; opacity: .5; }
+.adm-seg-btn.is-on:disabled { opacity: 1; }
+.adm-seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@container admset (max-width: 520px) {
+  .adm-feature--sub { grid-template-columns: minmax(0, 1fr); }
+  .adm-feature--sub .adm-seg { justify-self: stretch; }
+}
+/* 이름 표시를 고르는 창 — 두 선택지는 같은 크기의 카드(위아래), 고른 쪽에 살구 테두리 */
+.modal.adm-choice-modal { width: min(520px, 94vw); max-width: 520px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.adm-choice-title { margin: 0; font-size: 18px; color: var(--dark); word-break: keep-all; }
+.adm-choice-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.adm-choice-option { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px; border: 2px solid var(--border); border-radius: 14px; background: #fff; font: inherit; text-align: left; cursor: pointer; }
+.adm-choice-option:hover:not(:disabled) { border-color: #e3b48f; }
+.adm-choice-option.is-selected { border-color: var(--primary); background: #fffaf4; }
+.adm-choice-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.adm-choice-mark { width: 18px; height: 18px; margin-top: 2px; border: 2px solid #cfc9bd; border-radius: 50%; background: #fff; }
+.adm-choice-option.is-selected .adm-choice-mark { border-color: var(--primary); box-shadow: inset 0 0 0 4px #fff; background: var(--primary); }
+.adm-choice-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.adm-choice-text strong { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--dark); }
+.adm-choice-text strong em { padding: 1px 8px; border-radius: 999px; background: var(--primary-light); color: var(--primary-dark); font-size: 11px; font-style: normal; font-weight: 600; }
+.adm-choice-text > span { font-size: 13px; color: var(--text-sub); line-height: 1.5; word-break: keep-all; }
+.adm-choice-note { margin: 0; font-size: 12.5px; color: var(--text-faint); line-height: 1.55; word-break: keep-all; }

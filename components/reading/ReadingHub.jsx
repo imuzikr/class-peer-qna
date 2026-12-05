@@ -80,7 +80,7 @@ const ReadingShop = dynamic(() => import("./ReadingShop"), { ssr: false, loading
 // 학생이 한 명도 없는 반에서는 탭 줄 자체가 없어 들어갈 길이 없었고(주소에 ?tab=plaza를 붙여도), 학생이 있는
 // 반에서도 '○○의 독서 여정' 안에 섞여 입구로 보이지 않았습니다(선생님 신고). 틀의 클래스(.reading-hub--plaza)가
 // 학생 화면과 같아 '광장 탭'의 CSS(머리말 · 명단 · 옆 패널 가리기)가 그대로 듣습니다. 선생님에게는 펫 · 곧바로 열 책이 없습니다.
-export function TeacherPlaza({ classId, user, characterOn = true, classroom = null, hideoutOn = false, talkOn = false, initialHideout = false, initialHideoutRoom = "classroom", startRoom = null, plazaCall = 0, onExit }) {
+export function TeacherPlaza({ classId, user, characterOn = true, classroom = null, hideoutOn = false, talkOn = false, initialHideout = false, initialHideoutRoom = "classroom", startRoom = null, plazaCall = 0, plazaShare = null, onExit }) {
   const [ownHideout, setOwnHideout] = useState(initialHideout);
   const [hideoutOrigin, setHideoutOrigin] = useState(initialHideoutRoom === "plaza" ? "plaza" : "classroom");
   const [plazaReturn, setPlazaReturn] = useState(null);
@@ -122,7 +122,7 @@ export function TeacherPlaza({ classId, user, characterOn = true, classroom = nu
         : inHideout
         ? <ReadingHideout key={`${classId}:${user.uid}`} classId={classId} user={user} characterOn={characterOn} petOn={false} returnRoom={hideoutOrigin} onDisabled={leaveHideout} onExit={leaveHideout} />
         : <ReadingPlaza key={plazaReturn?.key ?? "teacher-plaza"} classId={classId} user={user} isTeacher characterOn={characterOn} petOn={false} growthXp={null} initialBook={null}
-            initialRoom={plazaReturn?.room ?? (ownHideout ? hideoutOrigin : null)} startRoom={startRoom} onExit={onExit} classroom={classroom} hideoutOn={canHideout} onEnterHideout={enterHideout} talkOn={talkOn}
+            initialRoom={plazaReturn?.room ?? (ownHideout ? hideoutOrigin : null)} startRoom={startRoom} onExit={onExit} classroom={classroom} hideoutOn={canHideout} onEnterHideout={enterHideout} talkOn={talkOn} plazaShare={plazaShare}
             shopOn={canHideout} onEnterShop={enterShop} arriveFrom={plazaReturn?.from ?? null} />}
     </PlazaExitContext.Provider>
   </section>;
@@ -212,7 +212,7 @@ function Modal({ title, onClose, children, wide = false, busy = false }) {
 // 활동은 지우지 않습니다 — 칸만 감추고 값은 그대로 저장됩니다(다시 켜면 그대로).
 // introApart · introSlot — 교사 책 나눔(TeacherReadingView)이 소개 카드를 명단 위 맨 윗줄(introSlot)에 띄우게 합니다(선생님 요청 ·
 //   2026년 11월). introApart인데 자리가 아직 없으면 카드를 그리지 않습니다(한 번 그렸다가 옮겨 가며 깜빡이지 않게).
-export default function ReadingHub({ classId, user, isTeacher = false, bookSearchOn = false, petOn = false, plazaOn = false, hideoutOn = false, talkOn = false, characterOn = true, rankingTab = true, onDisabled, activities = [], onOpenActivity, activitiesOn = true, initialBookId = null, initialTab = "library", student = null, classroom = null, plazaCall = 0, petFeed = null, myFruit = 0, petPreview = false, teacherTools = null, onOpenOwnHideout = null, onOpenHideoutGallery = null, onTabChange = null, introApart = false, introSlot = null, classControls = null }) {
+export default function ReadingHub({ classId, user, isTeacher = false, bookSearchOn = false, petOn = false, plazaOn = false, hideoutOn = false, talkOn = false, characterOn = true, rankingTab = true, onDisabled, activities = [], onOpenActivity, activitiesOn = true, initialBookId = null, initialTab = "library", student = null, classroom = null, plazaCall = 0, petFeed = null, myFruit = 0, petPreview = false, teacherTools = null, onOpenOwnHideout = null, onOpenHideoutGallery = null, onTabChange = null, introApart = false, introSlot = null, classControls = null, plazaShare = null }) {
   // student가 있으면 교사가 그 학생의 책 나눔을 보는 읽기 전용 화면입니다(선생님 결정 — 감상·발자국까지 전부 보임).
   const readOnly = !!student?.uid;
   const viewUid = readOnly ? student.uid : user?.uid;
@@ -579,7 +579,7 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
     {/* 서재를 기다리거나 못 받은 때도 광장은 독립적으로 열 수 있습니다. */}
     {tab === "library" && ownPlaza && (loading || !raw) && <div className="reading-library-entry">{plazaEntry}</div>}
     {/* 책 광장은 서재(정본)를 기다리지 않습니다 — 반의 공유 사본을 제 손으로 구독합니다. 펫의 단계만 서재에서 받습니다. */}
-    {tab === "plaza" ? <PlazaExitContext.Provider value={leavePlaza}><ReadingPlaza key={plazaJump?.key ?? plazaReturn?.key ?? "plaza"} classId={classId} user={user} isTeacher={isTeacher} characterOn={characterOn} petOn={showPet} petFeed={petFeed} growthXp={raw ? petGrowthOfSummary(stats) : null} level={raw ? stats.level : null} fruits={myFruit} initialBook={plazaJump} initialRoom={plazaJump ? null : plazaReturn?.room} onExit={leavePlaza} classroom={classroom} hideoutOn={canHideout && (!readOnly || typeof onOpenOwnHideout === "function")} onEnterHideout={enterHideout} talkOn={plazaOn && talkOn} shopOn={canShop} onEnterShop={enterShop} arriveFrom={plazaJump ? null : plazaReturn?.from ?? null} /></PlazaExitContext.Provider>
+    {tab === "plaza" ? <PlazaExitContext.Provider value={leavePlaza}><ReadingPlaza key={plazaJump?.key ?? plazaReturn?.key ?? "plaza"} classId={classId} user={user} isTeacher={isTeacher} characterOn={characterOn} petOn={showPet} petFeed={petFeed} growthXp={raw ? petGrowthOfSummary(stats) : null} level={raw ? stats.level : null} fruits={myFruit} initialBook={plazaJump} initialRoom={plazaJump ? null : plazaReturn?.room} onExit={leavePlaza} classroom={classroom} hideoutOn={canHideout && (!readOnly || typeof onOpenOwnHideout === "function")} onEnterHideout={enterHideout} talkOn={plazaOn && talkOn} shopOn={canShop} onEnterShop={enterShop} arriveFrom={plazaJump ? null : plazaReturn?.from ?? null} plazaShare={plazaShare} /></PlazaExitContext.Provider>
     : tab === "shop" && canShop ? <PlazaExitContext.Provider value={leaveShop}><ReadingShop key={`${classId}:${viewUid}`} classId={classId} user={user} characterOn={characterOn} level={raw ? stats.level : null} onExit={leaveShop} onDisabled={leaveShop} /></PlazaExitContext.Provider>
     : tab === "hideout" && canHideout ? <PlazaExitContext.Provider value={leaveHideout}><ReadingHideout key={`${classId}:${viewUid}`} classId={classId} user={user} student={student} summary={stats} readOnly={readOnly} characterOn={characterOn} petOn={petOn} petFeed={petFeed} fruits={myFruit} returnRoom={hideoutOrigin} onDisabled={leaveHideout} onExit={leaveHideout} /></PlazaExitContext.Provider>
     : readOnly ? teacherShelf
@@ -607,8 +607,8 @@ export default function ReadingHub({ classId, user, isTeacher = false, bookSearc
     {dialog?.type === "detail" && selected && <BookDetail book={selected} classId={classId} readOnly={readOnly} teacherEdit={teacherEdit} activity={activities.find((a) => a.id === selected.activityId)} onOpenActivity={BOOK_ACTIVITY_LINK_READY ? onOpenActivity : undefined} logs={(stats.logs || raw?.logs || []).filter((l) => l.bookId === selected.id)} review={(stats.reviews || raw?.reviews || []).find((r) => r.bookId === selected.id)} busy={busy} onClose={() => setDialog(null)} onEdit={() => setDialog({ type: "book", bookId: selected.id })} onLog={(log) => setDialog({ type: "log", bookId: selected.id, log, from: "detail" })} onReview={() => setDialog({ type: "review", bookId: selected.id, from: "detail" })} onDeleteLog={(log) => ask((raw?.reviews || []).some((r) => r.bookId === log.bookId && r.fromLogId === log.id) ? "이 독서 기록을 삭제할까요? 경험치와 달성 기록도 다시 계산해요. 함께 남긴 ‘한 권의 책’은 지워지지 않고 그대로 남아요." : "이 독서 기록을 삭제할까요? 경험치와 달성 기록도 다시 계산해요.", { type: "deleteLog", logId: log.id })} onArchive={() => ask(selected.archived ? "이 책을 책꽂이로 돌려놓을까요?" : "이 책을 보관함으로 옮길까요? 독서 기록은 그대로 남아요.", { type: "archiveBook", bookId: selected.id, archived: !selected.archived })}
       plaza={ownPlaza ? plazaInfo(selected.id) : null}
       onOpenPlaza={(place) => { setDialog(null); setError(""); setPlazaJump({ uid: viewUid, bookId: selected.id, place, key: `jump-${Date.now()}` }); setTab("plaza"); }} />}
-    {dialog?.type === "log" && selected && <LogForm key={dialog.log?.id || selected.id} book={selected} log={dialog.log} reviews={raw?.reviews || []} today={day} busy={busy} petRead={readToday} plaza={ownPlaza ? "shown" : null} onClose={() => setDialog(formBack(dialog))} onSave={async (values, plan) => { const bookId = selected.id; const back = formBack(dialog); const ok = await run({ type: dialog.log ? "updateLog" : "addLog", bookId, ...(dialog.log ? { logId: dialog.log.id } : {}), ...values }, (state) => logSavedNotice(plan, state, bookId, !!dialog.log)); if (ok) setDialog(back); }} />}
-    {dialog?.type === "review" && selected && <ReviewForm key={selected.id} book={selected} review={(stats.reviews || raw?.reviews || []).find((r) => r.bookId === selected.id)} busy={busy} plaza={ownPlaza ? "shown" : null} onClose={() => setDialog(formBack(dialog))} onSave={async (values) => { const back = formBack(dialog); const ok = await run({ type: "saveReview", bookId: selected.id, ...values }, "책을 읽고 남긴 생각을 저장했어요."); if (ok) setDialog(back); }} />}
+    {dialog?.type === "log" && selected && <LogForm key={dialog.log?.id || selected.id} book={selected} log={dialog.log} reviews={raw?.reviews || []} today={day} busy={busy} petRead={readToday} plaza={ownPlaza ? plazaNoteKind(plazaShare) : null} onClose={() => setDialog(formBack(dialog))} onSave={async (values, plan) => { const bookId = selected.id; const back = formBack(dialog); const ok = await run({ type: dialog.log ? "updateLog" : "addLog", bookId, ...(dialog.log ? { logId: dialog.log.id } : {}), ...values }, (state) => logSavedNotice(plan, state, bookId, !!dialog.log)); if (ok) setDialog(back); }} />}
+    {dialog?.type === "review" && selected && <ReviewForm key={selected.id} book={selected} review={(stats.reviews || raw?.reviews || []).find((r) => r.bookId === selected.id)} busy={busy} plaza={ownPlaza ? plazaNoteKind(plazaShare) : null} onClose={() => setDialog(formBack(dialog))} onSave={async (values) => { const back = formBack(dialog); const ok = await run({ type: "saveReview", bookId: selected.id, ...values }, "책을 읽고 남긴 생각을 저장했어요."); if (ok) setDialog(back); }} />}
     {confirm && <Modal title="기록 확인" busy={busy} onClose={() => setConfirm(null)}><p className="reading-confirm-copy">{confirm.title}</p><div className="reading-form-actions"><button type="button" className="btn-ghost" onClick={() => setConfirm(null)} disabled={busy}>취소</button><button type="button" className="reading-danger-button" disabled={busy} onClick={async () => { if (await run(confirm.action, "기록을 정리했어요.")) setConfirm(null); }}>{busy ? "처리 중…" : "확인"}</button></div></Modal>}
       {outfitShowing && <OutfitCelebration key={outfitCheer.id} uid={user.uid} characterOn={characterOn} from={outfitCheer.from} to={outfitCheer.to} level={outfitCheer.level} onDone={() => setOutfitCheer((old) => (old ? { ...old, done: true } : old))} />}
   </section></ReadingErrorContext.Provider>;
@@ -765,7 +765,10 @@ function logSavedNotice(plan, state, bookId, editing) {
   return editing ? "독서 발자국을 고쳤어요." : "오늘의 독서를 기록했어요.";
 }
 
-// plaza — 책 광장을 켠 반의 학생: 이 발자국을 반 친구들이 함께 읽는다는 것을 쓰는 자리에서 알려 줍니다("shown").
+// 쓰는 창의 안내 한 줄에서 '누가 읽나' — 실명("shown") · 익명("anon") · 익명 + 모든 반 함께("anon-all")
+const plazaReaders = (plaza) => (plaza === "anon-all" ? "선생님의 모든 반 친구들이" : "반 친구들이");
+const plazaNoteKind = (share) => (share?.anon ? (share.scope === "all" ? "anon-all" : "anon") : "shown");
+// plaza — 책 광장을 켠 반의 학생: 이 발자국을 반 친구들이 함께 읽는다는 것을 쓰는 자리에서 알려 줍니다("shown" · 익명이면 "anon" · "anon-all").
 // 학생이 고르는 칸은 없습니다(선생님 결정 — 광장을 켠 반에서는 모두 공개). 한때 선생님이 광장에서 내린 책이면 "blocked"로
 // '나와 선생님만 봐요'를 띄웠는데, '광장에서 내리기'를 걷어 그 안내도 없습니다(선생님 요청 — 되살리지 마세요).
 // petRead — 펫 먹이를 켠 반의 학생에게만: 저장해 둔 오늘의 발자국 합계 { pages, chars, need }(lib/petCare.js의 readingDayProof —
@@ -807,7 +810,7 @@ function LogForm({ book, log, reviews = [], today, busy, plaza = null, petRead =
           ? " — 오늘은 ‘읽은 날’이에요. 펫의 배부름이 줄지 않아요 ✓"
           : ` — ${careReadLabel(need)} 이상이면 오늘은 펫의 배부름이 줄지 않아요.`}</p>
         : <p className="pet-read-note">🍊 오늘 날짜의 발자국만 펫의 ‘읽은 날’이 돼요.</p>)}
-      {plaza === "shown" && <p className="plaza-note">이 발자국은 책 광장에서 반 친구들이 함께 읽어요.</p>}
+      {plaza && <p className="plaza-note">이 발자국은 책 광장에서 {plazaReaders(plaza)} 함께 읽어요.{plaza !== "shown" && " 이름 대신 별명으로 보여요."}</p>}
       <p className="reading-help">1쪽당 1 EXP. 그날 5쪽 이상 읽으면 연속 독서일로 쳐서 하루 한 번 보너스(연속일 × 15, 7일째부터 105)를 받아요. 이미 기록한 페이지는 중복 적립하지 않아요.</p>
       <div className="reading-form-actions"><button type="button" className="btn-ghost" onClick={onClose} disabled={busy}>취소</button><button type="submit" className="btn-primary" disabled={busy || !form.notes.trim()}>{busy ? "저장 중…" : "독서 발자국 저장"}</button></div>
     </form>
@@ -824,7 +827,7 @@ function ReviewForm({ book, review, busy, plaza = null, onSave, onClose }) {
       <div className="reading-form-book"><BookIcon /><strong>{book.title}</strong></div>
       <label>나의 별점<select value={rating} onChange={(e) => setRating(e.target.value)}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}점</option>)}</select></label>
       <label>읽고 남은 생각<textarea data-initial-focus required rows={8} maxLength={5000} value={text} onChange={(e) => setText(e.target.value)} placeholder="이 책이 내게 남긴 것, 친구와 나누고 싶은 생각을 써 보세요." /><span className="reading-field-count">{text.length} / 5,000</span></label>
-      {plaza === "shown" && <p className="plaza-note">이 글은 책 광장 책꽂이에서 반 친구들이 함께 읽고 댓글을 남길 수 있어요.</p>}
+      {plaza && <p className="plaza-note">이 글은 책 광장 책꽂이에서 {plazaReaders(plaza)} 함께 읽고 댓글을 남길 수 있어요.{plaza !== "shown" && " 이름 대신 별명으로 보여요."}</p>}
       {review?.fromLogId && <p className="reading-whole-note">한 번에 완독한 독서 발자국의 감상을 함께 남긴 글이에요. 고쳐 저장하면 그때부터 발자국과 따로 남아요.</p>}
       <p className="reading-help">다 읽은 책을 마무리하는 총평이에요. 서로 다른 책의 첫 ‘한 권의 책’에 70 EXP를 받아요. 고쳐 쓸 때는 중복 지급하지 않아요.</p>
       <div className="reading-form-actions"><button type="button" className="btn-ghost" disabled={busy} onClick={onClose}>취소</button><button type="submit" className="btn-primary" disabled={busy || !text.trim()}>{busy ? "저장 중…" : "한 권의 책 저장"}</button></div>

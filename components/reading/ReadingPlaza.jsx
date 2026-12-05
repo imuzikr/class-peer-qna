@@ -224,7 +224,7 @@ function routeAroundPeople(from, goal, people, room, { seat = null, portal = fal
 //     onMoveAll([선생님] 모두 이동 — 방 id를 받아 신호를 적음) }
 // talkOn — 광장 대화(관리자 설정의 '광장 대화' — lib/reading.js의 plazaTalkOn · 책 광장이 켜져 있어야 켬)
 // level — 내 독서 레벨(레벨 옷 · 책 나눔이 넘김). 선생님은 무엇을 받든 늘 Lv.10 옷(선생님 결정).
-export default function ReadingPlaza({ classId, user, isTeacher = false, characterOn = true, petOn = false, petFeed = null, growthXp = null, level = null, fruits = 0, initialBook = null, onExit = null, classroom = null, hideoutOn = false, onEnterHideout = null, initialRoom = null, startRoom = null, talkOn = false, shopOn = false, onEnterShop = null, arriveFrom = null }) {
+export default function ReadingPlaza({ classId, user, isTeacher = false, characterOn = true, petOn = false, petFeed = null, growthXp = null, level = null, fruits = 0, initialBook = null, onExit = null, classroom = null, hideoutOn = false, onEnterHideout = null, initialRoom = null, startRoom = null, talkOn = false, shopOn = false, onEnterShop = null, arriveFrom = null, plazaShare = null }) {
   const myUid = user?.uid;
   // 광장 대화 — 반 설정을 켰고, 이 배포가 함께 보기(실시간)를 쓸 때만(대화는 같은 연결로 오감)
   const talkLive = !!talkOn && plazaLiveConfigured() && !!myUid;
@@ -233,6 +233,12 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
   const hideoutEntryOn = hideoutOn === true && typeof onEnterHideout === "function";
   const returningFromHideout = initialRoom === "plaza" || (initialRoom === "classroom" && classroomOn);
   const [shelves, setShelves] = useState(null);
+  // 이름 표시 · 함께 읽기 범위(app/books/page.js의 plazaShare — 없으면 실명 · 반별)
+  const shareAnon = plazaShare?.anon === true;
+  // 함께 읽는 반들은 열쇠(반 번호들)가 바뀔 때만 다시 구독합니다 — 반 문서가 바뀔 때마다(모두 이동 등) 새 배열이 오므로 ref로 듭니다
+  const shareGroupRef = useRef(null);
+  shareGroupRef.current = plazaShare?.group ?? null;
+  const shareGroupKey = shareGroupRef.current ? shareGroupRef.current.map((c) => `${c.id}:${c.name}`).join(",") : "";
   const [error, setError] = useState("");
   const [character, setCharacter] = useState(null);
   const [petState, setPetState] = useState(null);
@@ -419,11 +425,13 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
   useEffect(() => {
     setShelves(null); setError("");
     if (!classId) return undefined;
+    // 익명 광장의 학생은 사본을 구독하지 않고 서버에 묻습니다(별명 · 열쇠만 받음). 선생님의 '모든 반 함께'는 함께 읽는 반들을 모아 구독합니다.
     return subscribePlazaShelves(classId, (rows) => { setShelves(rows); setError(""); },
       (e) => setError(e?.code === "permission-denied"
         ? "책 광장을 불러오지 못했어요. 선생님께 규칙이 게시되었는지 확인을 부탁해 주세요."
-        : e?.message || "책 광장을 불러오지 못했어요."));
-  }, [classId]);
+        : e?.message || "책 광장을 불러오지 못했어요."),
+      { anon: shareAnon && !isTeacher, group: isTeacher && shareGroupKey ? shareGroupRef.current : null });
+  }, [classId, shareAnon, isTeacher, shareGroupKey]);
   useEffect(() => (myUid ? subscribeMyReadingCharacter(myUid, setCharacter) : undefined), [myUid]);
   useEffect(() => {
     if (!myUid || !petOn || isTeacher) { setPetState(null); return undefined; }
@@ -1828,7 +1836,7 @@ export default function ReadingPlaza({ classId, user, isTeacher = false, charact
       )}
       {panel && (
         <PlazaPanel classId={classId} user={user} isTeacher={isTeacher} shelves={shelves ?? []} loading={shelves === null}
-          place={panel.place} friendUid={panel.friendUid ?? null} book={panel.book ?? null}
+          place={panel.place} friendUid={panel.friendUid ?? null} book={panel.book ?? null} share={plazaShare}
           onNavigate={(next) => setPanel((current) => ({ ...current, ...next }))}
           onClose={() => {
             setPanel(null);

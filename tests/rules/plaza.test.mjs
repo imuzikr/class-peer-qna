@@ -113,4 +113,69 @@ describe("책 광장 규칙", () => {
     await assertFails(updateDoc(doc(student, "classes", "cOn"), { classroomMoveTo: "plaza", classroomMoveAt: 1764547200002, classroomMoveWait: 0 }));
     await assertFails(updateDoc(doc(asTeacher(env, "teacherB").firestore(), "classes", "cOn"), { classroomCallAt: 1 }));
   });
+
+  // ── 익명 광장(이름 표시 plazaNameMode · 함께 읽기 범위 plazaScope — lib/reading.js) ──
+  it("익명 광장 — 학생은 사본(목록 · 책 · 댓글)을 곧바로 읽지 못하고, 제 목록 한 장만 읽는다", async () => {
+    await seed(env, async (db) => { await updateDoc(doc(db, "classes", "cOn"), { plazaNameMode: "anon" }); });
+    const s2 = asStudent(env, "s2").firestore();
+    await assertFails(getDocs(collection(s2, "classes", "cOn", "plazaShelves")));
+    await assertFails(getDoc(shelf(s2, "cOn", "s1")));
+    await assertFails(getDoc(book(s2, "cOn", "s1_b1")));
+    await assertFails(getDocs(query(collection(s2, "classes", "cOn", "plazaComments"), where("book", "==", "s1_b1"))));
+    // 제가 쓴 댓글 · 제 책에 달린 댓글도 사본에서는 못 읽는다(책 주인의 계정 번호가 들어 있음)
+    await assertFails(getDocs(query(collection(s2, "classes", "cOn", "plazaComments"), where("uid", "==", "s2"))));
+    await assertFails(getDoc(comment(s2, "cOn", "c1")));
+    // 제 목록 한 장(내 책의 댓글 수)은 읽는다 — 남의 것은 못 읽는다
+    const s1 = asStudent(env, "s1").firestore();
+    await assertSucceeds(getDoc(shelf(s1, "cOn", "s1")));
+    await assertFails(getDoc(shelf(s1, "cOn", "s2")));
+    await assertFails(getDoc(book(s1, "cOn", "s1_b1")));
+    // 담당 교사 · 관리자는 지금처럼 읽는다(실명 · 학번)
+    await assertSucceeds(getDocs(collection(asTeacher(env, "teacherA").firestore(), "classes", "cOn", "plazaShelves")));
+    await assertSucceeds(getDoc(book(asAdmin(env, "adminA").firestore(), "cOn", "s1_b1")));
+    // 광장을 끈 반에서는 제 목록도 못 읽는다(지금까지와 같음)
+    await assertFails(getDoc(shelf(s1, "cOff", "s1")));
+  });
+
+  it("이름 표시 — 값이 없던 반에 처음 적기만 받고, 적힌 값을 바꾸거나 지우지 못한다(다시 고르기는 서버만)", async () => {
+    const teacher = asTeacher(env, "teacherA").firestore();
+    await assertFails(updateDoc(doc(teacher, "classes", "cOn"), { plazaNameMode: "hidden" }));
+    await assertSucceeds(updateDoc(doc(teacher, "classes", "cOn"), { plazaNameMode: "anon" }));
+    await assertFails(updateDoc(doc(teacher, "classes", "cOn"), { plazaNameMode: "real" }));
+    await assertFails(updateDoc(doc(asAdmin(env, "adminA").firestore(), "classes", "cOn"), { plazaNameMode: "real" }));
+    await assertSucceeds(updateDoc(doc(teacher, "classes", "cOff"), { plazaNameMode: "real" }));
+    await assertFails(updateDoc(doc(teacher, "classes", "cOff"), { plazaNameMode: "anon" }));
+    // 다른 칸을 고치는 쓰기는 그대로 된다(이름 표시를 건드리지 않음)
+    await assertSucceeds(updateDoc(doc(teacher, "classes", "cOn"), { plazaTalkEnabled: true }));
+    // 보관된 반 · 남의 반 교사 · 학생은 못 적는다
+    await assertFails(updateDoc(doc(teacher, "classes", "cOld"), { plazaNameMode: "anon" }));
+    await assertFails(updateDoc(doc(asTeacher(env, "teacherB").firestore(), "classes", "cOff"), { plazaScope: "class" }));
+    await assertFails(updateDoc(doc(asStudent(env, "s1").firestore(), "classes", "cOn"), { plazaScope: "all" }));
+  });
+
+  it("함께 읽기 범위 — '모든 반 함께'는 익명인 반에서만, 언제든 되돌린다", async () => {
+    const teacher = asTeacher(env, "teacherA").firestore();
+    await assertFails(updateDoc(doc(teacher, "classes", "cOn"), { plazaScope: "all" }));              // 아직 고르지 않음(실명으로 돎)
+    await assertFails(updateDoc(doc(teacher, "classes", "cOn"), { plazaScope: "everyone" }));
+    await assertSucceeds(updateDoc(doc(teacher, "classes", "cOn"), { plazaNameMode: "anon", plazaScope: "all" }));
+    await assertSucceeds(updateDoc(doc(teacher, "classes", "cOn"), { plazaScope: "class" }));
+    await assertSucceeds(updateDoc(doc(teacher, "classes", "cOn"), { plazaScope: "all" }));
+    await assertSucceeds(updateDoc(doc(teacher, "classes", "cOff"), { plazaNameMode: "real" }));
+    await assertFails(updateDoc(doc(teacher, "classes", "cOff"), { plazaScope: "all" }));             // 실명인 반
+    // 반을 만들 때도 같은 모양만
+    await assertFails(setDoc(doc(teacher, "classes", "cNew1"), { name: "새 반", createdBy: "teacherA", archived: false, readingEnabled: false, plazaScope: "all" }));
+    await assertSucceeds(setDoc(doc(teacher, "classes", "cNew2"), { name: "새 반", createdBy: "teacherA", archived: false, readingEnabled: false, plazaNameMode: "anon", plazaScope: "all" }));
+  });
+
+  it("익명 광장의 규칙이 게시되었는지 알아보는 자리 — 로그인한 사람만 읽고, 비밀 열쇠 문서는 아무도 못 읽는다", async () => {
+    await seed(env, async (db) => { await setDoc(doc(db, "config", "plazaAlias"), { secret: "0".repeat(64) }); });
+    const teacher = asTeacher(env, "teacherA").firestore();
+    await assertSucceeds(getDoc(doc(teacher, "config", "plazaAnonRules")));
+    await assertSucceeds(getDoc(doc(asStudent(env, "s1").firestore(), "config", "plazaAnonRules")));
+    await assertFails(setDoc(doc(teacher, "config", "plazaAnonRules"), { ok: true }));
+    for (const db of [teacher, asAdmin(env, "adminA").firestore(), asStudent(env, "s1").firestore()]) {
+      await assertFails(getDoc(doc(db, "config", "plazaAlias")));
+      await assertFails(setDoc(doc(db, "config", "plazaAlias"), { secret: "x" }));
+    }
+  });
 });

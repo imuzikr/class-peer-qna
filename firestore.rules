@@ -615,9 +615,28 @@ service cloud.firestore {
     //    먼저 거치도록 강제합니다.
     match /classes/{cId} {
       allow read: if signedIn();
-      allow create: if isTeacher() && request.resource.data.createdBy == uid();
-      allow update: if isAdmin()
-                    || (isTeacher() && resource.data.createdBy == uid());
+      // 책 광장의 이름 표시(plazaNameMode — 실명 · 익명)와 함께 읽기 범위(plazaScope — 반별 · 모든 반 함께) — lib/reading.js.
+      //  · 정해진 값만, '모든 반 함께'는 **익명일 때만**(다른 반 학생의 실명이 보이면 안 됨).
+      //  · 이름 표시는 **처음 적을 때만** 화면이 씁니다(값이 없던 반 — 새 반에 선생님의 값을 옮겨 적을 때). 이미 적힌 값을 바꾸거나
+      //    지우는 것은 받지 않습니다 — 익명으로 쓴 글이 실명으로 드러나지 않게, 다시 고르기는 서버가 '광장에 글이 하나도 없음'을
+      //    확인한 뒤에만 합니다(/api/reading/plaza의 nameMode — Admin SDK는 규칙을 거치지 않음). 다른 칸은 지금처럼 자유롭게 고칩니다.
+      function plazaShareOk(d) {
+        return (!d.keys().hasAny(['plazaNameMode']) || d.plazaNameMode in ['real', 'anon'])
+               && (!d.keys().hasAny(['plazaScope']) || d.plazaScope in ['class', 'all'])
+               && (d.get('plazaScope', 'class') != 'all' || d.get('plazaNameMode', 'real') == 'anon');
+      }
+      function plazaShareWriteOk() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        return plazaShareOk(request.resource.data)
+               && (!changed.hasAny(['plazaNameMode']) || resource.data.get('plazaNameMode', null) == null)
+               && (!changed.hasAny(['plazaNameMode', 'plazaScope'])
+                   || (resource.data.get('archived', false) != true && request.resource.data.get('archived', false) != true));
+      }
+      allow create: if isTeacher() && request.resource.data.createdBy == uid()
+                    && plazaShareOk(request.resource.data);
+      allow update: if (isAdmin()
+                    || (isTeacher() && resource.data.createdBy == uid()))
+                    && plazaShareWriteOk();
       allow delete: if isAdmin()
                     || (isTeacher() && resource.data.createdBy == uid()
                         && resource.data.get('archived', false) == true);
@@ -635,15 +654,24 @@ service cloud.firestore {
       //   · 담당 교사 · 관리자: 늘.
       //  서재 정본(users/{uid}/reading)과 반 집계(readingMembers · readingRank · readingTop)는 match가 없어
       //  아무도 못 읽습니다. 시험 tests/rules/plaza.test.mjs.
-      function plazaOpenHere() {
+      //  **익명 광장**(이름 표시 plazaNameMode가 'anon' — 선생님 요청 · 2026년 12월)에서는 학생이 이 사본을 읽지 못합니다 —
+      //  사본에는 실명 · 학번 · 계정 번호가 그대로 있어, 학생은 서버가 걸러서 건네는 것만 봅니다(/api/reading/plaza의 feed · book ·
+      //  lib/readingPlazaAnon.js). **이 조건을 풀지 마세요** — 풀면 익명 광장의 글쓴이가 개발자 도구에 그대로 보입니다.
+      //  제 목록 한 장(plazaShelves/{내 uid} — 내 책의 댓글 수)만은 익명 광장에서도 읽습니다(제 이름뿐).
+      function plazaOnHere() {
         let c = get(/databases/$(database)/documents/classes/$(cId)).data;
         return c.get('readingEnabled', false) == true && c.get('plazaEnabled', false) == true;
+      }
+      function plazaOpenHere() {
+        let c = get(/databases/$(database)/documents/classes/$(cId)).data;
+        return c.get('readingEnabled', false) == true && c.get('plazaEnabled', false) == true
+               && c.get('plazaNameMode', 'real') != 'anon';
       }
       function plazaReader() {
         return signedIn() && (isAdmin() || ownsClass(cId) || (isClassMember(cId) && plazaOpenHere()));
       }
       match /plazaShelves/{studentUid} {
-        allow read: if plazaReader();
+        allow read: if plazaReader() || (signedIn() && studentUid == uid() && isClassMember(cId) && plazaOnHere());
         allow create, update, delete: if false;
       }
       match /plazaBooks/{bookKey} {
@@ -1234,6 +1262,14 @@ service cloud.firestore {
     //  · list: 최고 관리자 또는 코드 개설 교사만(쿼리를 createdBy로 제한해야 함)
     //  · 생성: 최고 관리자 또는 개설 교사(보관된 반은 발급 불가)
     //  · 수정/삭제: 최고 관리자 또는 개설 교사(보관 시 코드를 지우는 데 필요)
+    // 익명 광장의 규칙이 게시되었는지 앱이 알아보는 자리 — 이 줄이 있는 규칙에서만 읽기(get)가 통과합니다(문서는 없어도 됨).
+    // 선생님이 이름 표시를 '익명'으로 고르기 전에 앱이 이것을 읽어 보고, 막히면(옛 규칙 — 학생이 사본을 아직 곧바로 읽음)
+    // 익명을 고르지 못하게 합니다(lib/data/classFeatures.js의 plazaAnonRulesReady). 같은 config 아래의 다른 문서(익명 광장의
+    // 비밀 열쇠 config/plazaAlias)는 match가 없어 아무도 못 읽습니다.
+    match /config/plazaAnonRules {
+      allow get: if signedIn();
+    }
+
     match /joinCodes/{code} {
       allow get: if signedIn();
       allow list: if isAdmin() || resource.data.createdBy == uid();

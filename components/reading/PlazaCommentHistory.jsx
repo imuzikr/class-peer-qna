@@ -22,19 +22,21 @@ import { iGa } from "@/lib/korean";
 
 const TABS = [["written", "쓴 댓글"], ["received", "받은 댓글"]];
 
-export default function PlazaCommentHistory({ classId, student, roster = [], onClose }) {
+export default function PlazaCommentHistory({ classId, student, roster = [], group = null, onClose }) {
   const [tab, setTab] = useState("written");
   const [data, setData] = useState(null);       // null 불러오는 중 · { written, received, logError }
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  // group — '모든 반 함께'로 읽는 반들(이 학생이 다른 반의 책에 단 댓글까지 봄)
+  const groupIds = (group ?? []).map((c) => c.id).join(",");
   useEffect(() => {
     let alive = true;
     setData(null); setError("");
-    fetchPlazaCommentHistory(classId, student.uid)
+    fetchPlazaCommentHistory(classId, student.uid, { group: groupIds ? groupIds.split(",").map((id) => ({ id })) : null })
       .then((value) => { if (alive) setData(value); })
       .catch((e) => { if (alive) { setData({ written: [], received: [], logError: null }); setError(e?.message || "댓글 이력을 불러오지 못했어요."); } });
     return () => { alive = false; };
-  }, [classId, student.uid, reload]);
+  }, [classId, student.uid, reload, groupIds]);
 
   // 이름표 — 지금 명단이 먼저, 없으면 기록에 적힌 이름표(반에서 빠진 학생)
   const people = useMemo(() => new Map(roster.map((s) => [s.uid, s])), [roster]);
