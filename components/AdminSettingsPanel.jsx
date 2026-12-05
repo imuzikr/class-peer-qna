@@ -42,7 +42,7 @@
 //   · 독서 맵(readingMapTheme — 모험 · 천공)
 // 쓰기는 반 문서의 설정 칸이고, 규칙이 값과 보관 안 된 반만 받습니다.
 // =============================================================
-import { Fragment, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { setPerClassFeature, setTeacherFeature, setTeacherReadingMapTheme } from "@/lib/store";
 import { featureValue, isPerClassFeature, teacherFeatureSettings } from "@/lib/reading";
@@ -56,6 +56,7 @@ import { IconGroup } from "./StatusIcons";
 // '열 친구 미리 보기'를 누를 때만 내려받습니다(책방 첫 화면에 싣지 않게)
 const PetPreviewModal = dynamic(() => import("./reading/PetPreview"), { ssr: false, loading: () => null });
 
+const CAT_KEY = "adm_settings_cat";
 const byName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ko", { numeric: true });
 
 function Switch({ on, disabled, busy, label, describedBy, onClick }) {
@@ -163,11 +164,9 @@ const FEATURES = [
     on: "개인 아지트를 켰어요. 책 광장 오른쪽 위와 교실 오른쪽 아래에 아지트 포털이 생기고, 책 광장의 소품 상점이 문을 열어요.", off: "개인 아지트를 껐어요. 입구와 소품 상점은 닫고, 저장한 꾸미기와 글냥은 보관해요." },
 ];
 
-// 성격이 같은 기능끼리 묶고, 각 묶음의 카드는 한 행에 최대 세 개씩 표시합니다.
-// 실제 설정 칸의 폭에 따라 두 칸 · 한 칸으로 접으며, 한두 장뿐인 묶음은 그 폭을 나눠 씁니다.
-// 맨 위 '독서 활동'(책방)은 카드 하나가 줄을 다 씁니다(.adm-group--1).
+// 성격이 같은 기능끼리 묶습니다 — 왼쪽 목록에 묶음(이름 · 설명 · 켜진 수), 오른쪽에 고른 묶음의 기능이 한 줄씩 섭니다
+// (선생님 요청 · 2026년 12월 — 한때 묶음마다 카드를 늘어놓았음). 화면 모양은 44-admin-settings.css(배움나눔 62-reading-settings.css).
 const GROUPS = [
-  // 책방(독서 활동) — 맨 위 한 칸(카드 하나가 줄을 다 씀 · 44-admin-settings.css의 adm-group--1)
   { key: "books", title: "독서 활동", desc: "책방의 열한 가지 활동 · 반마다 따로", keys: ["bookActivitiesEnabled"] },
   { key: "reading", title: "독서 기록", desc: "학생의 책꽂이와 책 정보", keys: ["readingEnabled", "bookSearchEnabled"] },
   { key: "growth", title: "리더보드 · 꾸미기", desc: "반 친구와 함께 보는 성장 · 캐릭터와 펫", keys: ["rankingEnabled", "readingTopEnabled", "characterEnabled", "petEnabled", "petPreviewEnabled"] },
@@ -190,6 +189,33 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
   const [asking, setAsking] = useState(null);
   // '펫 미리보기' 카드의 '열 친구 미리 보기' — 선생님이 학생과 같은 창을 봄(고르는 단추 없음)
   const [peek, setPeek] = useState(false);
+  // 왼쪽에서 고른 묶음 — 이 기기에 기억합니다(다시 열면 보던 묶음). 첫 그림은 맨 위 묶음(서버 그림과 같게) · 읽기는 그린 뒤.
+  const [cat, setCat] = useState("");
+  useEffect(() => {
+    try { const saved = localStorage.getItem(CAT_KEY); if (saved) setCat(saved); } catch { /* 저장소를 못 쓰면 맨 위 묶음 */ }
+  }, []);
+  const current = OPEN_GROUPS.find((g) => g.key === cat) || OPEN_GROUPS[0];
+  function pick(key, focus = false) {
+    setCat(key);
+    try { localStorage.setItem(CAT_KEY, key); } catch { /* 기억만 못 함 */ }
+    if (focus) requestAnimationFrame(() => document.getElementById(`adm-tab-${key}`)?.focus());
+  }
+  function onNavKey(e) {
+    const i = OPEN_GROUPS.indexOf(current);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: OPEN_GROUPS.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    pick(OPEN_GROUPS[(to + OPEN_GROUPS.length) % OPEN_GROUPS.length].key, true);
+  }
+  // 묶음의 켜진 수 — 반마다 따로인 기능은 한 반이라도 켜져 있으면 켜짐으로 셉니다. 먼저 켜야 하는 것이 꺼져 있으면 꺼짐.
+  function groupCount(g) {
+    const on = g.keys.filter((k) => {
+      const f = FEATURES.find((x) => x.key === k);
+      if (!(f?.needs || []).every((n) => settings[n].on)) return false;
+      return isPerClassFeature(k) ? rows.some((c) => featureValue(c, k)) : settings[k].on;
+    }).length;
+    return { on, total: g.keys.length };
+  }
 
   async function toggle(f, confirmed = false) {
     if (busy) return;
@@ -253,44 +279,59 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
       {rows.length === 0 ? (
         <p className="adm-settings-empty">운영 중인 반이 없어요. 반 관리하기에서 반을 만들어 주세요.</p>
       ) : (
-        <div className="adm-groups">
-          {OPEN_GROUPS.map((g) => (
-            <Fragment key={g.key}>
-            <section className={`adm-group adm-group--${g.keys.length}`} aria-labelledby={`adm-group-${g.key}`}>
-              <header className="adm-group-head"><h3 id={`adm-group-${g.key}`}>{g.title}</h3><span>{g.desc}</span></header>
-              <ul className="adm-features">
-          {g.keys.map((k) => FEATURES.find((f) => f.key === k)).map((f) => {
-            if (isPerClassFeature(f.key)) {
-              return <PerClassSwitches key={f.key} feature={f} rows={rows} busy={busy} onToggle={toggleClass}
-                ready={(f.needs || []).every((k) => settings[k].on)} onPeek={f.peek ? () => setPeek(true) : null} />;
-            }
-            const ready = (f.needs || []).every((k) => settings[k].on);
-            const st = settings[f.key];
-            return (
-              <li key={f.key} className={`adm-feature${ready ? "" : " is-off"}`} title={ready ? undefined : f.needsText}>
-                <div className="adm-feature-text">
-                  <strong>{f.label}</strong>
-                  <small id={`adm-hint-${f.key}`}>{f.hint}</small>
-                  {st.mixed && <small className="adm-feature-mixed">반마다 다르게 켜져 있어요 — 누르면 모든 반을 같게 맞춰요.</small>}
-                  {f.peek && <button type="button" className="adm-feature-peek" onClick={() => setPeek(true)}>열 친구 미리 보기</button>}
-                </div>
-                <Switch on={ready && st.on} disabled={!ready || !!busy} busy={busy === f.key} describedBy={`adm-hint-${f.key}`}
-                  label={f.label} onClick={() => toggle(f)} />
-              </li>
-            );
-          })}
-              </ul>
-            </section>
-            {/* 펫 먹이의 '읽은 날' 기준(쪽수 · 글자 수) · '배고파지지 않는 날' — 과일 바구니 · 펫 먹이 카드 바로 아래 */}
-            {g.key === "reward" && (
-              <>
-                <PetReadSettings classes={rows} feedOn={settings.petFeedEnabled.on}
-                  ready={settings.readingEnabled.on && settings.petEnabled.on} onToast={onToast} />
-                <PetRestSettings classes={rows} feedOn={settings.petFeedEnabled.on}
-                  ready={settings.readingEnabled.on && settings.petEnabled.on} onToast={onToast} />
-              </>
-            )}
-            {g.key === "growth" && stageOpen(2) && (
+        <div className="adm-layout">
+          {/* 왼쪽 — 묶음 목록(이름 · 설명 · 켜진 수). 누르면 오른쪽에 그 묶음의 설정이 섭니다(선생님 요청 · 2026년 12월 —
+              한때 묶음마다 카드를 위아래로 늘어놓아 한 화면에 스위치 스무 개가 흩어졌음). 방향키 ↑↓로도 옮깁니다. */}
+          <nav className="adm-nav" aria-label="설정 묶음">
+            <ul className="adm-nav-list" role="tablist" aria-orientation="vertical" onKeyDown={onNavKey}>
+              {OPEN_GROUPS.map((g) => {
+                const sel = g.key === current.key;
+                const count = groupCount(g);
+                return (
+                  <li key={g.key} role="presentation">
+                    <button type="button" role="tab" id={`adm-tab-${g.key}`} aria-selected={sel} aria-controls="adm-pane"
+                      tabIndex={sel ? 0 : -1} className={`adm-nav-item${sel ? " is-on" : ""}`} onClick={() => pick(g.key)}>
+                      <span className="adm-nav-title">
+                        <strong>{g.title}</strong>
+                        <span className="adm-nav-count" aria-label={`${count.total}개 가운데 ${count.on}개 켜짐`}>{count.on} / {count.total}</span>
+                      </span>
+                      <span className="adm-nav-desc">{g.desc}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          {/* 오른쪽 — 고른 묶음의 설정. 기능마다 한 줄(이름 · 설명 왼쪽, 스위치 오른쪽), 반마다 따로인 기능은 그 아래 반마다 스위치. */}
+          <div className="adm-pane" id="adm-pane" role="tabpanel" aria-labelledby={`adm-tab-${current.key}`}>
+            <header className="adm-pane-head">
+              <h3>{current.title}</h3>
+              <p>{current.desc}</p>
+            </header>
+            <ul className="adm-features">
+              {current.keys.map((k) => FEATURES.find((f) => f.key === k)).map((f) => {
+                if (isPerClassFeature(f.key)) {
+                  return <PerClassSwitches key={f.key} feature={f} rows={rows} busy={busy} onToggle={toggleClass}
+                    ready={(f.needs || []).every((k) => settings[k].on)} onPeek={f.peek ? () => setPeek(true) : null} />;
+                }
+                const ready = (f.needs || []).every((k) => settings[k].on);
+                const st = settings[f.key];
+                return (
+                  <li key={f.key} className={`adm-feature${ready ? "" : " is-off"}`}>
+                    <div className="adm-feature-text">
+                      <strong>{f.label}</strong>
+                      <small id={`adm-hint-${f.key}`}>{f.hint}</small>
+                      {!ready && <small className="adm-feature-needs">{f.needsText}</small>}
+                      {st.mixed && <small className="adm-feature-mixed">반마다 다르게 켜져 있어요 — 누르면 모든 반을 같게 맞춰요.</small>}
+                      {f.peek && <button type="button" className="adm-feature-peek" onClick={() => setPeek(true)}>열 친구 미리 보기</button>}
+                    </div>
+                    <Switch on={ready && st.on} disabled={!ready || !!busy} busy={busy === f.key} describedBy={`adm-hint-${f.key}`}
+                      label={f.label} onClick={() => toggle(f)} />
+                  </li>
+                );
+              })}
+            </ul>
+            {current.key === "growth" && stageOpen(2) && (
               <section className="adm-group adm-map-group" aria-labelledby={`${mapId}-title`}>
                 <header className="adm-group-head">
                   <h3 id={`${mapId}-title`}>독서 맵</h3>
@@ -329,8 +370,16 @@ export default function AdminSettingsPanel({ classes = [], onToast }) {
                 </div>
               </section>
             )}
-            </Fragment>
-          ))}
+            {/* 펫 먹이의 '읽은 날' 기준(쪽수 · 글자 수) · '배고파지지 않는 날' — 교실 보상 묶음의 스위치 아래 */}
+            {current.key === "reward" && (
+              <>
+                <PetReadSettings classes={rows} feedOn={settings.petFeedEnabled.on}
+                  ready={settings.readingEnabled.on && settings.petEnabled.on} onToast={onToast} />
+                <PetRestSettings classes={rows} feedOn={settings.petFeedEnabled.on}
+                  ready={settings.readingEnabled.on && settings.petEnabled.on} onToast={onToast} />
+              </>
+            )}
+          </div>
         </div>
       )}
       <p className="adm-settings-foot">보관된 반은 바꿀 수 없어 빼고 적용해요. {stageOpen(2) ? "새로 만드는 반은 펫 미리보기가 꺼진 채 시작하고, 나머지는 지금 설정을 따라요." : "새로 만드는 반은 지금 설정을 따라요."}</p>
