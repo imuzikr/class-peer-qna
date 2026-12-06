@@ -371,26 +371,9 @@ async function purgeStudentData(uid, warnings) {
         warnings.push(`책 광장 실시간 자료: ${e && e.message}`);
       }
     }
-    // 익명 광장의 '모든 반 함께' — 그 학생이 **다른 반의 책**에 단 댓글과 그 이력은 그 책의 반에 적혀 있습니다.
-    // 그 학생이 든 반의 선생님이 만든 다른 익명 반에서, 그 학생이 쓴 것을 찾아 지웁니다(docs/reading.md의 '익명 · 모든 반 함께').
-    try {
-      const joined = new Set(mine.docs.map((m) => m.data().classId).filter(Boolean));
-      const owners = new Set();
-      for (const classId of joined) {
-        const c = await db.doc(`classes/${classId}`).get();
-        if (c.exists && typeof c.data().createdBy === "string") owners.add(c.data().createdBy);
-      }
-      for (const owner of owners) {
-        const others = await db.collection("classes").where("createdBy", "==", owner).get();
-        for (const c of others.docs) {
-          if (joined.has(c.id) || c.data().plazaNameMode !== "anon") continue;
-          await deleteByQuery(db.collection(`classes/${c.id}/plazaComments`).where("uid", "==", uid), warnings, "책 광장 댓글(다른 반의 책)");
-          await deleteByQuery(db.collection(`classes/${c.id}/plazaCommentLog`).where("uid", "==", uid), warnings, "책 광장 댓글 이력(다른 반의 책)");
-        }
-      }
-    } catch (e) {
-      warnings.push(`책 광장 댓글(다른 반의 책): ${e && e.message}`);
-    }
+    // 익명 광장의 '모든 반 함께' — 그 학생이 **다른 반의 책**에 단 댓글과 그 이력은 그 책의 반에 적혀 있고,
+    // 탈퇴해도 **지우지 않습니다**(선생님 결정 · 2026년 12월 — 그 책 주인이 받은 댓글이라 남겨 둠. 학생에게는 지금처럼
+    // 별명으로, 선생님께는 적혀 있던 이름 · 학번으로 보임 · 그 반을 지울 때 함께 지워짐). 되살리지 마세요.
     await db.recursiveDelete(db.collection(`users/${uid}/reading`));
     await db.recursiveDelete(db.collection(`users/${uid}/readingRequests`));
   } catch (e) {
