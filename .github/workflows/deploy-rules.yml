@@ -10,7 +10,8 @@
 #   · 차례는 규칙 → 앱입니다. 규칙을 바꾼 작업은 main에 머지하기 **전에** 그 작업
 #     브랜치로 돌리세요(main 푸시가 곧 Vercel 배포).
 #   · main에 올라간다고 저절로 돌지 않습니다 — 언제 올릴지는 사람이 정합니다.
-#   · Storage 규칙 · 색인 · 함수는 여기서 올리지 않습니다(npm run deploy의 몫).
+#   · Storage 규칙 · 색인은 여기서 올리지 않습니다(npm run deploy의 몫). 함수는
+#     'Cloud Functions 배포'(deploy-functions.yml — 키 · 환경이 따로).
 # 키: 환경 'firebase-rules'의 Secret FIREBASE_SERVICE_ACCOUNT(서비스 계정 키 JSON 전체).
 #   그 환경에 승인하는 사람(Required reviewers)을 두면 배포마다 승인을 기다리고, 승인
 #   전에는 이 작업이 키에 닿지 못합니다. 서비스 계정의 역할은 둘입니다 —

@@ -8,6 +8,7 @@ Firestore 규칙 · 색인 · Cloud Functions 배포, 구글 로그인 프록시
 - 배포 차례는 **색인 → 규칙 → 함수 → 앱(main 푸시 = Vercel 자동 배포)**입니다.
 - Realtime Database 규칙(`database.rules.json` — 책 광장)은 기본 배포 대상이 아닙니다. `npm run deploy -- --database-only`로 따로 올립니다([reading.md](reading.md)).
 - Claude 세션처럼 Firebase 로그인이 없는 곳에서는 GitHub Actions **'Firestore 규칙 배포'**(`.github/workflows/deploy-rules.yml`)로 규칙만 올립니다 — 규칙을 바꾼 작업 브랜치로, main에 머지하기 **전에**. 키는 환경 `firebase-rules`의 Secret에만 둡니다(채팅 · 환경 변수에 넣지 않음).
+- 함수도 같은 방식으로 올립니다 — GitHub Actions **'Cloud Functions 배포'**(`.github/workflows/deploy-functions.yml`). 키는 환경 `firebase-functions`의 Secret에만, **규칙용 키와 섞지 않습니다**(서버 코드를 바꾸는 키라 권한이 훨씬 넓음 · 승인자를 꼭 둠). `--force`를 붙이지 않습니다.
 - `authDomain` 프록시 설정을 바꿀 때는 `AUTH_PROXY_FOR_ALL`을 false로 두고 `?authproxy=1`로 한 기기에서 먼저 시험합니다.
 - `/__/` 아래에는 우리 보안 헤더를 붙이지 않습니다(로그인 iframe이 막힘).
 - `maxInstances`는 사고를 막는 천장입니다. `minInstances`는 켜기 전에 콘솔의 실제 실행 시간부터 봅니다.
@@ -57,6 +58,40 @@ Claude의 클라우드 세션(작업 VM)에는 Firebase 로그인이 없습니�
   3. 내려받은 키 파일은 지웁니다. 채팅에 붙여 넣지 않습니다.
 - 키 만들기가 조직 정책(`iam.disableServiceAccountKeyCreation`)으로 막혀 있으면 키 없는
   Workload Identity 연동으로 바꿔야 합니다(워크플로의 auth 단계만 달라짐).
+
+### GitHub Actions로 함수 배포 (PC에 저장소가 없어도)
+
+함수(`functions/`)는 `npm run deploy -- --functions-only`로 올리는데, 그러려면 PC에 저장소 ·
+Git · Node.js가 있어야 합니다. 그것이 없어도 올릴 수 있게 규칙 배포와 **같은 짜임의 워크플로를
+하나 더** 두었습니다(선생님 요청 · 2026년 12월).
+
+- 워크플로 `.github/workflows/deploy-functions.yml` — **손으로만** 돕니다(`workflow_dispatch`).
+  Actions 탭 → 'Cloud Functions 배포' → Run workflow, 또는 Claude 세션이 실행합니다.
+  'Use workflow from'에서 고른 브랜치의 `functions/`를 올립니다. 규칙 · 색인 · Storage 규칙은
+  올리지 않습니다.
+- **`--force`를 붙이지 않습니다** — 코드에 없는 함수가 프로젝트에 남아 있으면 지우지 않고
+  멈춥니다(지울지는 사람이 정함).
+- **키 · 환경은 규칙용과 따로**입니다. 이 서비스 계정은 서버에서 도는 코드를 바꿀 수 있어
+  (올린 함수는 프로젝트의 자료를 모두 읽고 씁니다) 사실상 프로젝트 편집 권한과 같습니다.
+  규칙용 계정에 역할을 더 얹지 마세요 — 규칙만 올리는 키까지 넓어집니다.
+- 처음 한 번 준비(교사)
+  1. Google Cloud 콘솔 → IAM 및 관리자 → 서비스 계정 → 만들기(예: `github-functions-deploy`).
+     역할은 다섯 —
+     **Cloud Functions 관리자**(`roles/cloudfunctions.admin` — 함수 만들기 · 고치기 · 호출 권한 설정) ·
+     **서비스 계정 사용자**(`roles/iam.serviceAccountUser` — 함수가 도는 계정으로 올리기, 없으면
+     firebase-tools가 `iam.serviceAccounts.ActAs`가 없다며 멈춤) ·
+     **Cloud Run 관리자**(`roles/run.admin` — 2세대 함수의 동시 처리 수 · 호출 권한은 Cloud Run에 적음) ·
+     **Firebase 뷰어**(`roles/firebase.viewer` — 프로젝트 설정 · Firestore 위치 읽기) ·
+     **서비스 사용량 소비자**(`roles/serviceusage.serviceUsageConsumer` — 필요한 API가 켜졌는지 확인).
+     그 계정 → 키 → 새 키(JSON).
+  2. GitHub 저장소 Settings → Environments → `firebase-functions` 만들기 → **Required reviewers에
+     교사 계정**(배포마다 승인) → 그 환경의 Environment secrets에
+     `FIREBASE_FUNCTIONS_SERVICE_ACCOUNT` = 키 JSON 전체.
+  3. 내려받은 키 파일은 지웁니다. 채팅에 붙여 넣지 않습니다.
+- 역할 목록은 firebase-tools 14의 배포 코드가 부르는 API를 보고 정했습니다(구글 문서의 '최소
+  역할' 목록은 따로 없음). 배포가 `403` · `Permission denied`로 멈추면 메시지가 모자란 권한
+  이름을 말합니다 — 그 권한이 든 역할을 더하고 이 목록을 고쳐 두세요. 배포 끝의 '이미지 정리
+  정책(cleanup policy)을 설정하지 못했다'는 경고는 실패가 아닙니다(함수는 올라감).
 
 ### 구글 로그인 창은 우리 주소로 뜹니다 (`authDomain`)
 
