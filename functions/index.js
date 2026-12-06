@@ -360,9 +360,22 @@ async function purgeStudentData(uid, warnings) {
       ]);
       const plazaCol = (name) => db.collection(`classes/${classId}/${name}`);
       await deleteByQuery(plazaCol("plazaBooks").where("uid", "==", uid), warnings, "책 광장의 책");
-      await deleteByQuery(plazaCol("plazaComments").where("uid", "==", uid), warnings, "책 광장 댓글(쓴 것)");
+      // 그 학생이 **친구 책에 단 댓글**과 그 이력 — 이름 표시가 **익명인 반에서는 지우지 않습니다**(선생님 결정 · 2026년 12월:
+      // 반 친구에게는 별명으로만 보여 누구의 글인지 알 수 없고, 그 책 주인이 받은 댓글이라 남김. 선생님께는 적혀 있던
+      // 이름 · 학번으로 보임). 실명인 반에서는 이름이 그대로 보이므로 지금처럼 지웁니다. 반 문서를 못 읽으면 지우지 않습니다
+      // (지운 것은 되돌릴 수 없음). 그 학생의 책에 달린 댓글(제 책에 제가 단 것 포함)은 책과 함께 어느 반에서나 지웁니다.
+      let keepWritten = true;
+      try {
+        const cls = await db.doc(`classes/${classId}`).get();
+        keepWritten = cls.exists && cls.data().plazaNameMode === "anon";
+      } catch (e) {
+        warnings.push(`책 광장 댓글(쓴 것 — 반 설정을 읽지 못해 남김): ${e && e.message}`);
+      }
+      if (!keepWritten) {
+        await deleteByQuery(plazaCol("plazaComments").where("uid", "==", uid), warnings, "책 광장 댓글(쓴 것)");
+        await deleteByQuery(plazaCol("plazaCommentLog").where("uid", "==", uid), warnings, "책 광장 댓글 이력(쓴 것)");
+      }
       await deleteByQuery(plazaCol("plazaComments").where("ownerUid", "==", uid), warnings, "책 광장 댓글(받은 것)");
-      await deleteByQuery(plazaCol("plazaCommentLog").where("uid", "==", uid), warnings, "책 광장 댓글 이력(쓴 것)");
       await deleteByQuery(plazaCol("plazaCommentLog").where("ownerUid", "==", uid), warnings, "책 광장 댓글 이력(받은 것)");
       // 책 광장의 실시간 자료(입장권 · 자리 · 광장 대화에 남긴 말) — Realtime Database(functions/plazaLive.js)
       try {
