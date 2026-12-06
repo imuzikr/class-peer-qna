@@ -58,9 +58,15 @@
   margin-top: calc(11px * 1.7 + 16px);
 }
 
+/* 카드는 화면 아래 끝(여백 20px)까지 — 남은 높이는 TeacherReportShell.jsx가 카드가 선 자리를 재어 --bb-directory-max로
+   줍니다(선생님 요청 · 2026년 12월). 목록이 그보다 짧으면 카드도 짧습니다. 넘치면 목록 칸만 구릅니다. */
 .bb-report-directory {
   position: sticky;
   top: 20px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: var(--bb-directory-max, calc(100svh - 40px));
   min-width: 0;
   border: 1px solid var(--border, #e8e5dd);
   border-radius: 16px;
@@ -124,8 +130,7 @@
 }
 
 .bb-report-directory-scroll {
-  max-height: 560px;
-  max-height: min(560px, calc(100svh - 225px));
+  flex: 1 1 auto;
   min-height: 52px;
   overflow-y: auto;
   overscroll-behavior-y: contain;
@@ -236,6 +241,8 @@
 }
 
 .bb-report-content { min-width: 0; max-width: 100%; }
+/* 다시 받는 동안 — 붙들어 둔 높이 안에서 '모으고 있습니다'가 보던 자리 근처에 떠 있게 */
+.bb-report-content.is-holding > .bb-dash-loading { position: sticky; top: 28vh; }
 
 .bb-report-shell .bb-report-tab:focus-visible,
 .bb-report-shell .bb-report-user:focus-visible,
@@ -265,7 +272,7 @@
   .bb-report-tabs { margin-bottom: 16px; }
   .bb-report-tab { padding: 6px 6px; font-size: 13px; }
   .bb-report-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .bb-report-directory { position: static; padding: 13px 12px 10px; }
+  .bb-report-directory { position: static; display: block; max-height: none; padding: 13px 12px 10px; }
   .bb-report-layout:has(> .bb-report-content > .bb-dash-scope-line:first-child) > .bb-report-directory { margin-top: 0; }
   .bb-report-directory-scroll { max-height: 240px; }
   .bb-report-directory-hint { margin-bottom: 8px; }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "./TeacherReportShell.css";
 
 const reportTabs = [
@@ -40,10 +40,57 @@ export default function TeacherReportShell({
   selectedUid = null,
   onSelectStudent,
   loading = false,
+  busy = false,
   children,
 }) {
   const id = useId();
   const tabRefs = useRef([]);
+  const directoryRef = useRef(null);
+  const contentRef = useRef(null);
+  const contentHeight = useRef(0);
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+
+  // 사용자 목록 카드는 **화면 아래 끝까지** 내려옵니다(선생님 요청 · 2026년 12월 — 한때 목록이 560px에서 끊겨 카드가 화면
+  // 중간에서 끝났음). 카드가 선 자리(위쪽 머리말만큼 내려와 있다가, 굴리면 위 20px에 붙음)를 재어 남은 높이를 줍니다 —
+  // CSS만으로는 카드가 지금 어디에 서 있는지 알 수 없습니다. 굴리기 · 창 크기 · 문서 높이가 바뀔 때 한 프레임에 한 번.
+  useEffect(() => {
+    const card = directoryRef.current;
+    if (!card) return undefined;
+    let frame = 0;
+    const fit = () => {
+      frame = 0;
+      const top = Math.max(card.getBoundingClientRect().top, 0);
+      card.style.setProperty("--bb-directory-max", `${Math.max(Math.round(window.innerHeight - top - 20), 260)}px`);
+    };
+    const ask = () => { if (!frame) frame = requestAnimationFrame(fit); };
+    fit();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    const watcher = typeof ResizeObserver === "function" ? new ResizeObserver(ask) : null;
+    watcher?.observe(document.body);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+      watcher?.disconnect();
+    };
+  }, []);
+
+  // 리포트를 다시 받는 동안(다른 학생 · 기간을 고름) 본문 칸의 높이를 붙들어 둡니다 — 받는 동안 본문이 '모으고 있습니다'
+  // 한 줄로 줄면 문서가 짧아져 **보던 자리(스크롤)가 맨 위로 튀었습니다**. 높이는 다 그려진 본문에서만 잽니다.
+  useEffect(() => {
+    const box = contentRef.current;
+    if (!box || typeof ResizeObserver !== "function") return undefined;
+    const watcher = new ResizeObserver(() => { if (!busyRef.current) contentHeight.current = box.offsetHeight; });
+    watcher.observe(box);
+    return () => watcher.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    const box = contentRef.current;
+    if (!box) return;
+    box.style.minHeight = busy && contentHeight.current ? `${contentHeight.current}px` : "";
+  }, [busy]);
   const [query, setQuery] = useState("");
   const activeTab = reportTabs.find((item) => item.id === tab) || reportTabs[1];
   const users = useMemo(() => mergeStudents(students), [students]);
@@ -87,7 +134,7 @@ export default function TeacherReportShell({
     </div>
 
     <div className="bb-report-layout">
-      <aside className="bb-report-directory" aria-labelledby={directoryId} aria-busy={loading}>
+      <aside ref={directoryRef} className="bb-report-directory" aria-labelledby={directoryId} aria-busy={loading}>
         <div className="bb-report-directory-heading">
           <h2 id={directoryId}>사용자 목록</h2>
           <span id={countId} className="bb-report-directory-count" role="status">
@@ -130,7 +177,7 @@ export default function TeacherReportShell({
         {loading && users.length > 0 && <p className="bb-report-directory-updating" role="status">사용자 목록을 갱신하고 있어요.</p>}
       </aside>
 
-      <div className="bb-report-content" role="tabpanel" id={panelId} aria-labelledby={`${id}-tab-${activeTab.id}`} tabIndex={0}>
+      <div ref={contentRef} className={`bb-report-content${busy ? " is-holding" : ""}`} role="tabpanel" id={panelId} aria-labelledby={`${id}-tab-${activeTab.id}`} tabIndex={0}>
         {children}
       </div>
     </div>

@@ -7,6 +7,7 @@ import BingoGrid from "../BingoGrid";
 import CrosswordGrid from "../CrosswordGrid";
 import { layoutPositions, levelMap, levelStyle } from "@/lib/mindmap";
 import { stateLabels } from "./DashboardParts";
+import { pickReportView, recalledReportView, rememberReportView } from "@/lib/activityReportView";
 import "./ActivityReport.css";
 
 const ACTIVITY_ORDER = ["consonant", "paratext", "raft", "kwls", "mindmap", "opinion", "hashtag", "qmark", "crossword", "brainwrite", "bingo"];
@@ -100,9 +101,11 @@ export default function ActivityReport({ activities = [], subject, classroom }) 
   const topics = [...new Set(participated.map((activity) => activity.report?.topic).filter(Boolean))];
   // 분량이 많아 활동마다 탭으로 하나씩 보고, '모아 보기'로 전체를 한 번에 봅니다(선생님 요청).
   // view: 고른 활동 id 또는 "all". 고른 활동이 목록에서 빠지면 첫 활동으로.
-  const [view, setView] = useState(null);
-  const showAll = view === "all";
-  const current = showAll ? null : participated.find((a) => a.id === view) || participated[0] || null;
+  // 고른 것은 반마다 기억해, **다른 학생을 골라도 보던 활동이 그대로 열립니다**(선생님 요청 · 2026년 12월 — 한때 학생을 바꿀
+  // 때마다 첫 활동으로 돌아갔음: 이 조각이 학생마다 새로 만들어지므로). 셈 · 기억은 lib/activityReportView.js.
+  const [view, setViewState] = useState(() => recalledReportView(classroom?.id));
+  const setView = (next) => { rememberReportView(classroom?.id, next); setViewState(next); };
+  const { showAll, current, missed } = pickReportView(view, participated, pending);
   const shown = showAll ? participated : current ? [current] : [];
   const indexOf = (activity) => participated.indexOf(activity);
   // 판 카드 띠 — 같은 종류끼리(낱말 빙고는 빙고끼리, 가로세로는 가로세로끼리)
@@ -138,6 +141,9 @@ export default function ActivityReport({ activities = [], subject, classroom }) 
         </button>}
       </div>
     </header>
+
+    {/* 보던 활동에 이 학생이 아직 참여하지 않았을 때 — 왜 다른 활동이 보이는지 한 줄(다음 학생에서는 다시 그 활동) */}
+    {missed && current && <p className="bb-ar-missed" role="status">이 학생은 <strong>{missed.label}{missed.title ? ` · ${missed.title}` : ""}</strong>에 아직 참여하지 않아 다른 활동을 보여 드려요.</p>}
 
     {participated.length > 0 && <div className="bb-ar-tabbar">
       <div className="bb-ar-tabs" role="tablist" aria-label="참여한 활동">

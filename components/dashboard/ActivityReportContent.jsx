@@ -49,7 +49,7 @@ function AnswerRows({ entries, kind = "" }) {
   const widths = columns ? pairedWidths(items, (entry) => shortEntries([entry], 240)) : [];
   const wideKwls = kind === "kwls" && !items.every((entry) => shortEntries([entry], 400));
   return <dl className={`bb-ar-answer-rows${kind ? ` is-${kind}` : ""}${wideKwls ? " is-long" : ""}`}>
-    {items.map((entry, index) => <div className={`bb-ar-answer-row${widths[index] || ""}`} key={entry.id || entry.label || index}>
+    {items.map((entry, index) => <div className={`bb-ar-answer-row${widths[index] || ""}`} key={entry.id || `${index}:${entry.label || ""}`}>
       {hasText(entry.label) && <dt>{text(entry.label)}</dt>}
       <dd className={hasText(entry.text) ? "" : "is-empty"}>{hasText(entry.text) ? text(entry.text) : "작성하지 않음"}</dd>
     </div>)}

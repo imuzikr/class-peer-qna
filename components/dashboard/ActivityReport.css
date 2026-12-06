@@ -23,6 +23,10 @@
 .bb-ar-context { margin: 10px 0 0; color: var(--ar-muted); font-size: 12px; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
 /* 활동 탭 — 참여한 활동을 하나씩 보는 줄(같은 크기 칸, 넘치면 다음 줄) + 오른쪽 '모아 보기'. */
 .bb-ar-tabbar { margin-top: 22px; }
+/* 보던 활동에 이 학생이 아직 참여하지 않았을 때의 안내 한 줄(탭 줄 위) */
+.bb-ar-missed { margin: 14px 0 0; padding: 8px 12px; border-radius: 9px; background: var(--bg, #faf9f5); color: var(--ar-muted); font-size: 12px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.bb-ar-missed strong { color: var(--text, #3d3d3a); font-weight: 600; }
+.bb-ar-missed + .bb-ar-tabbar { margin-top: 12px; }
 .bb-ar-context-row { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
 .bb-ar-context-row .bb-ar-context { flex: 1 1 260px; }
 .bb-ar-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; min-width: 0; }
